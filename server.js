@@ -418,12 +418,14 @@ function serializeSide(side) {
   };
 }
 
-function buildStateResponse(entry, newRawLines) {
+function buildStateResponse(entry, newRawLines, viewerSide = 'p1') {
   const { battle, aiReason } = entry;
-  const p1Req = battle.sides[0].activeRequest || {};
+  const myIdx = viewerSide === 'p2' ? 1 : 0;
+  const opIdx = 1 - myIdx;
+  const p1Req = battle.sides[myIdx].activeRequest || {};
   const activeReq = p1Req.active?.[0] || null;
-  const p1Active = battle.sides[0].active[0];
-  const p2Active = battle.sides[1].active[0];
+  const p1Active = battle.sides[myIdx].active[0];
+  const p2Active = battle.sides[opIdx].active[0];
   const p1Moves = activeReq ? activeReq.moves.map((rm, idx) => {
     const m = Dex.moves.get(rm.id);
     const eff = (p1Active && p2Active && m.category !== 'Status')
@@ -457,17 +459,30 @@ function buildStateResponse(entry, newRawLines) {
   const effSpe1 = p1Spe * boostMult(p1Active?.boosts?.spe || 0) * (p1Active?.status === 'par' ? 0.5 : 1);
   const effSpe2 = p2Spe * boostMult(p2Active?.boosts?.spe || 0) * (p2Active?.status === 'par' ? 0.5 : 1);
 
+  const flipSide = (s) => (s === 'p1' ? 'p2' : (s === 'p2' ? 'p1' : s));
+  const rawFormatted = formatLogLines(battle, newRawLines);
+  const formatted = viewerSide === 'p2'
+    ? rawFormatted.map(item => ({
+        ...item,
+        actorSide: item.actorSide ? flipSide(item.actorSide) : undefined,
+        targetSide: item.targetSide ? flipSide(item.targetSide) : undefined,
+      }))
+    : rawFormatted;
+
   return {
     id: entry.id,
     enemyTeamName: entry.enemyTeamName || '',
     turn: battle.turn,
     ended: battle.ended,
     winner: battle.winner || null,
+    myName: battle.sides[myIdx].name,
+    opponentName: battle.sides[opIdx].name,
     weather: battle.field?.weather || '',
     weatherKo: WEATHER_KO[battle.field?.weather] || '',
     terrain: battle.field?.terrain || '',
     terrainKo: TERRAIN_KO[battle.field?.terrain] || '',
     forceSwitch: !!p1Req.forceSwitch,
+    wait: !!p1Req.wait,
     trapped: !!(activeReq && activeReq.trapped),
     canTera: !!(activeReq && activeReq.canTerastallize),
     teraOption: activeReq?.canTerastallize || null,
@@ -475,17 +490,17 @@ function buildStateResponse(entry, newRawLines) {
     p1EffSpe: Math.round(effSpe1),
     p2EffSpe: Math.round(effSpe2),
     availableMoves: p1Moves,
-    p1: serializeSide(battle.sides[0]),
-    p2: serializeSide(battle.sides[1]),
+    p1: serializeSide(battle.sides[myIdx]),
+    p2: serializeSide(battle.sides[opIdx]),
     aiReason,
-    log: formatLogLines(battle, newRawLines)
+    log: formatted
   };
 }
 
-function createRealBattle(p1Members, p2Members, seed) {
+function createRealBattle(p1Members, p2Members, seed, p1Name = '트레이너(나)', p2Name = 'AI 마스터') {
   const battle = new Battle({ formatid: 'gen9customgame', seed });
-  battle.setPlayer('p1', { name: '트레이너(나)', team: toShowdownTeam(p1Members) });
-  battle.setPlayer('p2', { name: 'AI 마스터', team: toShowdownTeam(p2Members) });
+  battle.setPlayer('p1', { name: p1Name, team: toShowdownTeam(p1Members) });
+  battle.setPlayer('p2', { name: p2Name, team: toShowdownTeam(p2Members) });
   // Auto-resolve Team Preview so Turn 1 starts immediately with lead slot 1
   if (battle.requestState === 'teampreview') {
     battle.choose('p1', 'default');
@@ -647,9 +662,200 @@ function getServerUsers() {
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 }
 
+// === REAL-TIME PvP BATTLE ROOMS ===
+const pvpRooms = new Map(); // code -> room
+function genRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return pvpRooms.has(code) ? genRoomCode() : code;
+}
+function cleanupPvpRooms() {
+  const cutoff = Date.now() - 2 * 60 * 60 * 1000;
+  for (const [k, r] of pvpRooms.entries()) {
+    if (r.updatedAt < cutoff) pvpRooms.delete(k);
+  }
+}
+function pvpRoomSnapshot(room, side, sinceSeq = 0) {
+  const isP1 = side === 'p1';
+  const myReq = room.battle ? room.battle.sides[isP1 ? 0 : 1].activeRequest : null;
+  const opReq = room.battle ? room.battle.sides[isP1 ? 1 : 0].activeRequest : null;
+  const needsMyChoice = Boolean(room.status === 'playing' && myReq && !myReq.wait && !room.pending[side]);
+  const waitingForOpponent = Boolean(
+    room.status === 'playing' &&
+    !room.battle?.ended &&
+    ((myReq && myReq.wait) || Boolean(room.pending[side]) || (opReq && !opReq.wait && !room.pending[isP1 ? 'p2' : 'p1'] && !needsMyChoice))
+  );
+  const res = {
+    code: room.code,
+    status: room.battle?.ended ? 'ended' : room.status,
+    side,
+    seq: room.seq,
+    p1Name: room.p1Name,
+    p2Name: room.p2Name,
+    p1Avatar: room.p1Avatar || '',
+    p2Avatar: room.p2Avatar || '',
+    needsMyChoice,
+    waitingForOpponent,
+    hasSubmitted: Boolean(room.pending[side]),
+  };
+  if (room.battle && room.seq > sinceSeq) {
+    res.state = buildStateResponse(
+      {
+        id: room.code,
+        battle: room.battle,
+        enemyTeamName: isP1 ? room.p2Name : room.p1Name,
+        aiReason: `유저 대전 방 [${room.code}] · ${room.p1Name} vs ${room.p2Name}`
+      },
+      room.lastRawLines || [],
+      side
+    );
+  }
+  return res;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
+
+    if (req.method === 'GET' && url.pathname === '/api/pvp/rooms') {
+      cleanupPvpRooms();
+      const list = [];
+      for (const r of pvpRooms.values()) {
+        if (r.status === 'waiting') {
+          list.push({
+            code: r.code,
+            p1Name: r.p1Name,
+            p1Avatar: r.p1Avatar || '',
+            teamCount: (r.p1Team || []).length,
+            createdAt: r.createdAt
+          });
+        }
+      }
+      return sendJson(res, 200, { rooms: list });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/pvp/create') {
+      cleanupPvpRooms();
+      const body = await readJsonBody(req);
+      const team = Array.isArray(body.playerTeam) ? body.playerTeam.filter(m => m && m.species) : [];
+      if (!team.length) return sendJson(res, 400, { error: '유저 대전을 시작하려면 최소 1마리의 포켓몬이 필요합니다.' });
+      const code = genRoomCode();
+      const p1Token = crypto.randomBytes(16).toString('hex');
+      const room = {
+        code,
+        status: 'waiting',
+        p1Name: String(body.playerName || '트레이너 1').slice(0, 24),
+        p1Avatar: String(body.playerAvatar || ''),
+        p1Team: team,
+        p1Token,
+        p2Name: '',
+        p2Avatar: '',
+        p2Team: null,
+        p2Token: '',
+        battle: null,
+        pending: { p1: null, p2: null },
+        seq: 0,
+        lastRawLines: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      pvpRooms.set(code, room);
+      return sendJson(res, 200, { code, side: 'p1', token: p1Token, ...pvpRoomSnapshot(room, 'p1', -1) });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/pvp/join') {
+      const body = await readJsonBody(req);
+      const code = String(body.code || '').trim().toUpperCase();
+      const room = pvpRooms.get(code);
+      if (!room) return sendJson(res, 404, { error: '존재하지 않는 방 코드입니다.' });
+      if (room.status !== 'waiting') return sendJson(res, 409, { error: '이미 대전이 시작되었거나 가득 찬 방입니다.' });
+      const team = Array.isArray(body.playerTeam) ? body.playerTeam.filter(m => m && m.species) : [];
+      if (!team.length) return sendJson(res, 400, { error: '참가하려면 최소 1마리의 포켓몬이 필요합니다.' });
+      const p2Token = crypto.randomBytes(16).toString('hex');
+      room.p2Name = String(body.playerName || '트레이너 2').slice(0, 24);
+      room.p2Avatar = String(body.playerAvatar || '');
+      room.p2Team = team;
+      room.p2Token = p2Token;
+      room.battle = createRealBattle(room.p1Team, room.p2Team, undefined, room.p1Name, room.p2Name);
+      room.status = 'playing';
+      room.pending = { p1: null, p2: null };
+      room.lastRawLines = room.battle.log.slice();
+      room.seq = 1;
+      room.updatedAt = Date.now();
+      return sendJson(res, 200, { code, side: 'p2', token: p2Token, ...pvpRoomSnapshot(room, 'p2', 0) });
+    }
+
+    if (req.method === 'GET' && url.pathname.startsWith('/api/pvp/room/')) {
+      const code = url.pathname.slice('/api/pvp/room/'.length).trim().toUpperCase();
+      const room = pvpRooms.get(code);
+      if (!room) return sendJson(res, 404, { error: '방을 찾을 수 없습니다.' });
+      const token = String(url.searchParams.get('token') || '');
+      const since = Number(url.searchParams.get('since') || '0');
+      const side = token === room.p1Token ? 'p1' : (token === room.p2Token ? 'p2' : null);
+      if (!side) return sendJson(res, 403, { error: '잘못된 방 접근 토큰입니다.' });
+      return sendJson(res, 200, pvpRoomSnapshot(room, side, since));
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/pvp/action') {
+      const body = await readJsonBody(req);
+      const code = String(body.code || '').trim().toUpperCase();
+      const room = pvpRooms.get(code);
+      if (!room || !room.battle) return sendJson(res, 404, { error: '진행 중인 대전 방이 없습니다.' });
+      const side = body.token === room.p1Token ? 'p1' : (body.token === room.p2Token ? 'p2' : null);
+      if (!side) return sendJson(res, 403, { error: '잘못된 방 접근 토큰입니다.' });
+      if (room.battle.ended) return sendJson(res, 200, pvpRoomSnapshot(room, side, 0));
+
+      const choice = String(body.choice || '');
+      room.pending[side] = choice;
+      room.updatedAt = Date.now();
+
+      const p1Req = room.battle.sides[0].activeRequest;
+      const p2Req = room.battle.sides[1].activeRequest;
+      const p1Ready = !p1Req || p1Req.wait || Boolean(room.pending.p1);
+      const p2Ready = !p2Req || p2Req.wait || Boolean(room.pending.p2);
+
+      if (p1Ready && p2Ready) {
+        const beforeLen = room.battle.log.length;
+        try {
+          if (p1Req && !p1Req.wait && room.pending.p1) room.battle.choose('p1', room.pending.p1);
+        } catch (err) {
+          room.pending.p1 = null;
+          return sendJson(res, 400, { error: err.message || '잘못된 선택입니다.' });
+        }
+        try {
+          if (p2Req && !p2Req.wait && room.pending.p2) room.battle.choose('p2', room.pending.p2);
+        } catch (err) {
+          room.pending.p2 = null;
+          return sendJson(res, 400, { error: err.message || '잘못된 선택입니다.' });
+        }
+        room.pending = { p1: null, p2: null };
+        room.lastRawLines = room.battle.log.slice(beforeLen);
+        room.seq += 1;
+        if (room.battle.ended) room.status = 'ended';
+        room.updatedAt = Date.now();
+      }
+      return sendJson(res, 200, pvpRoomSnapshot(room, side, Number(body.since || '0')));
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/pvp/forfeit') {
+      const body = await readJsonBody(req);
+      const code = String(body.code || '').trim().toUpperCase();
+      const room = pvpRooms.get(code);
+      if (!room) return sendJson(res, 200, { ok: true });
+      const side = body.token === room.p1Token ? 'p1' : (body.token === room.p2Token ? 'p2' : null);
+      if (!side) return sendJson(res, 403, { error: '권한 없음' });
+      if (room.battle && !room.battle.ended) {
+        const beforeLen = room.battle.log.length;
+        room.battle.lose(side);
+        room.lastRawLines = room.battle.log.slice(beforeLen);
+        room.status = 'ended';
+        room.seq += 1;
+      } else {
+        pvpRooms.delete(code);
+      }
+      return sendJson(res, 200, { ok: true });
+    }
 
     if (req.method === 'GET' && url.pathname === '/api/dex') {
       return sendJson(res, 200, DEX_CACHE);

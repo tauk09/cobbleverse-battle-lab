@@ -912,6 +912,33 @@ body:not(.is-logged-out) #home-screen {
 .log-boost { color: #67e8f9; }
 .log-crit { color: #fb923c; }
 
+/* PvP Lobby & Live Badge */
+.pvp-panel { max-width: 900px; margin: 0 auto; }
+.pvp-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.pvp-card {
+  background: #171525; border: 2px solid #0d0b14; border-radius: 4px; padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.pvp-card h3 { margin: 0; font-size: 14px; color: var(--gold); }
+.pvp-waiting-box {
+  margin: 14px 0; padding: 16px; text-align: center;
+  background: #1c1830; border: 2px dashed var(--gold); border-radius: 4px;
+  display: flex; flex-direction: column; gap: 10px; align-items: center;
+}
+.pvp-code-display {
+  font-size: 32px; letter-spacing: 6px; font-weight: bold; color: var(--gold);
+  text-shadow: 3px 3px 0 #000;
+}
+.pvp-room-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 9px; }
+.pvp-live-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #4c1d95; color: #f5d0fe; border: 2px solid #c084fc;
+  padding: 4px 10px; font-size: 11px; border-radius: 3px;
+}
+@media (max-width: 720px) {
+  .pvp-actions-grid { grid-template-columns: 1fr; }
+}
+
 /* Simulator Tab */
 .sim-panel { max-width: 960px; margin: 0 auto; }
 .sim-controls h2 { margin: 0 0 6px; color: var(--gold); font-size: 18px; }

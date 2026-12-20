@@ -21,6 +21,7 @@
       <nav class="mc-tabs">
         <button class="mc-btn tab-btn active" data-tab="builder"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f5c954" d="M2 12h3v2H2zm2-2h3v2H4zm2-2h3v2H6zm2-2h2v2H8zm2-4h4v4h-2v2h-2V6H8V4h2z"/></svg>샘플 메이커</button>
         <button class="mc-btn tab-btn" data-tab="battle"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#7dd3fc" d="M12 2h2v3h-2zm-2 2h2v3h-2zM8 6h2v3H8zM6 8h2v2H6z"/><path fill="#cbd5e1" d="M4 10h2v2H4zm-2 2h2v2H2z"/><path fill="#f5c954" d="M3 8h2v2H3zm2 2h2v2H5z"/></svg>실전 배틀</button>
+        <button class="mc-btn tab-btn" data-tab="pvp"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f87171" d="M2 2h2v2H2zm2 2h2v2H4zm2 2h2v2H6zm2 2h2v2H8zm2 2h2v2h-2zm2 2h2v2h-2z"/><path fill="#7dd3fc" d="M12 2h2v2h-2zm-2 2h2v2h-2zM8 6h2v2H8zM6 8h2v2H6zM4 10h2v2H4zm-2 2h2v2H2z"/><path fill="#f5c954" d="M6 6h4v4H6z"/></svg>유저 대전</button>
         <button class="mc-btn tab-btn" data-tab="sim"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#4ade80" d="M2 9h3v5H2z"/><path fill="#38bdf8" d="M6.5 6h3v8h-3z"/><path fill="#f5c954" d="M11 2h3v12h-3z"/></svg>승률 시뮬</button>
       </nav>
 
@@ -202,7 +203,7 @@
     <!-- TAB 2: LIVE BATTLE -->
     <main class="tab-panel" id="tab-battle">
       <div class="battle-topbar mc-panel">
-        <div class="row-gap">
+        <div class="row-gap" id="ai-topbar-left">
           <div class="inline-field">상대 팀:
             <button class="mc-btn sm" id="btn-pick-enemy" type="button">랜덤 상대 (100팀 중 무작위)</button>
           </div>
@@ -214,9 +215,13 @@
             </select>
           </label>
         </div>
-        <div class="row-gap">
+        <div class="row-gap hidden" id="pvp-topbar-left">
+          <span class="pvp-live-badge" id="pvp-live-label">유저 대전 진행 중</span>
+          <button class="mc-btn xs danger" id="btn-pvp-forfeit" type="button">기권 / 나가기</button>
+        </div>
+        <div class="row-gap" id="ai-topbar-right">
           <label class="toggle-chip"><input type="checkbox" id="b-show-ai" checked /> AI 사고 공개</label>
-          <button class="mc-btn primary" id="btn-start-battle">▶ 새 배틀 시작</button>
+          <button class="mc-btn primary" id="btn-start-battle">새 배틀 시작</button>
         </div>
       </div>
 
@@ -327,7 +332,47 @@
       </div>
     </main>
 
-    <!-- TAB 3: AI-VS-AI WIN RATE SIMULATOR -->
+    <!-- TAB 3: REAL-TIME PvP LOBBY -->
+    <main class="tab-panel" id="tab-pvp">
+      <div class="mc-panel pvp-panel">
+        <div class="panel-title">
+          <span>유저 대전 로비 (실시간 PvP)</span>
+          <button class="mc-btn xs" id="btn-pvp-refresh" type="button">목록 새로고침</button>
+        </div>
+        <p class="muted" style="margin-top:0;">현재 <strong>샘플 메이커</strong>에 구성된 내 팀으로 친구와 실시간 1:1 대전을 진행합니다.</p>
+
+        <div class="pvp-actions-grid">
+          <div class="pvp-card">
+            <h3>방 만들기</h3>
+            <p class="muted">6자리 방 코드를 생성해 친구에게 공유하세요.</p>
+            <button class="mc-btn primary full" id="btn-pvp-create" type="button">새 대전 방 만들기</button>
+          </div>
+          <div class="pvp-card">
+            <h3>방 코드로 참가</h3>
+            <div class="picker-row">
+              <input type="text" id="pvp-join-code" class="mc-input" maxlength="6" placeholder="예: K7M3P2" style="text-transform:uppercase;letter-spacing:2px;" />
+              <button class="mc-btn primary" id="btn-pvp-join" type="button">참가</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pvp-waiting-box" class="pvp-waiting-box hidden">
+          <div class="muted">상대 참가 대기 중... 아래 코드를 친구에게 알려주세요</div>
+          <div class="pvp-code-display" id="pvp-my-code">------</div>
+          <div class="row-gap" style="justify-content:center;">
+            <button class="mc-btn sm" id="btn-pvp-copy" type="button">코드 복사</button>
+            <button class="mc-btn sm danger" id="btn-pvp-cancel" type="button">방 취소</button>
+          </div>
+        </div>
+
+        <div class="section-label">열린 대기 방 목록</div>
+        <div id="pvp-room-list" class="pvp-room-list">
+          <div class="empty-box">현재 대기 중인 방이 없습니다. 새 대전 방을 만들어 보세요!</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 4: AI-VS-AI WIN RATE SIMULATOR -->
     <main class="tab-panel" id="tab-sim">
       <div class="mc-panel sim-panel">
         <div class="sim-controls">
