@@ -1,0 +1,3344 @@
+{
+  "6cdb9907-ab2d-4362-b3ab-872d5ac5af2d": [
+    {
+      "speciesId": "cyclizar",
+      "abilityId": "shedskin",
+      "itemId": "",
+      "teraId": "normal",
+      "natureId": "naive",
+      "level": 48,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 1,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 7,
+        "atk": 8,
+        "def": 14,
+        "spa": 26,
+        "spd": 27,
+        "spe": 11
+      },
+      "moveIds": [
+        "dragonpulse",
+        "shiftgear",
+        "dragonclaw",
+        "shedtail"
+      ]
+    },
+    {
+      "speciesId": "gyarados",
+      "abilityId": "intimidate",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "bold",
+      "level": 54,
+      "evs": {
+        "hp": 0,
+        "atk": 10,
+        "def": 2,
+        "spa": 0,
+        "spd": 0,
+        "spe": 1
+      },
+      "ivs": {
+        "hp": 25,
+        "atk": 25,
+        "def": 12,
+        "spa": 26,
+        "spd": 29,
+        "spe": 11
+      },
+      "moveIds": [
+        "hyperbeam",
+        "crunch",
+        "hurricane",
+        "hydropump"
+      ]
+    },
+    {
+      "speciesId": "houndoom",
+      "abilityId": "solarpower",
+      "itemId": "houndoominite",
+      "teraId": "fire",
+      "natureId": "mild",
+      "level": 26,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 1,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 26,
+        "def": 1,
+        "spa": 0,
+        "spd": 19,
+        "spe": 23
+      },
+      "moveIds": [
+        "beatup",
+        "incinerate",
+        "bite",
+        "roar"
+      ]
+    },
+    {
+      "speciesId": "nihilego",
+      "abilityId": "beastboost",
+      "itemId": "",
+      "teraId": "rock",
+      "natureId": "serious",
+      "level": 50,
+      "evs": {
+        "hp": 0,
+        "atk": 2,
+        "def": 0,
+        "spa": 8,
+        "spd": 0,
+        "spe": 1
+      },
+      "ivs": {
+        "hp": 22,
+        "atk": 8,
+        "def": 24,
+        "spa": 8,
+        "spd": 2,
+        "spe": 1
+      },
+      "moveIds": [
+        "powergem",
+        "venoshock",
+        "toxicspikes",
+        "headbutt"
+      ]
+    },
+    {
+      "speciesId": "wailmer",
+      "abilityId": "oblivious",
+      "itemId": "",
+      "teraId": "water",
+      "natureId": "naughty",
+      "level": 32,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 2,
+        "spd": 0,
+        "spe": 1
+      },
+      "ivs": {
+        "hp": 6,
+        "atk": 6,
+        "def": 13,
+        "spa": 29,
+        "spd": 20,
+        "spe": 20
+      },
+      "moveIds": [
+        "dive",
+        "whirlpool",
+        "brine",
+        "heavyslam"
+      ]
+    },
+    {
+      "speciesId": "electivire",
+      "abilityId": "dazzling",
+      "itemId": "",
+      "teraId": "electric",
+      "natureId": "jolly",
+      "level": 50,
+      "evs": {
+        "hp": 3,
+        "atk": 6,
+        "def": 2,
+        "spa": 5,
+        "spd": 1,
+        "spe": 4
+      },
+      "ivs": {
+        "hp": 25,
+        "atk": 13,
+        "def": 19,
+        "spa": 14,
+        "spd": 29,
+        "spe": 26
+      },
+      "moveIds": [
+        "thunderbolt",
+        "shockwave",
+        "discharge",
+        "thunderpunch"
+      ]
+    }
+  ],
+  "7ae3c9ce-b5ff-487d-b6e6-1505bca1aa61": [
+    {
+      "speciesId": "golisopod",
+      "abilityId": "contrary",
+      "itemId": "assault_vest",
+      "teraId": "bug",
+      "natureId": "hardy",
+      "level": 39,
+      "evs": {
+        "hp": 0,
+        "atk": 1,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 26,
+        "atk": 11,
+        "def": 10,
+        "spa": 13,
+        "spd": 25,
+        "spe": 14
+      },
+      "moveIds": [
+        "firstimpression",
+        "closecombat",
+        "razorshell",
+        "suckerpunch"
+      ]
+    },
+    {
+      "speciesId": "hooh",
+      "abilityId": "pressure",
+      "itemId": "leftovers",
+      "teraId": "flying",
+      "natureId": "timid",
+      "level": 80,
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 3,
+        "spd": 0,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "sacredfire",
+        "earthquake",
+        "recover",
+        "whirlwind"
+      ]
+    },
+    {
+      "speciesId": "primarina",
+      "abilityId": "torrent",
+      "itemId": "sitrus_berry",
+      "teraId": "water",
+      "natureId": "modest",
+      "level": 58,
+      "evs": {
+        "hp": 3,
+        "atk": 5,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 10,
+        "atk": 9,
+        "def": 4,
+        "spa": 5,
+        "spd": 26,
+        "spe": 1
+      },
+      "moveIds": [
+        "sparklingaria",
+        "encore",
+        "moonblast",
+        "calmmind"
+      ]
+    },
+    {
+      "speciesId": "pheromosa",
+      "abilityId": "beastboost",
+      "itemId": "fightinium_z",
+      "teraId": "bug",
+      "natureId": "docile",
+      "level": 93,
+      "evs": {
+        "hp": 0,
+        "atk": 3,
+        "def": 13,
+        "spa": 252,
+        "spd": 9,
+        "spe": 233
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 9,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "bugbuzz",
+        "focusblast",
+        "icebeam",
+        "uturn"
+      ]
+    },
+    {
+      "speciesId": "yveltal",
+      "abilityId": "darkaura",
+      "itemId": "black_glasses",
+      "teraId": "dark",
+      "natureId": "naive",
+      "level": 81,
+      "evs": {
+        "hp": 37,
+        "atk": 134,
+        "def": 6,
+        "spa": 55,
+        "spd": 4,
+        "spe": 48
+      },
+      "ivs": {
+        "hp": 16,
+        "atk": 17,
+        "def": 14,
+        "spa": 28,
+        "spd": 20,
+        "spe": 22
+      },
+      "moveIds": [
+        "oblivionwing",
+        "darkpulse",
+        "psychic",
+        "foulplay"
+      ]
+    },
+    {
+      "speciesId": "golisopod",
+      "abilityId": "intrepidsword",
+      "itemId": "golisopite",
+      "teraId": "water",
+      "natureId": "serious",
+      "level": 66,
+      "evs": {
+        "hp": 172,
+        "atk": 80,
+        "def": 4,
+        "spa": 30,
+        "spd": 4,
+        "spe": 13
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "swordsdance",
+        "ironhead",
+        "leechlife",
+        "suckerpunch"
+      ]
+    }
+  ],
+  "d16c210f-6145-42e0-a554-aa7727a336c9": [
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "bold",
+      "level": 100,
+      "evs": {
+        "hp": 0,
+        "atk": 62,
+        "def": 0,
+        "spa": 64,
+        "spd": 2,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 14,
+        "atk": 19,
+        "def": 17,
+        "spa": 27,
+        "spd": 2,
+        "spe": 31
+      },
+      "moveIds": [
+        "hyperbeam",
+        "outrage",
+        "hurricane",
+        "dragonascent"
+      ]
+    },
+    {
+      "speciesId": "ironhands",
+      "abilityId": "quarkdrive",
+      "itemId": "exp_share",
+      "teraId": "fighting",
+      "natureId": "rash",
+      "level": 49,
+      "evs": {
+        "hp": 2,
+        "atk": 43,
+        "def": 60,
+        "spa": 31,
+        "spd": 7,
+        "spe": 23
+      },
+      "ivs": {
+        "hp": 15,
+        "atk": 15,
+        "def": 4,
+        "spa": 20,
+        "spd": 22,
+        "spe": 30
+      },
+      "moveIds": [
+        "seismictoss",
+        "forcepalm",
+        "electricterrain",
+        "thunderpunch"
+      ]
+    },
+    {
+      "speciesId": "gengar",
+      "abilityId": "cursedbody",
+      "itemId": "",
+      "teraId": "fighting",
+      "natureId": "naive",
+      "level": 65,
+      "evs": {
+        "hp": 0,
+        "atk": 52,
+        "def": 0,
+        "spa": 52,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 13,
+        "spa": 12,
+        "spd": 3,
+        "spe": 31
+      },
+      "moveIds": [
+        "sludgewave",
+        "hypnosis",
+        "dreameater",
+        "shadowball"
+      ]
+    },
+    {
+      "speciesId": "delphox",
+      "abilityId": "blaze",
+      "itemId": "",
+      "teraId": "fire",
+      "natureId": "lax",
+      "level": 50,
+      "evs": {
+        "hp": 7,
+        "atk": 47,
+        "def": 25,
+        "spa": 30,
+        "spd": 7,
+        "spe": 28
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 9,
+        "def": 26,
+        "spa": 28,
+        "spd": 7,
+        "spe": 14
+      },
+      "moveIds": [
+        "mysticalfire",
+        "shadowball",
+        "psyshock",
+        "flamecharge"
+      ]
+    },
+    {
+      "speciesId": "mudsdale",
+      "abilityId": "owntempo",
+      "itemId": "",
+      "teraId": "ground",
+      "natureId": "naive",
+      "level": 45,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 1,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 19,
+        "atk": 3,
+        "def": 15,
+        "spa": 17,
+        "spd": 0,
+        "spe": 3
+      },
+      "moveIds": [
+        "earthquake",
+        "heavyslam",
+        "highhorsepower",
+        "counter"
+      ]
+    },
+    {
+      "speciesId": "darmanitan",
+      "abilityId": "waterabsorb",
+      "itemId": "charcoal_stick",
+      "teraId": "fire",
+      "natureId": "serious",
+      "level": 52,
+      "evs": {
+        "hp": 4,
+        "atk": 6,
+        "def": 12,
+        "spa": 7,
+        "spd": 1,
+        "spe": 6
+      },
+      "ivs": {
+        "hp": 13,
+        "atk": 21,
+        "def": 23,
+        "spa": 28,
+        "spd": 25,
+        "spe": 18
+      },
+      "moveIds": [
+        "thrash",
+        "flareblitz",
+        "hammerarm",
+        "firepunch"
+      ]
+    }
+  ],
+  "edfbe310-0864-4320-af5c-7b00d375063f": [
+    {
+      "speciesId": "glimmora",
+      "abilityId": "toxicdebris",
+      "itemId": "focus_sash",
+      "teraId": "rock",
+      "natureId": "jolly",
+      "level": 35,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 18,
+        "atk": 24,
+        "def": 11,
+        "spa": 16,
+        "spd": 12,
+        "spe": 13
+      },
+      "moveIds": [
+        "mortalspin",
+        "stealthrock",
+        "spikyshield",
+        "ancientpower"
+      ]
+    },
+    {
+      "speciesId": "landorus",
+      "abilityId": "sandforce",
+      "itemId": "exp_share",
+      "teraId": "ground",
+      "natureId": "lax",
+      "level": 64,
+      "evs": {
+        "hp": 5,
+        "atk": 20,
+        "def": 8,
+        "spa": 31,
+        "spd": 9,
+        "spe": 15
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "hammerarm",
+        "stoneedge",
+        "extrasensory",
+        "earthpower"
+      ]
+    },
+    {
+      "speciesId": "groudon",
+      "abilityId": "desolateland",
+      "itemId": "red_orb",
+      "teraId": "ground",
+      "natureId": "bold",
+      "level": 65,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 2,
+        "spa": 9,
+        "spd": 2,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "precipiceblades",
+        "rest",
+        "earthpower",
+        "earthquake"
+      ]
+    },
+    {
+      "speciesId": "fluttermane",
+      "abilityId": "protosynthesis",
+      "itemId": "",
+      "teraId": "ghost",
+      "natureId": "adamant",
+      "level": 53,
+      "evs": {
+        "hp": 15,
+        "atk": 11,
+        "def": 20,
+        "spa": 49,
+        "spd": 0,
+        "spe": 3
+      },
+      "ivs": {
+        "hp": 6,
+        "atk": 6,
+        "def": 31,
+        "spa": 9,
+        "spd": 22,
+        "spe": 27
+      },
+      "moveIds": [
+        "astonish",
+        "confuseray",
+        "spite",
+        "sunnyday"
+      ]
+    },
+    null,
+    {
+      "speciesId": "sableye",
+      "abilityId": "battlearmor",
+      "itemId": "sablenite",
+      "teraId": "dark",
+      "natureId": "modest",
+      "level": 22,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 2,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "nightshade",
+        "detect",
+        "disable",
+        "fakeout"
+      ]
+    }
+  ],
+  "b5c475cf-65f2-4117-8f11-699a5b1d83d8": [
+    {
+      "speciesId": "zacian",
+      "abilityId": "moxie",
+      "itemId": "rusted_sword",
+      "teraId": "fairy",
+      "natureId": "adamant",
+      "level": 100,
+      "evs": {
+        "hp": 104,
+        "atk": 100,
+        "def": 33,
+        "spa": 134,
+        "spd": 81,
+        "spe": 58
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 25,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 3
+      },
+      "moveIds": [
+        "closecombat",
+        "ironhead",
+        "moonblast",
+        "crunch"
+      ]
+    },
+    {
+      "speciesId": "eternatus",
+      "abilityId": "pressure",
+      "itemId": "star_core",
+      "teraId": "poison",
+      "natureId": "bold",
+      "level": 93,
+      "evs": {
+        "hp": 30,
+        "atk": 66,
+        "def": 44,
+        "spa": 58,
+        "spd": 48,
+        "spe": 48
+      },
+      "ivs": {
+        "hp": 29,
+        "atk": 14,
+        "def": 24,
+        "spa": 11,
+        "spd": 31,
+        "spe": 5
+      },
+      "moveIds": [
+        "dynamaxcannon",
+        "crosspoison",
+        "venoshock",
+        "eternabeam"
+      ]
+    },
+    {
+      "speciesId": "calyrex",
+      "abilityId": "asonespectrier",
+      "itemId": "leftovers",
+      "teraId": "grass",
+      "natureId": "jolly",
+      "level": 70,
+      "evs": {
+        "hp": 4,
+        "atk": 18,
+        "def": 14,
+        "spa": 21,
+        "spd": 18,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 25,
+        "spe": 13
+      },
+      "moveIds": [
+        "psychic",
+        "astralbarrage",
+        "energyball",
+        "grassyterrain"
+      ]
+    },
+    {
+      "speciesId": "bisharp",
+      "abilityId": "purifyingsalt",
+      "itemId": "",
+      "teraId": "dark",
+      "natureId": "modest",
+      "level": 55,
+      "evs": {
+        "hp": 0,
+        "atk": 3,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 18,
+        "atk": 30,
+        "def": 23,
+        "spa": 5,
+        "spd": 25,
+        "spe": 6
+      },
+      "moveIds": [
+        "retaliate",
+        "irondefense",
+        "nightslash",
+        "slash"
+      ]
+    },
+    {
+      "speciesId": "latias",
+      "abilityId": "levitate",
+      "itemId": "soul_dew",
+      "teraId": "psychic",
+      "natureId": "mild",
+      "level": 65,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 14,
+        "def": 1,
+        "spa": 31,
+        "spd": 31,
+        "spe": 17
+      },
+      "moveIds": [
+        "dragonpulse",
+        "reflecttype",
+        "healpulse",
+        "zenheadbutt"
+      ]
+    },
+    {
+      "speciesId": "calyrex",
+      "abilityId": "asoneglastrier",
+      "itemId": "never_melt_ice",
+      "teraId": "psychic",
+      "natureId": "naughty",
+      "level": 70,
+      "evs": {
+        "hp": 0,
+        "atk": 8,
+        "def": 2,
+        "spa": 1,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 21,
+        "def": 31,
+        "spa": 25,
+        "spd": 9,
+        "spe": 31
+      },
+      "moveIds": [
+        "psychic",
+        "psyshock",
+        "glaciallance",
+        "iciclecrash"
+      ]
+    }
+  ],
+  "e4570a96-8c89-401e-84cb-3fef3adc362d": [
+    {
+      "speciesId": "glimmora",
+      "abilityId": "toxicdebris",
+      "itemId": "focus_sash",
+      "teraId": "poison",
+      "natureId": "modest",
+      "level": 49,
+      "evs": {
+        "hp": 1,
+        "atk": 3,
+        "def": 0,
+        "spa": 6,
+        "spd": 4,
+        "spe": 6
+      },
+      "ivs": {
+        "hp": 9,
+        "atk": 5,
+        "def": 9,
+        "spa": 13,
+        "spd": 11,
+        "spe": 2
+      },
+      "moveIds": [
+        "powergem",
+        "stealthrock",
+        "acidspray",
+        "selfdestruct"
+      ]
+    },
+    {
+      "speciesId": "pheromosa",
+      "abilityId": "mindseye",
+      "itemId": "exp_share",
+      "teraId": "bug",
+      "natureId": "relaxed",
+      "level": 73,
+      "evs": {
+        "hp": 11,
+        "atk": 53,
+        "def": 14,
+        "spa": 33,
+        "spd": 17,
+        "spe": 19
+      },
+      "ivs": {
+        "hp": 20,
+        "atk": 17,
+        "def": 1,
+        "spa": 15,
+        "spd": 10,
+        "spe": 2
+      },
+      "moveIds": [
+        "bugbuzz",
+        "speedswap",
+        "bounce",
+        "lunge"
+      ]
+    },
+    {
+      "speciesId": "breloom",
+      "abilityId": "poisonheal",
+      "itemId": "exp_share",
+      "teraId": "grass",
+      "natureId": "naive",
+      "level": 61,
+      "evs": {
+        "hp": 16,
+        "atk": 56,
+        "def": 21,
+        "spa": 46,
+        "spd": 17,
+        "spe": 23
+      },
+      "ivs": {
+        "hp": 25,
+        "atk": 27,
+        "def": 12,
+        "spa": 6,
+        "spd": 9,
+        "spe": 29
+      },
+      "moveIds": [
+        "brickbreak",
+        "machpunch",
+        "spore",
+        "toxic"
+      ]
+    },
+    {
+      "speciesId": "calyrex",
+      "abilityId": "asonespectrier",
+      "itemId": "choice_specs",
+      "teraId": "grass",
+      "natureId": "relaxed",
+      "level": 100,
+      "evs": {
+        "hp": 27,
+        "atk": 22,
+        "def": 51,
+        "spa": 252,
+        "spd": 4,
+        "spe": 124
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 6,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "astralbarrage",
+        "psychic",
+        "energyball",
+        "psychicterrain"
+      ]
+    },
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "life_orb",
+      "teraId": "flying",
+      "natureId": "lax",
+      "level": 100,
+      "evs": {
+        "hp": 23,
+        "atk": 40,
+        "def": 12,
+        "spa": 57,
+        "spd": 18,
+        "spe": 23
+      },
+      "ivs": {
+        "hp": 9,
+        "atk": 23,
+        "def": 13,
+        "spa": 17,
+        "spd": 27,
+        "spe": 25
+      },
+      "moveIds": [
+        "dragondance",
+        "dragonclaw",
+        "extremespeed",
+        "dragonascent"
+      ]
+    },
+    {
+      "speciesId": "fluttermane",
+      "abilityId": "grimneigh",
+      "itemId": "exp_share",
+      "teraId": "fairy",
+      "natureId": "naughty",
+      "level": 100,
+      "evs": {
+        "hp": 42,
+        "atk": 94,
+        "def": 57,
+        "spa": 151,
+        "spd": 61,
+        "spe": 75
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "shadowball",
+        "mysticalfire",
+        "powergem",
+        "moonblast"
+      ]
+    }
+  ],
+  "6124f7cc-a646-490f-abf4-bebd672a0ad7": [
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "dragon_fang",
+      "teraId": "dragon",
+      "natureId": "bashful",
+      "level": 100,
+      "evs": {
+        "hp": 6,
+        "atk": 238,
+        "def": 15,
+        "spa": 239,
+        "spd": 3,
+        "spe": 9
+      },
+      "ivs": {
+        "hp": 24,
+        "atk": 18,
+        "def": 7,
+        "spa": 13,
+        "spd": 0,
+        "spe": 6
+      },
+      "moveIds": [
+        "airslash",
+        "dragonpulse",
+        "dragonascent",
+        "crunch"
+      ]
+    },
+    {
+      "speciesId": "gardevoir",
+      "abilityId": "synchronize",
+      "itemId": "",
+      "teraId": "fairy",
+      "natureId": "impish",
+      "level": 64,
+      "evs": {
+        "hp": 0,
+        "atk": 5,
+        "def": 0,
+        "spa": 6,
+        "spd": 0,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 0,
+        "atk": 27,
+        "def": 13,
+        "spa": 19,
+        "spd": 4,
+        "spe": 22
+      },
+      "moveIds": [
+        "moonblast",
+        "mysticalfire",
+        "psychic",
+        "futuresight"
+      ]
+    },
+    {
+      "speciesId": "lunala",
+      "abilityId": "shadowshield",
+      "itemId": "focus_band",
+      "teraId": "psychic",
+      "natureId": "quirky",
+      "level": 87,
+      "evs": {
+        "hp": 5,
+        "atk": 144,
+        "def": 2,
+        "spa": 134,
+        "spd": 3,
+        "spe": 5
+      },
+      "ivs": {
+        "hp": 27,
+        "atk": 19,
+        "def": 27,
+        "spa": 14,
+        "spd": 31,
+        "spe": 10
+      },
+      "moveIds": [
+        "nightdaze",
+        "shadowball",
+        "psychic",
+        "moongeistbeam"
+      ]
+    },
+    {
+      "speciesId": "metagross",
+      "abilityId": "ironfist",
+      "itemId": "",
+      "teraId": "psychic",
+      "natureId": "lonely",
+      "level": 62,
+      "evs": {
+        "hp": 1,
+        "atk": 41,
+        "def": 2,
+        "spa": 44,
+        "spd": 3,
+        "spe": 3
+      },
+      "ivs": {
+        "hp": 13,
+        "atk": 21,
+        "def": 19,
+        "spa": 6,
+        "spd": 12,
+        "spe": 1
+      },
+      "moveIds": [
+        "bulletpunch",
+        "zenheadbutt",
+        "meteormash",
+        "psychic"
+      ]
+    },
+    {
+      "speciesId": "gengar",
+      "abilityId": "cursedbody",
+      "itemId": "focus_band",
+      "teraId": "grass",
+      "natureId": "gentle",
+      "level": 88,
+      "evs": {
+        "hp": 0,
+        "atk": 162,
+        "def": 6,
+        "spa": 162,
+        "spd": 6,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 11,
+        "def": 16,
+        "spa": 5,
+        "spd": 0,
+        "spe": 5
+      },
+      "moveIds": [
+        "destinybond",
+        "shadowpunch",
+        "shadowball",
+        "darkpulse"
+      ]
+    },
+    {
+      "speciesId": "hoopa",
+      "abilityId": "dragonsmaw",
+      "itemId": "",
+      "teraId": "ghost",
+      "natureId": "docile",
+      "level": 69,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 28,
+        "atk": 1,
+        "def": 17,
+        "spa": 0,
+        "spd": 31,
+        "spe": 3
+      },
+      "moveIds": [
+        "shadowball",
+        "trickroom",
+        "darkpulse",
+        "zenheadbutt"
+      ]
+    }
+  ],
+  "01b81afb-7841-4903-be97-a3f7cc78cb56": [
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "dragon_fang",
+      "teraId": "flying",
+      "natureId": "adamant",
+      "level": 100,
+      "evs": {
+        "hp": 9,
+        "atk": 84,
+        "def": 24,
+        "spa": 192,
+        "spd": 7,
+        "spe": 18
+      },
+      "ivs": {
+        "hp": 29,
+        "atk": 28,
+        "def": 0,
+        "spa": 15,
+        "spd": 28,
+        "spe": 24
+      },
+      "moveIds": [
+        "outrage",
+        "dragondance",
+        "hurricane",
+        "fly"
+      ]
+    },
+    {
+      "speciesId": "groudon",
+      "abilityId": "drought",
+      "itemId": "leftovers",
+      "teraId": "ground",
+      "natureId": "hardy",
+      "level": 86,
+      "evs": {
+        "hp": 3,
+        "atk": 56,
+        "def": 12,
+        "spa": 76,
+        "spd": 6,
+        "spe": 10
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 27,
+        "spa": 25,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "precipiceblades",
+        "firepunch",
+        "lavaplume",
+        "protect"
+      ]
+    },
+    {
+      "speciesId": "fluttermane",
+      "abilityId": "protosynthesis",
+      "itemId": "focus_band",
+      "teraId": "fairy",
+      "natureId": "hardy",
+      "level": 86,
+      "evs": {
+        "hp": 11,
+        "atk": 119,
+        "def": 21,
+        "spa": 177,
+        "spd": 15,
+        "spe": 20
+      },
+      "ivs": {
+        "hp": 9,
+        "atk": 5,
+        "def": 17,
+        "spa": 13,
+        "spd": 23,
+        "spe": 7
+      },
+      "moveIds": [
+        "shadowball",
+        "sunnyday",
+        "confuseray",
+        "spite"
+      ]
+    },
+    {
+      "speciesId": "marshadow",
+      "abilityId": "technician",
+      "itemId": "black_belt",
+      "teraId": "fighting",
+      "natureId": "hasty",
+      "level": 86,
+      "evs": {
+        "hp": 8,
+        "atk": 89,
+        "def": 11,
+        "spa": 113,
+        "spd": 4,
+        "spe": 16
+      },
+      "ivs": {
+        "hp": 13,
+        "atk": 1,
+        "def": 24,
+        "spa": 30,
+        "spd": 15,
+        "spe": 13
+      },
+      "moveIds": [
+        "spectralthief",
+        "forcepalm",
+        "suckerpunch",
+        "icepunch"
+      ]
+    },
+    {
+      "speciesId": "metagross",
+      "abilityId": "clearbody",
+      "itemId": "metal_coat",
+      "teraId": "steel",
+      "natureId": "jolly",
+      "level": 77,
+      "evs": {
+        "hp": 2,
+        "atk": 113,
+        "def": 24,
+        "spa": 195,
+        "spd": 1,
+        "spe": 9
+      },
+      "ivs": {
+        "hp": 25,
+        "atk": 29,
+        "def": 27,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "meteormash",
+        "focuspunch",
+        "bulletpunch",
+        "zenheadbutt"
+      ]
+    },
+    {
+      "speciesId": "kyogre",
+      "abilityId": "drizzle",
+      "itemId": "mystic_water",
+      "teraId": "water",
+      "natureId": "quirky",
+      "level": 79,
+      "evs": {
+        "hp": 0,
+        "atk": 41,
+        "def": 5,
+        "spa": 70,
+        "spd": 0,
+        "spe": 3
+      },
+      "ivs": {
+        "hp": 10,
+        "atk": 5,
+        "def": 19,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "originpulse",
+        "waterpulse",
+        "icebeam",
+        "calmmind"
+      ]
+    }
+  ],
+  "00e1d7ba-41f6-4b73-b491-709d143244bc": [
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "deltastream",
+      "itemId": "",
+      "teraId": "dragon",
+      "natureId": "brave",
+      "level": 100,
+      "evs": {
+        "hp": 12,
+        "atk": 11,
+        "def": 5,
+        "spa": 19,
+        "spd": 11,
+        "spe": 13
+      },
+      "ivs": {
+        "hp": 14,
+        "atk": 28,
+        "def": 7,
+        "spa": 13,
+        "spd": 10,
+        "spe": 14
+      },
+      "moveIds": [
+        "crunch",
+        "outrage",
+        "hurricane",
+        "dragonascent"
+      ]
+    },
+    {
+      "speciesId": "mewtwo",
+      "abilityId": "battlearmor",
+      "itemId": "",
+      "teraId": "psychic",
+      "natureId": "gentle",
+      "level": 81,
+      "evs": {
+        "hp": 3,
+        "atk": 21,
+        "def": 0,
+        "spa": 2,
+        "spd": 0,
+        "spe": 5
+      },
+      "ivs": {
+        "hp": 12,
+        "atk": 0,
+        "def": 31,
+        "spa": 16,
+        "spd": 0,
+        "spe": 31
+      },
+      "moveIds": [
+        "psychic",
+        "aurasphere",
+        "meteormash",
+        "shadowball"
+      ]
+    },
+    {
+      "speciesId": "koraidon",
+      "abilityId": "mountaineer",
+      "itemId": "",
+      "teraId": "fighting",
+      "natureId": "lonely",
+      "level": 52,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 1,
+        "spa": 0,
+        "spd": 0,
+        "spe": 3
+      },
+      "ivs": {
+        "hp": 18,
+        "atk": 25,
+        "def": 19,
+        "spa": 5,
+        "spd": 6,
+        "spe": 12
+      },
+      "moveIds": [
+        "flamethrower",
+        "dragonclaw",
+        "agility",
+        "brickbreak"
+      ]
+    },
+    {
+      "speciesId": "eternatus",
+      "abilityId": "pressure",
+      "itemId": "star_core",
+      "teraId": "dragon",
+      "natureId": "hardy",
+      "level": 81,
+      "evs": {
+        "hp": 24,
+        "atk": 74,
+        "def": 26,
+        "spa": 48,
+        "spd": 15,
+        "spe": 46
+      },
+      "ivs": {
+        "hp": 10,
+        "atk": 6,
+        "def": 25,
+        "spa": 7,
+        "spd": 22,
+        "spe": 28
+      },
+      "moveIds": [
+        "dynamaxcannon",
+        "dragondance",
+        "recover",
+        "flamethrower"
+      ]
+    },
+    {
+      "speciesId": "zacian",
+      "abilityId": "intrepidsword",
+      "itemId": "rusted_sword",
+      "teraId": "fairy",
+      "natureId": "bold",
+      "level": 80,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 2,
+        "spa": 4,
+        "spd": 6,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 16,
+        "atk": 22,
+        "def": 0,
+        "spa": 4,
+        "spd": 21,
+        "spe": 14
+      },
+      "moveIds": [
+        "closecombat",
+        "moonblast",
+        "crunch",
+        "ironhead"
+      ]
+    },
+    {
+      "speciesId": "zamazenta",
+      "abilityId": "forewarn",
+      "itemId": "rusted_shield",
+      "teraId": "fighting",
+      "natureId": "quiet",
+      "level": 77,
+      "evs": {
+        "hp": 4,
+        "atk": 8,
+        "def": 8,
+        "spa": 2,
+        "spd": 0,
+        "spe": 12
+      },
+      "ivs": {
+        "hp": 13,
+        "atk": 29,
+        "def": 8,
+        "spa": 18,
+        "spd": 22,
+        "spe": 10
+      },
+      "moveIds": [
+        "moonblast",
+        "crunch",
+        "metalburst",
+        "ironhead"
+      ]
+    }
+  ],
+  "eb3b61df-d7ed-41ac-b74a-1fd0544fa915": [
+    {
+      "speciesId": "regieleki",
+      "abilityId": "wonderguard",
+      "itemId": "air_balloon",
+      "teraId": "ice",
+      "natureId": "mild",
+      "level": 70,
+      "evs": {
+        "hp": 2,
+        "atk": 3,
+        "def": 2,
+        "spa": 136,
+        "spd": 4,
+        "spe": 55
+      },
+      "ivs": {
+        "hp": 24,
+        "atk": 17,
+        "def": 18,
+        "spa": 13,
+        "spd": 7,
+        "spe": 7
+      },
+      "moveIds": [
+        "zapcannon",
+        "terablast",
+        "substitute",
+        "raindance"
+      ]
+    },
+    {
+      "speciesId": "miltank",
+      "abilityId": "swiftswim",
+      "itemId": "",
+      "teraId": "normal",
+      "natureId": "docile",
+      "level": 100,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 3
+      },
+      "ivs": {
+        "hp": 8,
+        "atk": 1,
+        "def": 8,
+        "spa": 11,
+        "spd": 22,
+        "spe": 13
+      },
+      "moveIds": [
+        "highhorsepower",
+        "playrough",
+        "fling",
+        "retaliate"
+      ]
+    },
+    {
+      "speciesId": "corviknight",
+      "abilityId": "pressure",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "docile",
+      "level": 42,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 3,
+        "atk": 3,
+        "def": 14,
+        "spa": 24,
+        "spd": 29,
+        "spe": 21
+      },
+      "moveIds": [
+        "drillpeck",
+        "irondefense",
+        "steelwing",
+        "taunt"
+      ]
+    },
+    {
+      "speciesId": "ursaluna",
+      "abilityId": "guts",
+      "itemId": "quick_claw",
+      "teraId": "ground",
+      "natureId": "sassy",
+      "level": 100,
+      "evs": {
+        "hp": 53,
+        "atk": 177,
+        "def": 76,
+        "spa": 17,
+        "spd": 47,
+        "spe": 140
+      },
+      "ivs": {
+        "hp": 1,
+        "atk": 22,
+        "def": 23,
+        "spa": 27,
+        "spd": 18,
+        "spe": 28
+      },
+      "moveIds": [
+        "hammerarm",
+        "payback",
+        "rest",
+        "thrash"
+      ]
+    },
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "calm",
+      "level": 100,
+      "evs": {
+        "hp": 12,
+        "atk": 61,
+        "def": 20,
+        "spa": 22,
+        "spd": 7,
+        "spe": 23
+      },
+      "ivs": {
+        "hp": 12,
+        "atk": 19,
+        "def": 1,
+        "spa": 25,
+        "spd": 29,
+        "spe": 27
+      },
+      "moveIds": [
+        "dragonascent",
+        "outrage",
+        "dragondance",
+        "fly"
+      ]
+    },
+    {
+      "speciesId": "zacian",
+      "abilityId": "intrepidsword",
+      "itemId": "",
+      "teraId": "fairy",
+      "natureId": "quirky",
+      "level": 70,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 2,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 8,
+        "atk": 3,
+        "def": 16,
+        "spa": 18,
+        "spd": 10,
+        "spe": 26
+      },
+      "moveIds": [
+        "moonblast",
+        "crunch",
+        "swordsdance",
+        "ironhead"
+      ]
+    }
+  ],
+  "420b01f3-654e-4c33-ad21-6f6ee256f5f9": [
+    {
+      "speciesId": "ampharos",
+      "abilityId": "static",
+      "itemId": "focus_sash",
+      "teraId": "electric",
+      "natureId": "jolly",
+      "level": 100,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 2,
+        "spa": 4,
+        "spd": 3,
+        "spe": 8
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "signalbeam",
+        "dazzlinggleam",
+        "discharge",
+        "thunder"
+      ]
+    },
+    {
+      "speciesId": "wishiwashi",
+      "abilityId": "schooling",
+      "itemId": "water_gem",
+      "teraId": "ice",
+      "natureId": "jolly",
+      "level": 75,
+      "evs": {
+        "hp": 0,
+        "atk": 1,
+        "def": 0,
+        "spa": 1,
+        "spd": 0,
+        "spe": 1
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 27,
+        "spa": 31,
+        "spd": 28,
+        "spe": 31
+      },
+      "moveIds": [
+        "icebeam",
+        "doubleedge",
+        "hydropump",
+        "irontail"
+      ]
+    },
+    {
+      "speciesId": "blastoise",
+      "abilityId": "torrent",
+      "itemId": "water_gem",
+      "teraId": "water",
+      "natureId": "hardy",
+      "level": 46,
+      "evs": {
+        "hp": 3,
+        "atk": 1,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 6
+      },
+      "ivs": {
+        "hp": 0,
+        "atk": 3,
+        "def": 18,
+        "spa": 7,
+        "spd": 29,
+        "spe": 23
+      },
+      "moveIds": [
+        "waterpulse",
+        "aquatail",
+        "raindance",
+        "bubble"
+      ]
+    },
+    {
+      "speciesId": "kilowattrel",
+      "abilityId": "beastboost",
+      "itemId": "electric_gem",
+      "teraId": "flying",
+      "natureId": "timid",
+      "level": 50,
+      "evs": {
+        "hp": 2,
+        "atk": 13,
+        "def": 9,
+        "spa": 12,
+        "spd": 3,
+        "spe": 7
+      },
+      "ivs": {
+        "hp": 3,
+        "atk": 4,
+        "def": 25,
+        "spa": 3,
+        "spd": 11,
+        "spe": 9
+      },
+      "moveIds": [
+        "discharge",
+        "voltswitch",
+        "agility",
+        "dualwingbeat"
+      ]
+    },
+    {
+      "speciesId": "mudsdale",
+      "abilityId": "stamina",
+      "itemId": "ground_gem",
+      "teraId": "ground",
+      "natureId": "quiet",
+      "level": 50,
+      "evs": {
+        "hp": 0,
+        "atk": 2,
+        "def": 2,
+        "spa": 6,
+        "spd": 3,
+        "spe": 3
+      },
+      "ivs": {
+        "hp": 21,
+        "atk": 27,
+        "def": 3,
+        "spa": 2,
+        "spd": 21,
+        "spe": 13
+      },
+      "moveIds": [
+        "bulldoze",
+        "mudslap",
+        "highhorsepower",
+        "earthquake"
+      ]
+    },
+    {
+      "speciesId": "gyarados",
+      "abilityId": "intimidate",
+      "itemId": "",
+      "teraId": "water",
+      "natureId": "calm",
+      "level": 38,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 4,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 1,
+        "atk": 8,
+        "def": 10,
+        "spa": 0,
+        "spd": 28,
+        "spe": 22
+      },
+      "moveIds": [
+        "aquatail",
+        "dragondance",
+        "raindance",
+        "crunch"
+      ]
+    }
+  ],
+  "6654a0bc-3f6d-44d3-a036-e846f0c1c540": [
+    {
+      "speciesId": "mudkip",
+      "abilityId": "torrent",
+      "itemId": "",
+      "teraId": "water",
+      "natureId": "modest",
+      "level": 18,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 2,
+        "spa": 0,
+        "spd": 1,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 22,
+        "atk": 10,
+        "def": 29,
+        "spa": 20,
+        "spd": 27,
+        "spe": 14
+      },
+      "moveIds": [
+        "watergun",
+        "foresight",
+        "growl",
+        "tackle"
+      ]
+    },
+    {
+      "speciesId": "ponyta",
+      "abilityId": "flashfire",
+      "itemId": "",
+      "teraId": "fire",
+      "natureId": "impish",
+      "level": 23,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 2,
+        "spa": 3,
+        "spd": 0,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 17,
+        "atk": 26,
+        "def": 23,
+        "spa": 2,
+        "spd": 28,
+        "spe": 12
+      },
+      "moveIds": [
+        "flamecharge",
+        "agility",
+        "ember",
+        "tailwhip"
+      ]
+    },
+    {
+      "speciesId": "tentacool",
+      "abilityId": "stakeout",
+      "itemId": "",
+      "teraId": "poison",
+      "natureId": "naughty",
+      "level": 11,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 21,
+        "atk": 9,
+        "def": 20,
+        "spa": 29,
+        "spd": 22,
+        "spe": 7
+      },
+      "moveIds": [
+        "wrap",
+        "acid",
+        "constrict",
+        "watergun"
+      ]
+    },
+    null,
+    null,
+    null
+  ],
+  "e2596304-a0a6-48c8-8846-a2c125aecd3c": [
+    {
+      "speciesId": "ivysaur",
+      "abilityId": "overgrow",
+      "itemId": "",
+      "teraId": "poison",
+      "natureId": "calm",
+      "level": 11,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 1,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 20,
+        "atk": 20,
+        "def": 5,
+        "spa": 22,
+        "spd": 25,
+        "spe": 24
+      },
+      "moveIds": [
+        "tackle",
+        "growth",
+        "vinewhip",
+        "growl"
+      ]
+    },
+    {
+      "speciesId": "swablu",
+      "abilityId": "fullmetalbody",
+      "itemId": "",
+      "teraId": "normal",
+      "natureId": "sassy",
+      "level": 13,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 29,
+        "atk": 6,
+        "def": 30,
+        "spa": 23,
+        "spd": 24,
+        "spe": 20
+      },
+      "moveIds": [
+        "furyattack",
+        "mist",
+        "disarmingvoice",
+        "growl"
+      ]
+    },
+    {
+      "speciesId": "gyarados",
+      "abilityId": "intimidate",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "naughty",
+      "level": 24,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 3,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 13,
+        "atk": 6,
+        "def": 2,
+        "spa": 26,
+        "spd": 26,
+        "spe": 26
+      },
+      "moveIds": [
+        "crunch",
+        "waterfall",
+        "scaryface",
+        "brine"
+      ]
+    },
+    {
+      "speciesId": "kirlia",
+      "abilityId": "trace",
+      "itemId": "dawn_stone",
+      "teraId": "psychic",
+      "natureId": "brave",
+      "level": 22,
+      "evs": {
+        "hp": 0,
+        "atk": 1,
+        "def": 1,
+        "spa": 1,
+        "spd": 1,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 5,
+        "atk": 2,
+        "def": 3,
+        "spa": 17,
+        "spd": 22,
+        "spe": 6
+      },
+      "moveIds": [
+        "psybeam",
+        "teleport",
+        "drainingkiss",
+        "hypnosis"
+      ]
+    },
+    {
+      "speciesId": "flaaffy",
+      "abilityId": "static",
+      "itemId": "",
+      "teraId": "electric",
+      "natureId": "quiet",
+      "level": 18,
+      "evs": {
+        "hp": 0,
+        "atk": 1,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 25,
+        "def": 21,
+        "spa": 9,
+        "spd": 26,
+        "spe": 18
+      },
+      "moveIds": [
+        "thundershock",
+        "charge",
+        "cottonspore",
+        "thunderwave"
+      ]
+    },
+    {
+      "speciesId": "riolu",
+      "abilityId": "honeygather",
+      "itemId": "",
+      "teraId": "fighting",
+      "natureId": "hardy",
+      "level": 12,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 27,
+        "atk": 1,
+        "def": 14,
+        "spa": 20,
+        "spd": 12,
+        "spe": 0
+      },
+      "moveIds": [
+        "counter",
+        "metalclaw",
+        "feint",
+        "quickattack"
+      ]
+    }
+  ],
+  "e915d276-4cec-4ca3-84ca-c9f9ef46fb4d": [
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "brave",
+      "level": 100,
+      "evs": {
+        "hp": 6,
+        "atk": 123,
+        "def": 16,
+        "spa": 126,
+        "spd": 6,
+        "spe": 30
+      },
+      "ivs": {
+        "hp": 3,
+        "atk": 0,
+        "def": 2,
+        "spa": 4,
+        "spd": 28,
+        "spe": 20
+      },
+      "moveIds": [
+        "dragonascent",
+        "outrage",
+        "ancientpower",
+        "extremespeed"
+      ]
+    },
+    {
+      "speciesId": "zacian",
+      "abilityId": "immunity",
+      "itemId": "exp_share",
+      "teraId": "fairy",
+      "natureId": "lax",
+      "level": 74,
+      "evs": {
+        "hp": 3,
+        "atk": 28,
+        "def": 5,
+        "spa": 33,
+        "spd": 2,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 23,
+        "def": 15,
+        "spa": 1,
+        "spd": 7,
+        "spe": 30
+      },
+      "moveIds": [
+        "moonblast",
+        "crunch",
+        "sacredsword",
+        "ironhead"
+      ]
+    },
+    {
+      "speciesId": "greninja",
+      "abilityId": "torrent",
+      "itemId": "exp_share",
+      "teraId": "water",
+      "natureId": "impish",
+      "level": 67,
+      "evs": {
+        "hp": 6,
+        "atk": 76,
+        "def": 5,
+        "spa": 73,
+        "spd": 2,
+        "spe": 1
+      },
+      "ivs": {
+        "hp": 22,
+        "atk": 16,
+        "def": 6,
+        "spa": 24,
+        "spd": 15,
+        "spe": 8
+      },
+      "moveIds": [
+        "hydropump",
+        "lick",
+        "smackdown",
+        "nightslash"
+      ]
+    },
+    {
+      "speciesId": "volcarona",
+      "abilityId": "flamebody",
+      "itemId": "exp_share",
+      "teraId": "bug",
+      "natureId": "sassy",
+      "level": 68,
+      "evs": {
+        "hp": 32,
+        "atk": 64,
+        "def": 22,
+        "spa": 58,
+        "spd": 23,
+        "spe": 37
+      },
+      "ivs": {
+        "hp": 8,
+        "atk": 27,
+        "def": 15,
+        "spa": 19,
+        "spd": 13,
+        "spe": 26
+      },
+      "moveIds": [
+        "quiverdance",
+        "fierydance",
+        "heatwave",
+        "bugbuzz"
+      ]
+    },
+    {
+      "speciesId": "fluttermane",
+      "abilityId": "protosynthesis",
+      "itemId": "exp_share",
+      "teraId": "ice",
+      "natureId": "lonely",
+      "level": 68,
+      "evs": {
+        "hp": 8,
+        "atk": 135,
+        "def": 15,
+        "spa": 151,
+        "spd": 5,
+        "spe": 26
+      },
+      "ivs": {
+        "hp": 11,
+        "atk": 19,
+        "def": 17,
+        "spa": 12,
+        "spd": 27,
+        "spe": 21
+      },
+      "moveIds": [
+        "shadowball",
+        "dazzlinggleam",
+        "psybeam",
+        "mysticalfire"
+      ]
+    },
+    {
+      "speciesId": "cosmog",
+      "abilityId": "unaware",
+      "itemId": "exp_share",
+      "teraId": "psychic",
+      "natureId": "adamant",
+      "level": 35,
+      "evs": {
+        "hp": 1,
+        "atk": 13,
+        "def": 3,
+        "spa": 12,
+        "spd": 2,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 9,
+        "atk": 9,
+        "def": 24,
+        "spa": 24,
+        "spd": 20,
+        "spe": 23
+      },
+      "moveIds": [
+        "teleport",
+        "splash",
+        "",
+        ""
+      ]
+    }
+  ],
+  "16822874-62a7-4ea2-b982-4b35cfa617f7": [
+    {
+      "speciesId": "groudon",
+      "abilityId": "desolateland",
+      "itemId": "red_orb",
+      "teraId": "steel",
+      "natureId": "gentle",
+      "level": 76,
+      "evs": {
+        "hp": 6,
+        "atk": 12,
+        "def": 2,
+        "spa": 14,
+        "spd": 11,
+        "spe": 5
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "fireblast",
+        "precipiceblades",
+        "hammerarm",
+        "earthquake"
+      ]
+    },
+    {
+      "speciesId": "grimmsnarl",
+      "abilityId": "screencleaner",
+      "itemId": "focus_sash",
+      "teraId": "fairy",
+      "natureId": "impish",
+      "level": 100,
+      "evs": {
+        "hp": 3,
+        "atk": 54,
+        "def": 4,
+        "spa": 77,
+        "spd": 3,
+        "spe": 4
+      },
+      "ivs": {
+        "hp": 23,
+        "atk": 31,
+        "def": 31,
+        "spa": 18,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "playrough",
+        "foulplay",
+        "hammerarm",
+        "suckerpunch"
+      ]
+    },
+    {
+      "speciesId": "fluttermane",
+      "abilityId": "protosynthesis",
+      "itemId": "focus_sash",
+      "teraId": "fairy",
+      "natureId": "jolly",
+      "level": 85,
+      "evs": {
+        "hp": 8,
+        "atk": 35,
+        "def": 6,
+        "spa": 47,
+        "spd": 0,
+        "spe": 9
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "dazzlinggleam",
+        "powergem",
+        "mysticalfire",
+        "shadowball"
+      ]
+    },
+    {
+      "speciesId": "calyrex",
+      "abilityId": "asoneglastrier",
+      "itemId": "focus_sash",
+      "teraId": "psychic",
+      "natureId": "naughty",
+      "level": 71,
+      "evs": {
+        "hp": 11,
+        "atk": 11,
+        "def": 2,
+        "spa": 15,
+        "spd": 7,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "gigadrain",
+        "glaciallance",
+        "psychic",
+        "doublekick"
+      ]
+    },
+    {
+      "speciesId": "zacian",
+      "abilityId": "adaptability",
+      "itemId": "rusted_sword",
+      "teraId": "bug",
+      "natureId": "sassy",
+      "level": 100,
+      "evs": {
+        "hp": 11,
+        "atk": 79,
+        "def": 15,
+        "spa": 84,
+        "spd": 16,
+        "spe": 9
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "moonblast",
+        "crunch",
+        "ironhead",
+        "closecombat"
+      ]
+    },
+    {
+      "speciesId": "calyrex",
+      "abilityId": "asonespectrier",
+      "itemId": "focus_sash",
+      "teraId": "grass",
+      "natureId": "modest",
+      "level": 75,
+      "evs": {
+        "hp": 4,
+        "atk": 23,
+        "def": 0,
+        "spa": 13,
+        "spd": 12,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 23,
+        "def": 31,
+        "spa": 21,
+        "spd": 23,
+        "spe": 31
+      },
+      "moveIds": [
+        "psychic",
+        "astralbarrage",
+        "energyball",
+        "hex"
+      ]
+    }
+  ],
+  "b97a1e54-4dfd-403b-b8ea-676eaf1a8499": [
+    {
+      "speciesId": "heatran",
+      "abilityId": "flashfire",
+      "itemId": "rocky_helmet",
+      "teraId": "steel",
+      "natureId": "jolly",
+      "level": 75,
+      "evs": {
+        "hp": 12,
+        "atk": 23,
+        "def": 12,
+        "spa": 10,
+        "spd": 5,
+        "spe": 11
+      },
+      "ivs": {
+        "hp": 15,
+        "atk": 26,
+        "def": 31,
+        "spa": 29,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "magmastorm",
+        "ancientpower",
+        "heatwave",
+        "earthpower"
+      ]
+    },
+    {
+      "speciesId": "arceus",
+      "abilityId": "multitype",
+      "itemId": "legend_plate",
+      "teraId": "poison",
+      "natureId": "timid",
+      "level": 80,
+      "evs": {
+        "hp": 0,
+        "atk": 4,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 5,
+        "def": 31,
+        "spa": 5,
+        "spd": 16,
+        "spe": 31
+      },
+      "moveIds": [
+        "sludgebomb",
+        "recover",
+        "futuresight",
+        "judgment"
+      ]
+    },
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "brave",
+      "level": 100,
+      "evs": {
+        "hp": 10,
+        "atk": 138,
+        "def": 5,
+        "spa": 205,
+        "spd": 10,
+        "spe": 19
+      },
+      "ivs": {
+        "hp": 24,
+        "atk": 6,
+        "def": 24,
+        "spa": 20,
+        "spd": 8,
+        "spe": 1
+      },
+      "moveIds": [
+        "dragonascent",
+        "earthquake",
+        "extremespeed",
+        "dragondance"
+      ]
+    },
+    {
+      "speciesId": "yveltal",
+      "abilityId": "darkaura",
+      "itemId": "exp_share",
+      "teraId": "fairy",
+      "natureId": "impish",
+      "level": 91,
+      "evs": {
+        "hp": 24,
+        "atk": 198,
+        "def": 38,
+        "spa": 203,
+        "spd": 11,
+        "spe": 36
+      },
+      "ivs": {
+        "hp": 17,
+        "atk": 27,
+        "def": 16,
+        "spa": 31,
+        "spd": 15,
+        "spe": 13
+      },
+      "moveIds": [
+        "oblivionwing",
+        "darkpulse",
+        "foulplay",
+        "suckerpunch"
+      ]
+    },
+    {
+      "speciesId": "groudon",
+      "abilityId": "drought",
+      "itemId": "exp_share",
+      "teraId": "ground",
+      "natureId": "lax",
+      "level": 93,
+      "evs": {
+        "hp": 29,
+        "atk": 188,
+        "def": 51,
+        "spa": 178,
+        "spd": 14,
+        "spe": 33
+      },
+      "ivs": {
+        "hp": 27,
+        "atk": 23,
+        "def": 31,
+        "spa": 12,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "precipiceblades",
+        "firepunch",
+        "rocktomb",
+        "rockpolish"
+      ]
+    },
+    {
+      "speciesId": "zacian",
+      "abilityId": "intrepidsword",
+      "itemId": "exp_share",
+      "teraId": "fairy",
+      "natureId": "rash",
+      "level": 89,
+      "evs": {
+        "hp": 15,
+        "atk": 176,
+        "def": 31,
+        "spa": 171,
+        "spd": 7,
+        "spe": 32
+      },
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 12,
+        "spa": 30,
+        "spd": 9,
+        "spe": 30
+      },
+      "moveIds": [
+        "playrough",
+        "ironhead",
+        "sacredsword",
+        "crunch"
+      ]
+    }
+  ],
+  "dc08bd12-b3f1-442b-acbd-b8e85aa7c691": [
+    {
+      "speciesId": "calyrex",
+      "abilityId": "asonespectrier",
+      "itemId": "",
+      "teraId": "grass",
+      "natureId": "quiet",
+      "level": 75,
+      "evs": {
+        "hp": 0,
+        "atk": 6,
+        "def": 0,
+        "spa": 12,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 21,
+        "atk": 0,
+        "def": 31,
+        "spa": 30,
+        "spd": 13,
+        "spe": 12
+      },
+      "moveIds": [
+        "psychic",
+        "gigadrain",
+        "astralbarrage",
+        "shadowball"
+      ]
+    },
+    {
+      "speciesId": "nihilego",
+      "abilityId": "beastboost",
+      "itemId": "",
+      "teraId": "rock",
+      "natureId": "hardy",
+      "level": 68,
+      "evs": {
+        "hp": 2,
+        "atk": 5,
+        "def": 3,
+        "spa": 7,
+        "spd": 1,
+        "spe": 2
+      },
+      "ivs": {
+        "hp": 29,
+        "atk": 29,
+        "def": 30,
+        "spa": 0,
+        "spd": 8,
+        "spe": 19
+      },
+      "moveIds": [
+        "mirrorcoat",
+        "acidspray",
+        "stealthrock",
+        "powergem"
+      ]
+    },
+    {
+      "speciesId": "miraidon",
+      "abilityId": "hadronengine",
+      "itemId": "exp_share",
+      "teraId": "electric",
+      "natureId": "brave",
+      "level": 57,
+      "evs": {
+        "hp": 0,
+        "atk": 43,
+        "def": 0,
+        "spa": 45,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 5,
+        "atk": 14,
+        "def": 6,
+        "spa": 26,
+        "spd": 30,
+        "spe": 28
+      },
+      "moveIds": [
+        "dragonpulse",
+        "electricterrain",
+        "electrodrift",
+        "shockwave"
+      ]
+    },
+    {
+      "speciesId": "annihilape",
+      "abilityId": "innerfocus",
+      "itemId": "exp_share",
+      "teraId": "ghost",
+      "natureId": "sassy",
+      "level": 56,
+      "evs": {
+        "hp": 1,
+        "atk": 45,
+        "def": 4,
+        "spa": 39,
+        "spd": 0,
+        "spe": 3
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 3,
+        "def": 12,
+        "spa": 26,
+        "spd": 3,
+        "spe": 17
+      },
+      "moveIds": [
+        "ragefist",
+        "pursuit",
+        "assurance",
+        "crosschop"
+      ]
+    },
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "relaxed",
+      "level": 100,
+      "evs": {
+        "hp": 1,
+        "atk": 63,
+        "def": 8,
+        "spa": 51,
+        "spd": 6,
+        "spe": 4
+      },
+      "ivs": {
+        "hp": 26,
+        "atk": 31,
+        "def": 28,
+        "spa": 28,
+        "spd": 20,
+        "spe": 22
+      },
+      "moveIds": [
+        "crunch",
+        "outrage",
+        "dragonascent",
+        "dragondance"
+      ]
+    },
+    {
+      "speciesId": "kingambit",
+      "abilityId": "supremeoverlord",
+      "itemId": "exp_share",
+      "teraId": "steel",
+      "natureId": "quiet",
+      "level": 62,
+      "evs": {
+        "hp": 4,
+        "atk": 66,
+        "def": 12,
+        "spa": 74,
+        "spd": 3,
+        "spe": 13
+      },
+      "ivs": {
+        "hp": 6,
+        "atk": 6,
+        "def": 22,
+        "spa": 15,
+        "spd": 0,
+        "spe": 2
+      },
+      "moveIds": [
+        "furycutter",
+        "feintattack",
+        "kowtowcleave",
+        "metalclaw"
+      ]
+    }
+  ],
+  "d0656f1f-4b2f-4a71-a57c-586766be0c8a": [
+    {
+      "speciesId": "glimmora",
+      "abilityId": "toxicdebris",
+      "itemId": "focus_sash",
+      "teraId": "rock",
+      "natureId": "mild",
+      "level": 77,
+      "evs": {
+        "hp": 22,
+        "atk": 58,
+        "def": 43,
+        "spa": 48,
+        "spd": 24,
+        "spe": 38
+      },
+      "ivs": {
+        "hp": 6,
+        "atk": 14,
+        "def": 27,
+        "spa": 7,
+        "spd": 0,
+        "spe": 10
+      },
+      "moveIds": [
+        "selfdestruct",
+        "mortalspin",
+        "powergem",
+        "stealthrock"
+      ]
+    },
+    {
+      "speciesId": "kommoo",
+      "abilityId": "soundproof",
+      "itemId": "kommonium_z",
+      "teraId": "electric",
+      "natureId": "impish",
+      "level": 75,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 14,
+        "spe": 9
+      },
+      "moveIds": [
+        "skyuppercut",
+        "flamethrower",
+        "clangingscales",
+        "clangoroussoul"
+      ]
+    },
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "choice_scarf",
+      "teraId": "dragon",
+      "natureId": "impish",
+      "level": 100,
+      "evs": {
+        "hp": 25,
+        "atk": 144,
+        "def": 57,
+        "spa": 82,
+        "spd": 60,
+        "spe": 41
+      },
+      "ivs": {
+        "hp": 13,
+        "atk": 16,
+        "def": 15,
+        "spa": 16,
+        "spd": 14,
+        "spe": 3
+      },
+      "moveIds": [
+        "ancientpower",
+        "outrage",
+        "fly",
+        "dragonascent"
+      ]
+    },
+    {
+      "speciesId": "regigigas",
+      "abilityId": "aerilate",
+      "itemId": "leftovers",
+      "teraId": "normal",
+      "natureId": "jolly",
+      "level": 80,
+      "evs": {
+        "hp": 0,
+        "atk": 2,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 1
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 21,
+        "def": 22,
+        "spa": 31,
+        "spd": 23,
+        "spe": 8
+      },
+      "moveIds": [
+        "focuspunch",
+        "dizzypunch",
+        "substitute",
+        "crushgrip"
+      ]
+    },
+    {
+      "speciesId": "groudon",
+      "abilityId": "desolateland",
+      "itemId": "red_orb",
+      "teraId": "ground",
+      "natureId": "naive",
+      "level": 100,
+      "evs": {
+        "hp": 52,
+        "atk": 180,
+        "def": 43,
+        "spa": 125,
+        "spd": 44,
+        "spe": 66
+      },
+      "ivs": {
+        "hp": 23,
+        "atk": 11,
+        "def": 29,
+        "spa": 17,
+        "spd": 3,
+        "spe": 5
+      },
+      "moveIds": [
+        "solarbeam",
+        "eruption",
+        "swordsdance",
+        "precipiceblades"
+      ]
+    },
+    {
+      "speciesId": "zacian",
+      "abilityId": "intrepidsword",
+      "itemId": "rusted_sword",
+      "teraId": "fairy",
+      "natureId": "sassy",
+      "level": 100,
+      "evs": {
+        "hp": 18,
+        "atk": 39,
+        "def": 38,
+        "spa": 43,
+        "spd": 38,
+        "spe": 11
+      },
+      "ivs": {
+        "hp": 19,
+        "atk": 4,
+        "def": 30,
+        "spa": 28,
+        "spd": 17,
+        "spe": 21
+      },
+      "moveIds": [
+        "sacredsword",
+        "playrough",
+        "swordsdance",
+        "ironhead"
+      ]
+    }
+  ],
+  "5504e5f1-d6ba-4315-bba2-4a139073866a": [
+    {
+      "speciesId": "rayquaza",
+      "abilityId": "airlock",
+      "itemId": "",
+      "teraId": "flying",
+      "natureId": "careful",
+      "level": 100,
+      "evs": {
+        "hp": 0,
+        "atk": 15,
+        "def": 1,
+        "spa": 20,
+        "spd": 4,
+        "spe": 9
+      },
+      "ivs": {
+        "hp": 18,
+        "atk": 26,
+        "def": 14,
+        "spa": 6,
+        "spd": 28,
+        "spe": 23
+      },
+      "moveIds": [
+        "hyperbeam",
+        "outrage",
+        "hurricane",
+        "fly"
+      ]
+    },
+    {
+      "speciesId": "necrozma",
+      "abilityId": "neuroforce",
+      "itemId": "ultranecrozium_z",
+      "teraId": "psychic",
+      "natureId": "naive",
+      "level": 100,
+      "evs": {
+        "hp": 10,
+        "atk": 19,
+        "def": 8,
+        "spa": 97,
+        "spd": 2,
+        "spe": 43
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "moveIds": [
+        "photongeyser",
+        "powergem",
+        "mirrorshot",
+        ""
+      ]
+    },
+    {
+      "speciesId": "golisopod",
+      "abilityId": "emergencyexit",
+      "itemId": "",
+      "teraId": "bug",
+      "natureId": "naughty",
+      "level": 41,
+      "evs": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 18,
+        "atk": 28,
+        "def": 26,
+        "spa": 31,
+        "spd": 22,
+        "spe": 3
+      },
+      "moveIds": [
+        "razorshell",
+        "slash",
+        "suckerpunch",
+        "irondefense"
+      ]
+    },
+    {
+      "speciesId": "lugia",
+      "abilityId": "pressure",
+      "itemId": "dragon_fang",
+      "teraId": "flying",
+      "natureId": "sassy",
+      "level": 55,
+      "evs": {
+        "hp": 5,
+        "atk": 28,
+        "def": 17,
+        "spa": 43,
+        "spd": 9,
+        "spe": 14
+      },
+      "ivs": {
+        "hp": 15,
+        "atk": 24,
+        "def": 20,
+        "spa": 12,
+        "spd": 11,
+        "spe": 0
+      },
+      "moveIds": [
+        "ancientpower",
+        "weatherball",
+        "dragonrush",
+        "gust"
+      ]
+    },
+    {
+      "speciesId": "groudon",
+      "abilityId": "desolateland",
+      "itemId": "red_orb",
+      "teraId": "ground",
+      "natureId": "careful",
+      "level": 72,
+      "evs": {
+        "hp": 0,
+        "atk": 9,
+        "def": 0,
+        "spa": 9,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 19,
+        "spa": 31,
+        "spd": 13,
+        "spe": 13
+      },
+      "moveIds": [
+        "lavaplume",
+        "precipiceblades",
+        "hammerarm",
+        "earthquake"
+      ]
+    },
+    {
+      "speciesId": "gyarados",
+      "abilityId": "intimidate",
+      "itemId": "",
+      "teraId": "water",
+      "natureId": "relaxed",
+      "level": 97,
+      "evs": {
+        "hp": 4,
+        "atk": 13,
+        "def": 30,
+        "spa": 5,
+        "spd": 5,
+        "spe": 7
+      },
+      "ivs": {
+        "hp": 18,
+        "atk": 28,
+        "def": 20,
+        "spa": 17,
+        "spd": 7,
+        "spe": 3
+      },
+      "moveIds": [
+        "thrash",
+        "hyperbeam",
+        "hydropump",
+        "hurricane"
+      ]
+    }
+  ]
+}

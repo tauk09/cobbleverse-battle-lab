@@ -1304,6 +1304,34 @@ function bindEvents() {
 
   // AI Text Paste Importer Modal
   $('btn-open-import').addEventListener('click', openImportModal);
+  $('btn-import-server-party')?.addEventListener('click', async () => {
+    if (!state.activeProfile) {
+      alert('먼저 상단에서 내 마인크래프트 프로필로 로그인해 주세요.');
+      return;
+    }
+    try {
+      const res = await fetch(`/api/profile/${state.activeProfile.uuid}/server-party`, {
+        headers: profileHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || '서버 파티를 불러오지 못했습니다.');
+        return;
+      }
+      state.team = normalizeTeam(data.team);
+      state.selectedSlot = 0;
+      if ($('sample-name') && !$('sample-name').value.trim()) {
+        $('sample-name').value = `${state.activeProfile.name} 서버 파티`;
+      }
+      renderParty();
+      renderEditor();
+      scheduleProfileSync();
+      showSaveToast(`${state.activeProfile.name}의 마크 서버 파티를 가져왔습니다!`);
+      playSfx('click');
+    } catch {
+      alert('서버 파티 가져오기 중 오류가 발생했습니다.');
+    }
+  });
   $('import-close').addEventListener('click', closeImportModal);
   $('import-backdrop').addEventListener('click', closeImportModal);
   $('import-parse-btn').addEventListener('click', runImportParse);

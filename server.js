@@ -641,6 +641,55 @@ function isValidProfileToken(req, uuid) {
   return Boolean(token && profileTokens.get(String(token)) === uuid);
 }
 
+const SERVER_PARTIES_PATH = path.join(__dirname, 'data', 'server_parties.json');
+function loadServerParties() {
+  try {
+    if (fs.existsSync(SERVER_PARTIES_PATH)) {
+      return JSON.parse(fs.readFileSync(SERVER_PARTIES_PATH, 'utf8'));
+    }
+  } catch {}
+  return {};
+}
+
+function convertServerPartyToTeam(rawParty) {
+  const out = [null, null, null, null, null, null];
+  if (!Array.isArray(rawParty)) return out;
+  for (let i = 0; i < 6 && i < rawParty.length; i++) {
+    const m = rawParty[i];
+    if (!m || !m.speciesId) continue;
+    const sp = Dex.species.get(m.speciesId);
+    if (!sp || !sp.exists) continue;
+    const ab = m.abilityId ? Dex.abilities.get(m.abilityId) : null;
+    const it = m.itemId ? Dex.items.get(String(m.itemId).replace(/_/g, '')) : null;
+    const tera = m.teraId ? Dex.types.get(m.teraId) : null;
+    const nat = m.natureId ? Dex.natures.get(m.natureId) : null;
+    const moves = (m.moveIds || []).slice(0, 4).map(mid => {
+      if (!mid) return '';
+      const mv = Dex.moves.get(mid);
+      return (mv && mv.exists) ? mv.name : '';
+    });
+    while (moves.length < 4) moves.push('');
+    out[i] = {
+      species: sp.name,
+      ability: (ab && ab.exists) ? ab.name : (sp.abilities?.[0] || 'Pressure'),
+      item: (it && it.exists) ? it.name : '',
+      teraType: (tera && tera.exists) ? tera.name : (sp.types?.[0] || 'Normal'),
+      nature: (nat && nat.exists) ? nat.name : 'Serious',
+      level: Math.max(1, Math.min(100, Number(m.level || 100))),
+      evs: {
+        hp: Number(m.evs?.hp || 0), atk: Number(m.evs?.atk || 0), def: Number(m.evs?.def || 0),
+        spa: Number(m.evs?.spa || 0), spd: Number(m.evs?.spd || 0), spe: Number(m.evs?.spe || 0)
+      },
+      ivs: {
+        hp: Number(m.ivs?.hp ?? 31), atk: Number(m.ivs?.atk ?? 31), def: Number(m.ivs?.def ?? 31),
+        spa: Number(m.ivs?.spa ?? 31), spd: Number(m.ivs?.spd ?? 31), spe: Number(m.ivs?.spe ?? 31)
+      },
+      moves
+    };
+  }
+  return out;
+}
+
 function getServerUsers() {
   const wlPath = path.join(SERVER_DIR, 'whitelist.json');
   const ucPath = path.join(SERVER_DIR, 'usercache.json');
@@ -905,6 +954,17 @@ const server = http.createServer(async (req, res) => {
       }
       const allowed = getServerUsers().some(u => u.uuid === uuid);
       if (!allowed) return sendJson(res, 404, { error: 'User not in server whitelist' });
+
+      if (req.method === 'GET' && sub === 'server-party') {
+        const pd = readProfileFile(uuid);
+        if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
+          return sendJson(res, 401, { error: '로그인이 필요합니다.' });
+        }
+        const all = loadServerParties();
+        const raw = all[uuid];
+        if (!raw) return sendJson(res, 404, { error: '저장된 마크 서버 파티 데이터가 없습니다.' });
+        return sendJson(res, 200, { uuid, team: convertServerPartyToTeam(raw) });
+      }
 
       if (req.method === 'POST' && sub === 'login') {
         const body = await readJsonBody(req);
