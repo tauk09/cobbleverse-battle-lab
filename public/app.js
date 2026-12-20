@@ -1866,6 +1866,26 @@ function spawnFlash(color) {
   setTimeout(() => d.remove(), 380);
 }
 
+const SR_ROCK_DATA_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">'
+  + '<path fill="#27272a" d="M7 1h2v2h2v2h2v2h1v4h-1v2h-2v2H5v-2H3v-2H2V7h1V5h2V3h2z"/>'
+  + '<path fill="#71717a" d="M7 2h2v2h2v2h2v5h-2v2H5v-2H3V7h2V4h2z"/>'
+  + '<path fill="#a1a1aa" d="M7 2h2v3H6v3H4V6h1V4h2z"/>'
+  + '<path fill="#d4d4d8" d="M7 3h1v2H6v1H5V5h1V4h1z"/>'
+  + '<path fill="#52525b" d="M9 5h2v2h1v4h-2v2H6v-2h3V8h1V6H9z"/>'
+  + '</svg>'
+);
+
+function spawnStealthRockCast(ax, ay, tx, ty) {
+  const offsets = [[-44, 16], [-22, -16], [0, 26], [22, -14], [44, 16]];
+  offsets.forEach(([ox, oy], i) => {
+    setTimeout(() => {
+      spawnProjectile(SR_ROCK_DATA_URI, ax, ay - 10, tx + ox, ty + oy, 26, 1);
+    }, i * 55);
+  });
+  setTimeout(() => spawnVfxImg(SR_ROCK_DATA_URI, tx, ty + 14, 34, 'vfx-burst', 420), 340);
+}
+
 function spawnProjectile(src, fromX, fromY, toX, toY, size = 34, count = 3) {
   const layer = $('vfx-layer');
   if (!layer) return;
@@ -1935,14 +1955,7 @@ function playMoveVfx(evt) {
   } else if (id === 'dracometeor' || id === 'stoneedge') {
     spawnProjectile('/assets/fx/moves/meteor.png', ax, ay - 22, tx, ty, 44, 2);
   } else if (id === 'stealthrock') {
-    // Pointed stone shards scattering & hovering around the target's pad
-    const offsets = [[-36, 18], [-18, -12], [0, 24], [20, -8], [38, 16]];
-    offsets.forEach(([ox, oy], i) => {
-      setTimeout(() => {
-        spawnProjectile('/assets/fx/generic/large_rock.png', ax, ay - 10, tx + ox, ty + oy, 26, 1);
-      }, i * 55);
-    });
-    setTimeout(() => spawnVfxImg('/assets/fx/generic/impact/impact_rock.png', tx, ty + 14, 68, 'vfx-burst', 480), 340);
+    spawnStealthRockCast(ax, ay, tx, ty);
   } else if (id === 'machpunch' || id === 'closecombat') {
     spawnVfxImg('/assets/fx/generic/bigfist.png', tx, ty, 78, 'vfx-burst', 500);
   } else if (id === 'uturn' || id === 'bravebird' || id === 'rapidspin') {
@@ -2063,9 +2076,9 @@ function renderSideHud(prefix, side, isBack) {
   const h = side.hazards;
   const padIcons = [];
   if (h.stealthrock) {
-    padIcons.push('<img src="/assets/fx/generic/large_rock.png" class="hazard-ico sr-rock" title="스텔스록" alt="SR" />');
-    padIcons.push('<img src="/assets/fx/generic/large_rock.png" class="hazard-ico sr-rock sr-mid" title="스텔스록" alt="SR" />');
-    padIcons.push('<img src="/assets/fx/generic/large_rock.png" class="hazard-ico sr-rock" title="스텔스록" alt="SR" />');
+    padIcons.push(`<img src="${SR_ROCK_DATA_URI}" class="hazard-ico sr-rock" title="스텔스록" alt="SR" />`);
+    padIcons.push(`<img src="${SR_ROCK_DATA_URI}" class="hazard-ico sr-rock sr-mid" title="스텔스록" alt="SR" />`);
+    padIcons.push(`<img src="${SR_ROCK_DATA_URI}" class="hazard-ico sr-rock" title="스텔스록" alt="SR" />`);
   }
   if (h.spikes) {
     for (let i = 0; i < h.spikes; i++) padIcons.push('<img src="/assets/fx/generic/caltrop.png" class="hazard-ico" title="압정" alt="SP" />');
