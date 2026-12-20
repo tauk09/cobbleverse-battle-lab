@@ -611,29 +611,14 @@ async function init() {
     state.moveByLabel.set(m.name, m);
   }
 
-  // Always start logged out (no profile auto-login)
+  // Always start logged out with a clean blank party (never preload saved samples on home screen)
   await fetchProfiles();
   state.activeProfile = null;
   state.profileToken = null;
-  try {
-    const rawSamples = localStorage.getItem('cv_battle_lab_samples');
-    if (rawSamples) {
-      const parsed = JSON.parse(rawSamples);
-      if (Array.isArray(parsed)) state.samples = parsed.filter(s => s && s.id !== 'default-celebi');
-    }
-  } catch {}
-  state.activeSampleId = state.samples[0]?.id || null;
-  if (state.samples.length) {
-    state.team = normalizeTeam(state.samples[0].members);
-  } else {
-    let draft = null;
-    try {
-      const rawDraft = localStorage.getItem('cv_battle_lab_draft');
-      if (rawDraft) draft = JSON.parse(rawDraft);
-    } catch {}
-    state.team = draft?.members ? normalizeTeam(draft.members) : makeBlankTeam();
-    if (draft?.name && $('sample-name')) $('sample-name').value = draft.name;
-  }
+  state.samples = [];
+  state.customEnemies = [];
+  state.activeSampleId = null;
+  state.team = makeBlankTeam();
   renderProfileButton();
   renderHomeProfiles('');
   setHomeVisible(true);
