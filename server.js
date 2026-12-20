@@ -770,6 +770,9 @@ const server = http.createServer(async (req, res) => {
       const room = pvpRooms.get(code);
       if (!room) return sendJson(res, 404, { error: '존재하지 않는 방 코드입니다.' });
       if (room.status !== 'waiting') return sendJson(res, 409, { error: '이미 대전이 시작되었거나 가득 찬 방입니다.' });
+      if (body.hostToken && body.hostToken === room.p1Token) {
+        return sendJson(res, 400, { error: '본인이 만든 방에는 참가할 수 없습니다.' });
+      }
       const team = Array.isArray(body.playerTeam) ? body.playerTeam.filter(m => m && m.species) : [];
       if (!team.length) return sendJson(res, 400, { error: '참가하려면 최소 1마리의 포켓몬이 필요합니다.' });
       const p2Token = crypto.randomBytes(16).toString('hex');

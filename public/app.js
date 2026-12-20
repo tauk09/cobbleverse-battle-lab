@@ -2528,16 +2528,20 @@ async function refreshPvpRooms() {
     }
     listEl.innerHTML = '';
     for (const r of rooms) {
+      const isMine = Boolean(state.pvp && state.pvp.code === r.code);
       const card = document.createElement('div');
       card.className = 'pick-card';
       card.innerHTML = `
         ${r.p1Avatar ? `<img class="pick-avatar" src="${r.p1Avatar}" onerror="this.style.visibility='hidden'" alt="" />` : ''}
         <div class="pick-body">
           <div class="pick-name">${r.p1Name} <span class="nat-badge">${r.code}</span></div>
-          <div class="pick-sub">포켓몬 ${r.teamCount}마리 · 대기 중</div>
+          <div class="pick-sub">포켓몬 ${r.teamCount}마리 · ${isMine ? '내가 만든 방 (대기 중)' : '대기 중'}</div>
         </div>
-        <button class="mc-btn xs primary" data-join="${r.code}">참가</button>`;
-      card.querySelector('[data-join]').addEventListener('click', () => joinPvpRoom(r.code));
+        ${isMine
+          ? '<button class="mc-btn xs" disabled>내 방</button>'
+          : `<button class="mc-btn xs primary" data-join="${r.code}">참가</button>`}`;
+      const joinBtn = card.querySelector('[data-join]');
+      if (joinBtn) joinBtn.addEventListener('click', () => joinPvpRoom(r.code));
       listEl.appendChild(card);
     }
   } catch {}
@@ -2569,6 +2573,10 @@ async function createPvpRoom() {
 async function joinPvpRoom(codeRaw) {
   const code = String(codeRaw || '').trim().toUpperCase();
   if (!code) { alert('방 코드를 입력해 주세요.'); return; }
+  if (state.pvp && state.pvp.code === code) {
+    alert('본인이 만든 방에는 참가할 수 없습니다.');
+    return;
+  }
   const team = state.team.filter(m => m && m.species);
   if (!team.length) { alert('샘플 메이커에서 최소 1마리의 포켓몬을 먼저 구성해 주세요.'); return; }
   const res = await fetch('/api/pvp/join', {
@@ -2576,6 +2584,7 @@ async function joinPvpRoom(codeRaw) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       code,
+      hostToken: state.pvp?.token || '',
       playerTeam: team,
       playerName: myPvpDisplayName(),
       playerAvatar: state.activeProfile?.avatarUrl || ''
@@ -2631,204 +2640,6 @@ function bindPvpEvents() {
 drawPixelArena();
 setInterval(() => {
   arenaCloudOffset += 1;
-  // === REAL-TIME PvP CLIENT ===
-let pvpPollTimer = null;
-let pvpLobbyTimer = null;
-
-function myPvpDisplayName() {
-  return state.activeProfile?.name || (($('sample-name')?.value || '').trim()) || '게스트';
-}
-
-function switchTab(tabId) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
-}
-
-function updateBattleModeBar() {
-  const isPvp = Boolean(state.pvp);
-  $('ai-topbar-left')?.classList.toggle('hidden', isPvp);
-  $('ai-topbar-right')?.classList.toggle('hidden', isPvp);
-  $('pvp-topbar-left')?.classList.toggle('hidden', !isPvp);
-  if (isPvp && $('pvp-live-label')) {
-    const opp = state.pvp.opponentName || '상대';
-    $('pvp-live-label').textContent = `[유저 대전] 방 ${state.pvp.code} · vs ${opp}`;
-  }
-}
-
-function stopPvpPolling() {
-  if (pvpPollTimer) { clearInterval(pvpPollTimer); pvpPollTimer = null; }
-}
-
-function startPvpPolling() {
-  stopPvpPolling();
-  pvpPollTimer = setInterval(async () => {
-    if (!state.pvp || state.animating) return;
-    try {
-      const res = await fetch(`/api/pvp/room/${state.pvp.code}?token=${encodeURIComponent(state.pvp.token)}&since=${state.pvp.seq}`);
-      if (!res.ok) return;
-      const snap = await res.json();
-      await handlePvpSnapshot(snap);
-    } catch {}
-  }, 1100);
-}
-
-async function handlePvpSnapshot(snap) {
-  if (!state.pvp) return;
-  const oppName = state.pvp.side === 'p1' ? snap.p2Name : snap.p1Name;
-  if (oppName) state.pvp.opponentName = oppName;
-
-  if (snap.status === 'waiting') {
-    $('pvp-my-code').textContent = state.pvp.code;
-    $('pvp-waiting-box')?.classList.remove('hidden');
-    return;
-  }
-
-  $('pvp-waiting-box')?.classList.add('hidden');
-  updateBattleModeBar();
-
-  const hasNewState = Boolean(snap.state && snap.seq > state.pvp.seq);
-  if (hasNewState) {
-    const isFirst = state.pvp.seq === 0;
-    state.pvp.seq = snap.seq;
-    state.battle = snap.state;
-    if (isFirst) {
-      $('battle-log').innerHTML = '';
-      $('winner-banner').classList.add('hidden');
-      switchTab('battle');
-      renderBattle(snap.state, true);
-    } else {
-      state.animating = true;
-      setControlsLocked(true);
-      try {
-        await playTurnBeats(snap.state);
-      } finally {
-        state.animating = false;
-      }
-      renderBattle(snap.state, false, true);
-    }
-  }
-
-  if (snap.status === 'ended') {
-    stopPvpPolling();
-  } else if (snap.waitingForOpponent && !snap.needsMyChoice) {
-    setControlsLocked(true);
-    $('action-prompt').textContent = '상대의 선택을 기다리는 중...';
-  }
-}
-
-async function refreshPvpRooms() {
-  const listEl = $('pvp-room-list');
-  if (!listEl) return;
-  try {
-    const res = await fetch('/api/pvp/rooms');
-    const data = await res.json();
-    const rooms = Array.isArray(data.rooms) ? data.rooms : [];
-    if (!rooms.length) {
-      listEl.innerHTML = '<div class="empty-box">현재 대기 중인 방이 없습니다. 새 대전 방을 만들어 보세요!</div>';
-      return;
-    }
-    listEl.innerHTML = '';
-    for (const r of rooms) {
-      const card = document.createElement('div');
-      card.className = 'pick-card';
-      card.innerHTML = `
-        ${r.p1Avatar ? `<img class="pick-avatar" src="${r.p1Avatar}" onerror="this.style.visibility='hidden'" alt="" />` : ''}
-        <div class="pick-body">
-          <div class="pick-name">${r.p1Name} <span class="nat-badge">${r.code}</span></div>
-          <div class="pick-sub">포켓몬 ${r.teamCount}마리 · 대기 중</div>
-        </div>
-        <button class="mc-btn xs primary" data-join="${r.code}">참가</button>`;
-      card.querySelector('[data-join]').addEventListener('click', () => joinPvpRoom(r.code));
-      listEl.appendChild(card);
-    }
-  } catch {}
-}
-
-async function createPvpRoom() {
-  const team = state.team.filter(m => m && m.species);
-  if (!team.length) { alert('샘플 메이커에서 최소 1마리의 포켓몬을 먼저 구성해 주세요.'); return; }
-  const res = await fetch('/api/pvp/create', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      playerTeam: team,
-      playerName: myPvpDisplayName(),
-      playerAvatar: state.activeProfile?.avatarUrl || ''
-    })
-  });
-  const data = await res.json();
-  if (!res.ok) { alert(data.error || '방 생성 실패'); return; }
-  state.pvp = { code: data.code, side: 'p1', token: data.token, seq: 0, opponentName: '' };
-  $('pvp-my-code').textContent = data.code;
-  $('pvp-waiting-box')?.classList.remove('hidden');
-  startPvpPolling();
-  refreshPvpRooms();
-  showSaveToast(`대전 방 [${data.code}] 생성 완료!`);
-  playSfx('click');
-}
-
-async function joinPvpRoom(codeRaw) {
-  const code = String(codeRaw || '').trim().toUpperCase();
-  if (!code) { alert('방 코드를 입력해 주세요.'); return; }
-  const team = state.team.filter(m => m && m.species);
-  if (!team.length) { alert('샘플 메이커에서 최소 1마리의 포켓몬을 먼저 구성해 주세요.'); return; }
-  const res = await fetch('/api/pvp/join', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      code,
-      playerTeam: team,
-      playerName: myPvpDisplayName(),
-      playerAvatar: state.activeProfile?.avatarUrl || ''
-    })
-  });
-  const data = await res.json();
-  if (!res.ok) { alert(data.error || '방 참가 실패'); return; }
-  state.pvp = { code: data.code, side: 'p2', token: data.token, seq: 0, opponentName: data.p1Name || '' };
-  await handlePvpSnapshot(data);
-  startPvpPolling();
-  playSfx('click');
-}
-
-async function leavePvpRoom() {
-  if (!state.pvp) return;
-  const cur = state.pvp;
-  stopPvpPolling();
-  try {
-    await fetch('/api/pvp/forfeit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: cur.code, token: cur.token })
-    });
-  } catch {}
-  state.pvp = null;
-  updateBattleModeBar();
-  $('pvp-waiting-box')?.classList.add('hidden');
-  refreshPvpRooms();
-  switchTab('pvp');
-}
-
-function bindPvpEvents() {
-  $('btn-pvp-create')?.addEventListener('click', createPvpRoom);
-  $('btn-pvp-join')?.addEventListener('click', () => joinPvpRoom($('pvp-join-code')?.value));
-  $('btn-pvp-refresh')?.addEventListener('click', refreshPvpRooms);
-  $('btn-pvp-cancel')?.addEventListener('click', leavePvpRoom);
-  $('btn-pvp-forfeit')?.addEventListener('click', leavePvpRoom);
-  $('btn-pvp-copy')?.addEventListener('click', () => {
-    const code = $('pvp-my-code')?.textContent || '';
-    if (code) navigator.clipboard?.writeText(code).catch(() => {});
-    showSaveToast(`방 코드 [${code}] 복사됨!`);
-  });
-  document.querySelectorAll('.tab-btn[data-tab="pvp"]').forEach(btn => {
-    btn.addEventListener('click', refreshPvpRooms);
-  });
-  if (!pvpLobbyTimer) {
-    pvpLobbyTimer = setInterval(() => {
-      if ($('tab-pvp')?.classList.contains('active')) refreshPvpRooms();
-    }, 3000);
-  }
-}
-
 drawPixelArena();
 }, 650);
 
