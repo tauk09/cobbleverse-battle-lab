@@ -642,13 +642,22 @@ function isValidProfileToken(req, uuid) {
 }
 
 const SERVER_PARTIES_PATH = path.join(__dirname, 'data', 'server_parties.json');
+let liveServerParties = null;
 function loadServerParties() {
+  if (liveServerParties) return liveServerParties;
   try {
     if (fs.existsSync(SERVER_PARTIES_PATH)) {
-      return JSON.parse(fs.readFileSync(SERVER_PARTIES_PATH, 'utf8'));
+      liveServerParties = JSON.parse(fs.readFileSync(SERVER_PARTIES_PATH, 'utf8'));
+      return liveServerParties;
     }
   } catch {}
   return {};
+}
+function saveLiveServerParties(mapObj) {
+  liveServerParties = mapObj;
+  try {
+    fs.writeFileSync(SERVER_PARTIES_PATH, JSON.stringify(mapObj, null, 2), 'utf8');
+  } catch {}
 }
 
 function convertServerPartyToTeam(rawParty) {
@@ -939,6 +948,21 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url.pathname === '/api/dex') {
       return sendJson(res, 200, DEX_CACHE);
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/admin/sync-parties') {
+      const expected = process.env.SYNC_SECRET || '';
+      const provided = String(req.headers['x-sync-secret'] || '');
+      if (!expected || provided !== expected) {
+        return sendJson(res, 403, { error: 'Invalid sync secret' });
+      }
+      const body = await readJsonBody(req);
+      if (!body || typeof body.parties !== 'object' || Array.isArray(body.parties)) {
+        return sendJson(res, 400, { error: 'Invalid parties payload' });
+      }
+      const merged = { ...loadServerParties(), ...body.parties };
+      saveLiveServerParties(merged);
+      return sendJson(res, 200, { ok: true, count: Object.keys(merged).length, updatedAt: Date.now() });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/profiles') {
