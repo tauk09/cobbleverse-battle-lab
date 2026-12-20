@@ -126,55 +126,157 @@ function playOgg(url, relVolume = 1.0) {
   } catch { return false; }
 }
 
-function playMoveSound(moveId) {
-  if (!state.sfxOn || !state.soundManifest) return false;
-  const list = state.soundManifest.moves?.[moveId];
+const MOVE_SOUND_ALIAS = {
+  // Fire
+  flareblitz: 'fireblast', sacredfire: 'fireblast', overheat: 'fireblast', blueflare: 'fireblast', armorcannon: 'fireblast',
+  torchsong: 'flamethrower', fierydance: 'flamethrower', heatwave: 'flamethrower', mysticalfire: 'flamethrower', pyroball: 'flamethrower',
+  // Water
+  waterspout: 'hydropump', originpulse: 'hydropump', wavecrash: 'hydropump', liquidation: 'hydropump', surgingstrikes: 'hydropump', hydrosteam: 'hydropump',
+  scald: 'waterpulse', flipturn: 'waterpulse', aquajet: 'waterpulse', jetpunch: 'waterpulse', waterfall: 'waterpulse', chillingwater: 'waterpulse', sparklingaria: 'waterpulse',
+  raindance: 'waterpulse',
+  // Electric
+  voltswitch: 'thunderbolt', electrodrift: 'thunderbolt', boltstrike: 'thunderbolt', boltbeak: 'thunderbolt', plasmafists: 'thunderbolt',
+  thunderclap: 'thunderbolt', wildcharge: 'thunderbolt', zapcannon: 'thunder', electroshot: 'thunder', nuzzle: 'thunderwave',
+  // Grass
+  flowertrick: 'razorleaf', woodyhammer: 'seedbomb', woodhammer: 'seedbomb', grassyglide: 'razorleaf', hornleech: 'gigadrain',
+  matchagotcha: 'gigadrain', bulletseed: 'seedbomb', energyball: 'magicalleaf', solarbeam: 'leafstorm', strengthgap: 'gigadrain',
+  // Ice
+  freezedry: 'icebeam', glaciallance: 'blizzard', iciclecrash: 'iceshard', iciclespear: 'iceshard', tripleaxel: 'iceshard',
+  snowscape: 'powdersnow', hail: 'powdersnow',
+  // Fighting
+  bodypress: 'closecombat', collisioncourse: 'closecombat', highjumpkick: 'closecombat', superpower: 'closecombat',
+  sacredsword: 'closecombat', drainpunch: 'closecombat', aurasphere: 'closecombat', focusblast: 'closecombat', machpunch: 'closecombat',
+  dynamicpunch: 'closecombat', seismictoss: 'seismictoss',
+  // Poison
+  toxic: 'poisongas', toxicspikes: 'poisongas', mortalspin: 'acidspray', sludgewave: 'sludgebomb', gunkshot: 'sludgebomb', direclaw: 'acid',
+  // Ground
+  earthquake: 'bulldoze', earthpower: 'bulldoze', headlongrush: 'bulldoze', highhorsepower: 'bulldoze', precipiceblades: 'bulldoze',
+  sandstorm: 'sandattack',
+  // Flying
+  bravebird: 'aerialace', dualwingbeat: 'aerialace', hurricane: 'gust', bleakwindstorm: 'gust', dragonascent: 'aerialace',
+  oblivionwing: 'aerialace', acrobatics: 'aerialace', airslash: 'gust', aeroblast: 'gust', defog: 'gust', tailwind: 'gust', whirlwind: 'gust',
+  // Psychic
+  psychic: 'confusion', psyshock: 'confusion', psystrike: 'confusion', expandingforce: 'confusion', storedpower: 'confusion',
+  futuresight: 'confusion', lusterpurge: 'confusion', psychoboost: 'confusion', zenheadbutt: 'confusion',
+  trickroom: 'lightscreen', reflect: 'lightscreen', auroraveil: 'lightscreen', substitute: 'protect',
+  // Bug
+  uturn: 'leechlife', firstimpression: 'leechlife', bugbuzz: 'infestation',
+  // Rock
+  stealthrock: 'rockthrow', spikes: 'rockthrow', stoneedge: 'rockthrow', rockslide: 'rockthrow', headsmash: 'rockthrow',
+  rockblast: 'rockthrow', meteorbeam: 'rockthrow', rocktomb: 'rockthrow', ivycudgel: 'rockthrow',
+  // Ghost
+  astralbarrage: 'shadowball', moongeistbeam: 'shadowball', phantomforce: 'shadowball', poltergeist: 'shadowball',
+  hex: 'shadowball', ragefist: 'shadowball', shadowsneak: 'lick', shadowclaw: 'dragonclaw', destinybond: 'lick',
+  // Dragon
+  spacialrend: 'dracometeor', dynamaxcannon: 'dracometeor', dragondarts: 'dragonclaw', glaiverush: 'dragonclaw',
+  outrage: 'dragonclaw', scaleshot: 'dragonclaw', dragontail: 'dragonclaw',
+  // Dark
+  kowtowcleave: 'crunch', knockoff: 'crunch', suckerpunch: 'pursuit', darkpulse: 'shadowball', foulplay: 'crunch',
+  partingshot: 'pursuit', taunt: 'pursuit', encore: 'sing',
+  // Steel
+  makeitrain: 'bulletpunch', behemothblade: 'bulletpunch', sunsteelstrike: 'bulletpunch', ironhead: 'bulletpunch',
+  flashcannon: 'bulletpunch', doubleironbash: 'bulletpunch', heavyslam: 'bodyslam',
+  // Fairy
+  moonblast: 'magicalleaf', dazzlinggleam: 'magicalleaf', playrough: 'bite', drainingkiss: 'absorb', spiritbreak: 'crunch',
+  // Normal / Setup / Healing
+  extremespeed: 'quickattack', populationbomb: 'hyperfang', doubleedge: 'bodyslam', gigaimpact: 'bodyslam',
+  bloodmoon: 'impact_generic', hypervoice: 'sing', crushgrip: 'bodyslam', facade: 'bodyslam', rapidspin: 'quickattack',
+  dragondance: 'swordsdance', quiverdance: 'swordsdance', calmmind: 'nastyplot', bulkup: 'swordsdance',
+  curse: 'withdraw', irondefense: 'withdraw', cosmicpower: 'lightscreen', shellsmash: 'swordsdance',
+  growth: 'swordsdance', bellydrum: 'swordsdance', tidyup: 'swordsdance',
+  recover: 'megadrain', roost: 'megadrain', softboiled: 'megadrain', slackoff: 'megadrain',
+  moonlight: 'megadrain', morningsun: 'megadrain', synthesis: 'megadrain', wish: 'magicalleaf',
+  strengthsap: 'gigadrain', healbell: 'sing',
+  banefulbunker: 'protect', spikyshield: 'protect', sunnyday: 'ember',
+};
+
+const TYPE_SOUND_FALLBACK = {
+  Fire: 'flamethrower',
+  Water: 'waterpulse',
+  Electric: 'thunderbolt',
+  Grass: 'gigadrain',
+  Ice: 'icebeam',
+  Fighting: 'closecombat',
+  Poison: 'sludgebomb',
+  Ground: 'bulldoze',
+  Flying: 'aerialace',
+  Psychic: 'confusion',
+  Bug: 'leechlife',
+  Rock: 'rockthrow',
+  Ghost: 'shadowball',
+  Dragon: 'dragonclaw',
+  Dark: 'crunch',
+  Steel: 'bulletpunch',
+  Fairy: 'magicalleaf',
+  Normal: 'impact_generic',
+};
+
+function playMoveSound(moveId, moveType, moveCategory) {
+  if (!state.sfxOn || !state.soundManifest?.moves) return false;
+  const moves = state.soundManifest.moves;
+  const id = String(moveId || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const key = moves[id]
+    ? id
+    : (MOVE_SOUND_ALIAS[id] && moves[MOVE_SOUND_ALIAS[id]]
+      ? MOVE_SOUND_ALIAS[id]
+      : (moveCategory === 'Status'
+        ? (moves.protect ? 'protect' : 'impact_generic')
+        : (TYPE_SOUND_FALLBACK[moveType] || 'impact_generic')));
+  const list = moves[key];
   if (list && list.length) {
-    const picked = list.find(u => u.includes('_target')) || list[0];
-    return playOgg(picked, 1.0);
+    const actor = list.find(u => u.includes('_actor'));
+    const target = list.find(u => u.includes('_target'));
+    if (actor && target && actor !== target) {
+      playOgg(actor, 0.85);
+      setTimeout(() => playOgg(target, 0.95), 170);
+      return true;
+    }
+    return playOgg(target || actor || list[0], 0.95);
   }
   return false;
+}
+
+function playSoftChord(freqs, type = 'triangle', volScale = 0.09) {
+  try {
+    const ctx = ensureAudioCtx();
+    const now = ctx.currentTime;
+    freqs.forEach(([freq, delay, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + delay);
+      gain.gain.setValueAtTime(Math.max(0.001, volScale * state.volume), now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + delay + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + dur + 0.02);
+    });
+  } catch {}
 }
 
 function playSfx(kind) {
   if (!state.sfxOn || state.volume <= 0) return;
   const sm = state.soundManifest;
   if (sm) {
-    if (kind === 'click' && sm.gui?.click) return playOgg(sm.gui.click, 0.85);
-    if (kind === 'win' && sm.gui?.levelup) return playOgg(sm.gui.levelup, 1.0);
-    if (kind === 'heal' && sm.status?.stat_up_actor) return playOgg(sm.status.stat_up_actor, 0.9);
-    if (kind === 'boost' && sm.status?.stat_up_actor) return playOgg(sm.status.stat_up_actor, 0.9);
-    if (kind === 'unboost' && sm.status?.stat_down_actor) return playOgg(sm.status.stat_down_actor, 0.9);
-    if (kind === 'poison' && (sm.status?.status_toxpoison_actor || sm.status?.status_poison_actor)) return playOgg(sm.status.status_toxpoison_actor || sm.status.status_poison_actor, 0.9);
+    if (kind === 'click' && sm.gui?.click) return playOgg(sm.gui.click, 0.8);
+    if (kind === 'win' && sm.gui?.levelup) return playOgg(sm.gui.levelup, 0.95);
+    if (kind === 'heal' && sm.moves?.megadrain?.length) return playOgg(sm.moves.megadrain[0], 0.85);
+    if (kind === 'boost' && sm.stat?.find?.(u => u.includes('stat_up'))) return playOgg(sm.stat.find(u => u.includes('stat_up')), 0.9);
+    if (kind === 'unboost' && sm.stat?.find?.(u => u.includes('stat_down'))) return playOgg(sm.stat.find(u => u.includes('stat_down')), 0.9);
+    if (kind === 'poison' && sm.status?.status_poison_actor) return playOgg(sm.status.status_poison_actor, 0.9);
+    if (kind === 'burn' && sm.status?.status_burn_actor) return playOgg(sm.status.status_burn_actor, 0.9);
+    if (kind === 'par' && sm.status?.status_paralysis_actor) return playOgg(sm.status.status_paralysis_actor, 0.9);
     if (kind === 'switch' && sm.pokeball?.length) return playOgg(sm.pokeball[0], 0.9);
+    if (kind === 'hit' && sm.moves?.impact_generic?.length) return playOgg(sm.moves.impact_generic[0], 0.9);
   }
-  try {
-    const ctx = ensureAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'square';
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    const now = ctx.currentTime;
-    const tones = {
-      click: [[520, 0.04]],
-      hit: [[190, 0.08], [120, 0.08]],
-      effective: [[660, 0.07], [880, 0.09]],
-      heal: [[440, 0.06], [554, 0.06], [659, 0.09]],
-      faint: [[260, 0.12], [180, 0.14], [110, 0.22]],
-      win: [[523, 0.1], [659, 0.1], [784, 0.1], [1046, 0.25]],
-      tera: [[587, 0.07], [880, 0.07], [1174, 0.15]],
-    }[kind] || [[440, 0.05]];
-    let t = now;
-    for (const [freq, dur] of tones) {
-      osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.12, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      t += dur;
-    }
-    osc.start(now);
-    osc.stop(t + 0.02);
-  } catch {}
+  // Smooth mainline-style fallback chimes (NO harsh square waves)
+  if (kind === 'effective') return playSoftChord([[587, 0, 0.08], [880, 0.055, 0.14]], 'triangle', 0.11);
+  if (kind === 'faint') return playSoftChord([[330, 0, 0.11], [247, 0.1, 0.14], [165, 0.21, 0.24]], 'triangle', 0.12);
+  if (kind === 'tera') return playSoftChord([[523, 0, 0.18], [659, 0.05, 0.2], [784, 0.1, 0.24], [1047, 0.15, 0.34]], 'sine', 0.09);
+  if (kind === 'heal') return playSoftChord([[523, 0, 0.1], [659, 0.06, 0.1], [784, 0.12, 0.18]], 'sine', 0.09);
+  if (kind === 'click') return playSoftChord([[620, 0, 0.035]], 'triangle', 0.06);
+  if (kind === 'hit') return playSoftChord([[160, 0, 0.09], [110, 0.04, 0.08]], 'triangle', 0.1);
 }
 
 function typeLogo(typeEn, cls = 'type-logo') {
@@ -1655,7 +1757,7 @@ async function sendAction(choice) {
       } else if (l.kind === 'move') {
         showMoveBanner(l.text);
         playMoveVfx(l);
-        if (!playMoveSound(l.moveId)) {
+        if (!playMoveSound(l.moveId, l.moveType, l.moveCategory)) {
           playSfx('hit');
         }
         await sleep(620);
@@ -1678,6 +1780,8 @@ async function sendAction(choice) {
         await sleep(280);
       } else if (l.kind === 'status') {
         if (l.text.includes('독')) playSfx('poison');
+        else if (l.text.includes('화상')) playSfx('burn');
+        else if (l.text.includes('마비')) playSfx('par');
         await sleep(360);
       } else if (l.kind === 'boost') {
         playSfx('boost');
