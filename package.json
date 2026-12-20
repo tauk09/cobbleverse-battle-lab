@@ -1,0 +1,15 @@
+{
+  "name": "cobbleverse-battle-lab",
+  "version": "1.0.0",
+  "description": "COBBLEVERSE Battle Lab — Free-Ability Sample Maker & Gen 9 Showdown AI Battle Simulator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pokemon-showdown": "^0.11.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

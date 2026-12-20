@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COBBLEVERSE Battle Lab — 스쿼드 빌더 & 실전 AI 대전</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Minecraft Header Bar -->
+    <header class="mc-header">
+      <div class="brand">
+        <img src="/assets/battle_gimmick_terastal.png" class="pixel-icon brand-icon" alt="tera" />
+        <div>
+          <h1>COBBLEVERSE <span class="gold">BATTLE LAB</span></h1>
+          <p class="subtitle">특성 자유 선택 · 실전 Gen 9 Showdown 엔진 · 전술 AI</p>
+        </div>
+      </div>
+
+      <nav class="mc-tabs">
+        <button class="mc-btn tab-btn active" data-tab="builder"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f5c954" d="M2 12h3v2H2zm2-2h3v2H4zm2-2h3v2H6zm2-2h2v2H8zm2-4h4v4h-2v2h-2V6H8V4h2z"/></svg>샘플 메이커</button>
+        <button class="mc-btn tab-btn" data-tab="battle"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#7dd3fc" d="M12 2h2v3h-2zm-2 2h2v3h-2zM8 6h2v3H8zM6 8h2v2H6z"/><path fill="#cbd5e1" d="M4 10h2v2H4zm-2 2h2v2H2z"/><path fill="#f5c954" d="M3 8h2v2H3zm2 2h2v2H5z"/></svg>실전 배틀</button>
+        <button class="mc-btn tab-btn" data-tab="sim"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#4ade80" d="M2 9h3v5H2z"/><path fill="#38bdf8" d="M6.5 6h3v8h-3z"/><path fill="#f5c954" d="M11 2h3v12h-3z"/></svg>승률 시뮬</button>
+      </nav>
+
+      <div class="header-tools">
+        <button class="mc-btn sm profile-btn" id="btn-open-profile" type="button" title="서버 유저 프로필 선택">
+          <img id="profile-avatar" class="profile-avatar hidden" alt="" />
+          <span id="profile-name">프로필 선택</span>
+        </button>
+        <button class="mc-btn xs pw-header-btn hidden" id="btn-header-pw" type="button" title="프로필 비밀번호 설정/변경">
+          <svg class="px-ico" style="width:12px;height:12px;margin-right:3px;" viewBox="0 0 16 16"><path fill="#facc15" d="M5 2h6v4H9V4H7v2H5z"/><path fill="#eab308" d="M3 6h10v8H3z"/><path fill="#1e1b2e" d="M7 9h2v3H7z"/></svg>
+          <span id="header-pw-label">비밀번호 설정</span>
+        </button>
+        <div class="vol-control">
+          <button class="mc-btn icon-btn" id="btn-sfx" title="효과음 켜기/끄기"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f1eef8" d="M2 6h3l4-3v10l-4-3H2z"/><path fill="#f5c954" d="M11 5h1v6h-1zm2-2h1v10h-1z"/></svg></button>
+          <input type="range" id="vol-slider" class="vol-slider" min="0" max="100" value="75" title="볼륨 조절" />
+          <span id="vol-label" class="vol-label">75%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- LOGGED-OUT HOME SCREEN -->
+    <section id="home-screen" class="home-screen">
+      <div class="mc-panel home-hero">
+        <img src="/assets/battle_gimmick_terastal.png" class="pixel-icon home-logo" alt="logo" />
+        <h2 class="home-title">COBBLEVERSE <span class="gold">BATTLE LAB</span></h2>
+        <p class="home-sub">특성 자유 샘플 메이커 · Gen 9 Showdown 실전 엔진 · 100팀 AI 대전</p>
+        <div class="home-stats-row">
+          <div class="home-stat"><span class="gold" id="home-user-count">19</span><small>서버 유저</small></div>
+          <div class="home-stat"><span class="gold">100</span><small>상대 AI 샘플</small></div>
+          <div class="home-stat"><span class="gold">1,025</span><small>포켓몬 도감</small></div>
+        </div>
+      </div>
+
+      <div class="mc-panel home-profiles-panel">
+        <div class="panel-title">
+          <span>서버 유저 프로필 로그인</span>
+          <button class="mc-btn xs" id="btn-home-guest" type="button">게스트로 체험</button>
+        </div>
+        <div class="muted" style="margin:-4px 0 10px;font-size:11px;">
+          원하는 닉네임을 클릭해 로그인하세요. 로그인 후 상단 <strong>[비밀번호 설정]</strong> 버튼으로 내 프로필을 잠글 수 있습니다.
+        </div>
+        <div class="home-search-row">
+          <input type="text" id="home-profile-search" class="mc-input" placeholder="마인크래프트 닉네임 검색..." />
+        </div>
+        <div id="home-profile-grid" class="home-profile-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1: TEAM BUILDER -->
+    <main class="tab-panel active" id="tab-builder">
+      <section class="builder-grid">
+        <!-- Left: Multi-Sample Manager + 6 Party Slots -->
+        <aside class="mc-panel party-aside">
+          <div class="panel-title">
+            <span>샘플 보관함</span>
+            <button class="mc-btn xs" id="btn-open-samples">보관함 열기</button>
+          </div>
+          <div class="sample-mgr">
+            <label class="sample-label">현재 샘플 이름
+              <input type="text" id="sample-name" class="mc-input sm" placeholder="예: 내 커스텀 팀" />
+            </label>
+            <div class="sample-btns-2">
+              <button class="mc-btn xs primary" id="btn-save-team">현재 팀 저장</button>
+              <button class="mc-btn xs" id="btn-new-sample">새 샘플</button>
+            </div>
+            <button class="mc-btn sm full ai-paste-btn" id="btn-open-import">텍스트 샘플 붙여넣기</button>
+            <div class="autosave-status" id="autosave-status">자동 저장: 대기 중 (15초 주기)</div>
+            <div id="save-toast" class="save-toast hidden">저장되었습니다!</div>
+          </div>
+          <div class="section-label sm-gap">내 파티 (6마리 · 위/아래로 선봉 변경)</div>
+          <div id="party-slots" class="party-slots"></div>
+          <div class="aside-actions">
+            <button class="mc-btn primary full" id="btn-go-battle">이 샘플로 배틀 시작</button>
+            <button class="mc-btn sm full" id="btn-export-team">Showdown 텍스트 복사</button>
+          </div>
+        </aside>
+
+        <!-- Right: Selected Pokémon Editor -->
+        <section class="mc-panel editor-panel" id="editor-panel">
+          <div class="editor-header">
+            <div class="sprite-pedestal">
+              <img id="edit-sprite" class="pixel-sprite lg" alt="sprite" />
+            </div>
+            <div class="editor-title-meta">
+              <div class="row-gap">
+                <h2 id="edit-name-ko">세레비</h2>
+                <span id="edit-types" class="type-row"></span>
+              </div>
+              <div class="editor-sub" id="edit-stats-preview">HP 404 · ATK 212 · DEF 237 · SPA 236 · SPD 236 · SPE 328</div>
+              <div class="weakness-strip" id="edit-weakness"></div>
+            </div>
+            <div class="row-gap">
+              <button class="mc-btn xs danger" id="btn-clear-slot" title="이 슬롯 비우기">슬롯 비우기</button>
+              <div class="slot-badge" id="edit-slot-badge">SLOT 1</div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="mc-field">
+              <span>포켓몬</span>
+              <div class="picker-row">
+                <input type="text" id="f-species" class="mc-input" readonly placeholder="클릭해서 포켓몬 선택" />
+                <button class="mc-btn xs" type="button" data-pick="species">찾기</button>
+              </div>
+            </div>
+            <div class="mc-field">
+              <span>특성 <em class="tag-free">자유 선택</em></span>
+              <div class="picker-row">
+                <input type="text" id="f-ability" class="mc-input" readonly placeholder="클릭해서 특성 선택" />
+                <button class="mc-btn xs" type="button" data-pick="ability">찾기</button>
+              </div>
+              <small class="subtle-desc" id="f-ability-desc"></small>
+            </div>
+            <div class="mc-field">
+              <span>지닌 도구</span>
+              <div class="picker-row">
+                <img id="f-item-icon" class="item-ico hidden" alt="" />
+                <input type="text" id="f-item" class="mc-input" readonly placeholder="클릭해서 도구 선택" />
+                <button class="mc-btn xs" type="button" data-pick="item">찾기</button>
+              </div>
+              <small class="subtle-desc" id="f-item-desc"></small>
+            </div>
+            <div class="mc-field">
+              <span>테라스탈 타입</span>
+              <div class="picker-row">
+                <img id="f-tera-icon" class="type-logo lg hidden" alt="" />
+                <input type="text" id="f-tera" class="mc-input" readonly placeholder="클릭해서 선택" />
+                <button class="mc-btn xs" type="button" data-pick="tera">찾기</button>
+              </div>
+            </div>
+            <div class="mc-field">
+              <span>성격</span>
+              <div class="picker-row">
+                <input type="text" id="f-nature" class="mc-input" readonly placeholder="클릭해서 선택" />
+                <button class="mc-btn xs" type="button" data-pick="nature">찾기</button>
+              </div>
+            </div>
+            <div class="mc-field">
+              <span>레벨</span>
+              <div class="picker-row">
+                <input type="text" id="f-level" class="mc-input" readonly placeholder="클릭해서 선택" />
+                <button class="mc-btn xs" type="button" data-pick="level">찾기</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Moves -->
+          <div class="section-label">기술 배치 (클릭해서 한글 검색으로 쉽게 선택)</div>
+          <div class="moves-edit-grid">
+            <div class="move-edit-card"><span class="idx">1</span><div class="picker-row"><input type="text" id="f-move-0" class="mc-input" readonly placeholder="기술 선택" /><button class="mc-btn xs" type="button" data-pick="move-0">찾기</button></div><div class="move-meta" id="mmeta-0"></div></div>
+            <div class="move-edit-card"><span class="idx">2</span><div class="picker-row"><input type="text" id="f-move-1" class="mc-input" readonly placeholder="기술 선택" /><button class="mc-btn xs" type="button" data-pick="move-1">찾기</button></div><div class="move-meta" id="mmeta-1"></div></div>
+            <div class="move-edit-card"><span class="idx">3</span><div class="picker-row"><input type="text" id="f-move-2" class="mc-input" readonly placeholder="기술 선택" /><button class="mc-btn xs" type="button" data-pick="move-2">찾기</button></div><div class="move-meta" id="mmeta-2"></div></div>
+            <div class="move-edit-card"><span class="idx">4</span><div class="picker-row"><input type="text" id="f-move-3" class="mc-input" readonly placeholder="기술 선택" /><button class="mc-btn xs" type="button" data-pick="move-3">찾기</button></div><div class="move-meta" id="mmeta-3"></div></div>
+          </div>
+
+          <!-- EVs -->
+          <div class="section-label row-between">
+            <span>노력치 (EV) — 합계 <strong id="ev-total">508</strong> / 508</span>
+            <div class="preset-ev-btns">
+              <button class="mc-btn xs" data-ev="physwall">물리막이</button>
+              <button class="mc-btn xs" data-ev="specwall">특수막이</button>
+              <button class="mc-btn xs" data-ev="physatk">물리어태커</button>
+              <button class="mc-btn xs" data-ev="specatk">특수어태커</button>
+              <button class="mc-btn xs" data-ev="fastsup">최속서폿</button>
+            </div>
+          </div>
+          <div class="ev-grid">
+            <label>HP <input type="number" min="0" max="252" step="4" id="ev-hp" class="mc-input sm" /></label>
+            <label>ATK <input type="number" min="0" max="252" step="4" id="ev-atk" class="mc-input sm" /></label>
+            <label>DEF <input type="number" min="0" max="252" step="4" id="ev-def" class="mc-input sm" /></label>
+            <label>SPA <input type="number" min="0" max="252" step="4" id="ev-spa" class="mc-input sm" /></label>
+            <label>SPD <input type="number" min="0" max="252" step="4" id="ev-spd" class="mc-input sm" /></label>
+            <label>SPE <input type="number" min="0" max="252" step="4" id="ev-spe" class="mc-input sm" /></label>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- TAB 2: LIVE BATTLE -->
+    <main class="tab-panel" id="tab-battle">
+      <div class="battle-topbar mc-panel">
+        <div class="row-gap">
+          <div class="inline-field">상대 팀:
+            <button class="mc-btn sm" id="btn-pick-enemy" type="button">랜덤 상대 (100팀 중 무작위)</button>
+          </div>
+          <label class="inline-field">AI 난이도:
+            <select id="b-difficulty" class="mc-input">
+              <option value="hard">마스터 AI (전술+교체 예측)</option>
+              <option value="normal">전술 AI (중상급)</option>
+              <option value="random">랜덤 (테스트용)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row-gap">
+          <label class="toggle-chip"><input type="checkbox" id="b-show-ai" checked /> AI 사고 공개</label>
+          <button class="mc-btn primary" id="btn-start-battle">▶ 새 배틀 시작</button>
+        </div>
+      </div>
+
+      <div class="battle-layout">
+        <!-- Stadium + Controls -->
+        <div class="battle-main">
+          <div class="arena mc-panel" id="arena">
+            <canvas id="arena-pixel-canvas" class="arena-pixel-canvas" width="384" height="160" aria-hidden="true"></canvas>
+            <div class="weather-fx" id="weather-fx"></div>
+            <div class="terrain-fx" id="terrain-fx"></div>
+            <div class="vfx-layer" id="vfx-layer"></div>
+            <div class="arena-top-bar">
+              <span class="turn-pill" id="b-turn">대기 중</span>
+              <span class="speed-pill" id="b-speed"></span>
+              <span class="env-pill" id="b-env"></span>
+            </div>
+            <div class="move-banner hidden" id="move-banner"></div>
+
+            <!-- Enemy Side -->
+            <div class="side-zone enemy-zone">
+              <div class="hud-card" id="enemy-hud">
+                <div class="hud-row">
+                  <strong id="e-name">—</strong>
+                  <span id="e-balls" class="pokeballs-row"></span>
+                  <span id="e-status" class="status-pill"></span>
+                </div>
+                <div class="hp-bar-wrap"><div class="hp-bar" id="e-hp-bar"></div></div>
+                <div class="hud-sub">
+                  <span id="e-hp-text">0 / 0</span>
+                  <span id="e-meta" class="meta-tags"></span>
+                </div>
+                <div class="hud-boosts" id="e-boosts"></div>
+                <div class="hud-hazards" id="e-hazards"></div>
+              </div>
+              <div class="sprite-stage enemy-stage" id="e-stage">
+                <div class="voxel-pad" id="e-pad"></div>
+                <div class="pad-hazards" id="e-pad-hazards"></div>
+                <div class="mon-anchor">
+                  <div class="tera-halo hidden" id="e-tera-halo"></div>
+                  <img id="e-sprite" class="pixel-sprite mon-img" alt="" />
+                  <img id="e-sub-sprite" class="sub-doll hidden" src="https://play.pokemonshowdown.com/sprites/gen5/substitute.png" alt="sub" />
+                </div>
+                <div class="stage-badges" id="e-stage-badges"></div>
+                <div class="fx-pop" id="e-fx"></div>
+              </div>
+            </div>
+
+            <!-- Player Side -->
+            <div class="side-zone player-zone">
+              <div class="sprite-stage player-stage" id="p-stage">
+                <div class="voxel-pad player-pad" id="p-pad"></div>
+                <div class="pad-hazards" id="p-pad-hazards"></div>
+                <div class="mon-anchor">
+                  <div class="tera-halo hidden" id="p-tera-halo"></div>
+                  <img id="p-sprite" class="pixel-sprite mon-img" alt="" />
+                  <img id="p-sub-sprite" class="sub-doll player-sub hidden" src="https://play.pokemonshowdown.com/sprites/gen5-back/substitute.png" alt="sub" />
+                </div>
+                <div class="stage-badges" id="p-stage-badges"></div>
+                <div class="fx-pop" id="p-fx"></div>
+              </div>
+              <div class="hud-card" id="player-hud">
+                <div class="hud-row">
+                  <strong id="p-name">—</strong>
+                  <span id="p-balls" class="pokeballs-row"></span>
+                  <span id="p-status" class="status-pill"></span>
+                </div>
+                <div class="hp-bar-wrap"><div class="hp-bar" id="p-hp-bar"></div></div>
+                <div class="hud-sub">
+                  <span id="p-hp-text">0 / 0</span>
+                  <span id="p-meta" class="meta-tags"></span>
+                </div>
+                <div class="hud-boosts" id="p-boosts"></div>
+                <div class="hud-hazards" id="p-hazards"></div>
+              </div>
+            </div>
+
+            <!-- Winner overlay -->
+            <div class="winner-banner hidden" id="winner-banner">
+              <h2 id="winner-text">승리!</h2>
+              <button class="mc-btn primary" id="btn-rematch">다시 대전하기</button>
+            </div>
+          </div>
+
+          <!-- Action Panel -->
+          <div class="mc-panel action-panel">
+            <div class="action-header">
+              <span id="action-prompt">상대 팀을 고르고 [새 배틀 시작]을 눌러주세요.</span>
+              <button class="mc-btn tera-btn hidden" id="btn-tera">
+                <img src="/assets/battle_gimmick_terastal.png" class="pixel-icon sm" alt="" />
+                <span id="tera-label">테라스탈</span>
+              </button>
+            </div>
+            <div class="move-buttons" id="move-buttons"></div>
+            <div class="section-label sm-gap">파티 교체</div>
+            <div class="switch-buttons" id="switch-buttons"></div>
+          </div>
+        </div>
+
+        <!-- Right: Battle Log & AI Brain -->
+        <aside class="mc-panel log-panel">
+          <div class="panel-title"><span><svg class="px-ico" viewBox="0 0 16 16"><path fill="#d4b483" d="M3 2h10v12H3z"/><path fill="#5c4328" d="M5 4h6v1H5zm0 2h6v1H5zm0 2h5v1H5zm0 2h4v1H5z"/></svg>실시간 배틀 로그</span></div>
+          <div class="ai-brain-box" id="ai-brain-box">
+            <div class="brain-label"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#c4b5fd" d="M4 3h8v2h2v6h-2v2H4v-2H2V5h2z"/><path fill="#5b21b6" d="M6 6h2v4H6zm3 0h2v4H9z"/></svg>AI 판단 근거</div>
+            <div id="ai-reason">배틀이 시작되면 AI의 판단 이유가 여기에 표시됩니다.</div>
+          </div>
+          <div class="battle-log" id="battle-log"></div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- TAB 3: AI-VS-AI WIN RATE SIMULATOR -->
+    <main class="tab-panel" id="tab-sim">
+      <div class="mc-panel sim-panel">
+        <div class="sim-controls">
+          <h2><svg class="px-ico" viewBox="0 0 16 16"><path fill="#4ade80" d="M2 9h3v5H2z"/><path fill="#38bdf8" d="M6.5 6h3v8h-3z"/><path fill="#f5c954" d="M11 2h3v12h-3z"/></svg>AI 자가대국 승률 테스트</h2>
+          <p class="muted">현재 스쿼드 빌더의 팀으로 등록된 전체 프리셋 상대(초전설·특성자유 포함 100팀)와 고속 자동 대전을 돌려 매치업 유불리를 측정합니다.</p>
+          <div class="row-gap">
+            <label class="inline-field">상대별 판 수:
+              <select id="sim-games" class="mc-input">
+                <option value="6">6판씩</option>
+                <option value="12" selected>12판씩</option>
+                <option value="20">20판씩</option>
+              </select>
+            </label>
+            <button class="mc-btn primary" id="btn-run-sim"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f8fafc" d="M7 2h2v2h2v7H9v2H7v-2H5V4h2z"/><path fill="#f87171" d="M7 1h2v2H7zM3 9h2v3H3zm8 0h2v3h-2z"/><path fill="#facc15" d="M7 13h2v2H7z"/></svg>전체 매치업 시뮬레이션</button>
+          </div>
+        </div>
+        <div id="sim-results" class="sim-results"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Minecraft Searchable Korean Picker Modal -->
+  <div id="picker-modal" class="picker-modal hidden">
+    <div class="picker-backdrop" id="picker-backdrop"></div>
+    <div class="picker-dialog mc-panel">
+      <div class="picker-header">
+        <strong id="picker-title">선택</strong>
+        <button class="mc-btn xs" id="picker-close">닫기 (ESC)</button>
+      </div>
+      <div class="picker-search-row">
+        <input type="text" id="picker-search" class="mc-input" placeholder="한글 이름, 영문 이름, 설명으로 검색..." />
+        <label id="picker-allmoves-wrap" class="toggle-chip hidden" style="white-space:nowrap;">
+          <input type="checkbox" id="picker-allmoves" /> 전체 기술 보기
+        </label>
+        <button class="mc-btn xs danger hidden" id="picker-clear">도구 해제</button>
+      </div>
+      <div id="picker-move-filters" class="move-filters hidden">
+        <div class="mf-cat-row" id="mf-cat-row">
+          <button class="mc-btn xs active" data-cat="">전체</button>
+          <button class="mc-btn xs" data-cat="Physical">물리</button>
+          <button class="mc-btn xs" data-cat="Special">특수</button>
+          <button class="mc-btn xs" data-cat="Status">변화</button>
+        </div>
+        <div class="mf-type-row" id="mf-type-row"></div>
+      </div>
+      <div id="picker-list" class="picker-list"></div>
+    </div>
+  </div>
+
+  <!-- Minecraft Text Sample Importer Modal (Pokémon Showdown Format) -->
+  <div id="import-modal" class="picker-modal hidden">
+    <div class="picker-backdrop" id="import-backdrop"></div>
+    <div class="picker-dialog mc-panel">
+      <div class="picker-header">
+        <strong>텍스트 샘플 붙여넣기</strong>
+        <button class="mc-btn xs" id="import-close">닫기 (ESC)</button>
+      </div>
+      <div class="muted" style="line-height:1.45;">
+        <strong>Pokémon Showdown 텍스트 형식</strong>이 인식됩니다.<br/>
+        예: <code>Celebi @ Air Balloon / Ability: Wonder Guard / Tera Type: Electric / - Leech Seed</code>
+      </div>
+      <textarea id="import-textarea" class="mc-input import-textarea" placeholder="Pokémon Showdown 팀 텍스트를 여기에 붙여넣으세요..."></textarea>
+      <div class="picker-header" style="border-bottom:none;padding-bottom:0;font-size:12px;">
+        <span id="import-status">인식 대기 중</span>
+        <div class="row-gap">
+          <button class="mc-btn sm" id="import-parse-btn">미리보기 분석</button>
+          <button class="mc-btn sm primary" id="import-apply-btn" disabled>이 팀으로 적용</button>
+        </div>
+      </div>
+      <div id="import-preview" class="picker-list" style="max-height:28vh;"></div>
+    </div>
+  </div>
+
+  <!-- Profile Password Modal -->
+  <div id="pw-modal" class="picker-modal hidden">
+    <div class="picker-backdrop" id="pw-backdrop"></div>
+    <div class="picker-dialog mc-panel" style="max-width:420px;">
+      <div class="picker-header">
+        <strong id="pw-title">프로필 비밀번호</strong>
+        <button class="mc-btn xs" id="pw-close">닫기</button>
+      </div>
+      <div id="pw-desc" class="muted" style="line-height:1.45;"></div>
+      <label id="pw-cur-wrap" class="sample-label hidden">현재 비밀번호
+        <input type="password" id="pw-cur-input" class="mc-input" placeholder="현재 비밀번호 입력" />
+      </label>
+      <label class="sample-label"><span id="pw-input-label">비밀번호</span>
+        <input type="password" id="pw-input" class="mc-input" placeholder="4자 이상 입력 (해제 시 비워두기)" />
+      </label>
+      <div id="pw-error" style="color:#fca5a5;font-size:11px;min-height:14px;"></div>
+      <div class="row-gap" style="justify-content:flex-end;">
+        <button class="mc-btn xs danger hidden" id="pw-remove-btn">비밀번호 해제</button>
+        <button class="mc-btn sm" id="pw-cancel-btn">취소</button>
+        <button class="mc-btn sm primary" id="pw-submit-btn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

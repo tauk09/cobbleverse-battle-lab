@@ -1,0 +1,900 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const LOCAL_SHOWDOWN_DIR = '/Users/HAHAHA00/Library/ServerEngine/servers/server_657863749/showdown';
+const SHOWDOWN_DIR = process.env.SHOWDOWN_DIR
+  || (fs.existsSync(path.join(__dirname, 'showdown', 'sim')) ? path.join(__dirname, 'showdown') : null)
+  || (fs.existsSync(path.join(LOCAL_SHOWDOWN_DIR, 'sim')) ? LOCAL_SHOWDOWN_DIR : null);
+const Sim = SHOWDOWN_DIR ? require(path.join(SHOWDOWN_DIR, 'sim')) : require('pokemon-showdown');
+const { Dex, Battle, Teams, toID } = Sim;
+
+const { USER_CELEBI_TEAM, ENEMY_PRESETS } = require('./presets');
+const { chooseAIAction, getTypeEffectiveness } = require('./ai');
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const KO_DICT = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'data', 'ko_dict.json'), 'utf8'));
+
+const PORT = Number(process.env.PORT || 3456);
+const battles = new Map();
+
+// Build searchable Dex payload once
+function buildDexPayload() {
+  const species = [];
+  for (const s of Dex.species.all()) {
+    if (!s.exists || s.num <= 0 || s.isNonstandard === 'CAP') continue;
+    if (s.forme && !['Alola', 'Galar', 'Hisui', 'Paldea', 'Therian', 'Origin', 'Heat', 'Wash', 'Frost', 'Fan', 'Mow', 'Rapid-Strike', 'Dusk', 'Dawn', 'Mega'].some(f => s.forme.includes(f))) {
+      // Keep base forms and major competitive formes only
+      continue;
+    }
+    const baseId = toID(s.baseSpecies);
+    const id = s.id;
+    species.push({
+      id,
+      name: s.name,
+      ko: KO_DICT.species[id] || KO_DICT.species[baseId] || s.name,
+      num: s.num,
+      types: s.types,
+      baseStats: s.baseStats,
+      defaultAbility: s.abilities['0'] || 'Pressure',
+      naturalAbilities: Object.values(s.abilities || {}).filter(Boolean),
+      sprite: toID(s.name.replace(/['’.]/g, ''))
+    });
+  }
+  species.sort((a, b) => a.num - b.num || a.name.localeCompare(b.name));
+
+  const abilityOwners = new Map();
+  for (const s of species) {
+    for (const abName of s.naturalAbilities || []) {
+      const aid = toID(abName);
+      if (!abilityOwners.has(aid)) abilityOwners.set(aid, []);
+      const arr = abilityOwners.get(aid);
+      if (!arr.includes(s.ko)) arr.push(s.ko);
+    }
+  }
+
+  const abilities = Dex.abilities.all()
+    .filter(a => a.exists && a.id !== 'noability')
+    .map(a => {
+      const owners = abilityOwners.get(a.id) || [];
+      return {
+        id: a.id,
+        name: a.name,
+        ko: KO_DICT.abilities[a.id] || a.name,
+        desc: KO_DICT.abilityDesc?.[a.id] || a.shortDesc || a.desc || '',
+        owners: owners.slice(0, 6),
+        ownerCount: owners.length
+      };
+    })
+    .sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
+
+  const moves = Dex.moves.all()
+    .filter(m => m.exists && m.id !== 'struggle' && m.isNonstandard !== 'CAP')
+    .map(m => ({
+      id: m.id,
+      name: m.name,
+      ko: KO_DICT.moves[m.id] || m.name,
+      type: m.type,
+      category: m.category,
+      basePower: m.basePower || 0,
+      accuracy: m.accuracy === true ? 100 : (m.accuracy || 0),
+      pp: m.pp || 5,
+      desc: KO_DICT.moveDesc?.[m.id] || m.shortDesc || ''
+    }))
+    .sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
+
+  const items = Dex.items.all()
+    .filter(i => i.exists && !i.isPokeball && i.isNonstandard !== 'CAP')
+    .map(i => ({ id: i.id, name: i.name, ko: KO_DICT.items[i.id] || i.name, desc: KO_DICT.itemDesc?.[i.id] || i.shortDesc || '' }))
+    .sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
+
+  const natures = Dex.natures.all()
+    .filter(n => n.exists)
+    .map(n => ({ id: n.id, name: n.name, ko: KO_DICT.natures[n.id] || n.name, plus: n.plus || null, minus: n.minus || null }));
+
+  const types = Dex.types.all()
+    .filter(t => t.exists)
+    .map(t => ({ id: t.id, name: t.name, ko: KO_DICT.types[t.id] || t.name }));
+
+  return {
+    species,
+    abilities,
+    moves,
+    items,
+    natures,
+    types,
+    koDict: KO_DICT,
+    userTeam: USER_CELEBI_TEAM,
+    enemyPresets: ENEMY_PRESETS
+  };
+}
+
+const DEX_CACHE = buildDexPayload();
+
+function toShowdownTeam(members) {
+  return members.map(m => {
+    const validMoves = (m.moves || []).filter(Boolean).filter(mv => Dex.moves.get(mv).exists);
+    const movesInfo = validMoves.map(mv => {
+      const move = Dex.moves.get(mv);
+      const maxPp = move.noPPBoosts || move.isZ ? move.pp : Math.floor((move.pp * 8) / 5);
+      return { pp: maxPp, maxPp };
+    });
+    return {
+      uuid: crypto.randomUUID(),
+      name: m.species,
+      species: m.species,
+      item: m.item || '',
+      ability: m.ability || '',
+      moves: validMoves,
+      movesInfo,
+      nature: m.nature || 'Serious',
+      evs: {
+        hp: Number(m.evs?.hp || 0),
+        atk: Number(m.evs?.atk || 0),
+        def: Number(m.evs?.def || 0),
+        spa: Number(m.evs?.spa || 0),
+        spd: Number(m.evs?.spd || 0),
+        spe: Number(m.evs?.spe || 0),
+      },
+      ivs: {
+        hp: m.ivs?.hp ?? 31,
+        atk: m.ivs?.atk ?? 31,
+        def: m.ivs?.def ?? 31,
+        spa: m.ivs?.spa ?? 31,
+        spd: m.ivs?.spd ?? 31,
+        spe: m.ivs?.spe ?? 31,
+      },
+      level: Number(m.level || 100),
+      teraType: m.teraType || undefined,
+      shiny: !!m.shiny
+    };
+  });
+}
+
+const koSpecies = (name) => {
+  const id = toID(name);
+  const sp = Dex.species.get(name);
+  return KO_DICT.species[id] || (sp.exists ? KO_DICT.species[toID(sp.baseSpecies)] : null) || name;
+};
+const koMove = (idOrName) => KO_DICT.moves[toID(idOrName)] || idOrName;
+const koAbility = (idOrName) => KO_DICT.abilities[toID(idOrName)] || idOrName;
+const koItem = (idOrName) => KO_DICT.items[toID(idOrName)] || idOrName;
+const koType = (idOrName) => KO_DICT.types[toID(idOrName)] || idOrName;
+
+const STATUS_KO = { brn: '화상', par: '마비', slp: '수면', frz: '얼음', psn: '독', tox: '맹독' };
+const WEATHER_KO = { raindance: '비', sunnyday: '쾌청', sandstorm: '모래바람', snow: '눈', hail: '싸라기눈', primordialsea: '강한 비', desolateland: '강한 쾌청' };
+const TERRAIN_KO = { electricterrain: '일렉트릭필드', grassyterrain: '그래스필드', psychicterrain: '사이코필드', mistyterrain: '미스트필드' };
+
+function formatLogLines(battle, rawLines) {
+  const uuidToMon = new Map();
+  for (const side of battle.sides) {
+    for (const p of side.pokemon) {
+      if (p.uuid) uuidToMon.set(p.uuid, p);
+    }
+  }
+  const out = [];
+  let skipNextSplit = false;
+  for (const line of rawLines) {
+    if (!line || !line.startsWith('|')) continue;
+    if (skipNextSplit) { skipNextSplit = false; continue; }
+    const parts = line.split('|');
+    const cmd = parts[1];
+    if (cmd === 'split') { skipNextSplit = true; continue; }
+    const cleanActor = (raw) => {
+      if (!raw) return '';
+      const isP1 = raw.startsWith('p1');
+      const isP2 = raw.startsWith('p2');
+      const name = raw.replace(/^p[12][ab]?:\s*/, '');
+      const prefix = isP1 ? '[나] ' : (isP2 ? '[상대] ' : '');
+      const mon = uuidToMon.get(name);
+      return prefix + (mon ? koSpecies(mon.species.name) : koSpecies(name));
+    };
+
+    switch (cmd) {
+      case 'turn':
+        out.push({ kind: 'turn', text: `━━━ 제 ${parts[2]} 턴 ━━━` });
+        break;
+      case 'switch':
+      case 'drag': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        const rawUuid = (parts[2] || '').replace(/^p[12][ab]?:\s*/, '');
+        const mon = uuidToMon.get(rawUuid);
+        const cond = parts[4] || '';
+        const hpMatch = cond.match(/(\d+)\/(\d+)/);
+        const hpCur = hpMatch ? Number(hpMatch[1]) : (mon ? mon.hp : null);
+        const hpMax = hpMatch ? Number(hpMatch[2]) : (mon ? mon.maxhp : null);
+        const stMatch = cond.match(/\s(brn|par|slp|frz|psn|tox)\b/);
+        const status = stMatch ? stMatch[1] : '';
+        out.push({
+          kind: 'switch',
+          actorSide,
+          speciesName: mon ? mon.species.name : (parts[3] || '').split(',')[0].trim(),
+          speciesKo: mon ? koSpecies(mon.species.name) : cleanActor(parts[2]).replace(/^\[.*?\]\s*/, ''),
+          hpCur,
+          hpMax,
+          status,
+          statusKo: STATUS_KO[status] || '',
+          text: `[교체] ${cleanActor(parts[2])} 등장!`
+        });
+        break;
+      }
+      case 'move': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        const mvData = Dex.moves.get(parts[3]);
+        out.push({
+          kind: 'move',
+          actorSide,
+          moveId: mvData.id || toID(parts[3]),
+          moveType: mvData.type || 'Normal',
+          moveCategory: mvData.category || 'Status',
+          text: `${cleanActor(parts[2])}의 ${koMove(parts[3])}!`
+        });
+        break;
+      }
+      case '-supereffective':
+        out.push({ kind: 'effective', text: `  » 효과가 굉장했다!` });
+        break;
+      case '-resisted':
+        out.push({ kind: 'resist', text: `  » 효과가 별로인 듯하다...` });
+        break;
+      case '-immune':
+        out.push({ kind: 'immune', text: `  » 효과가 없는 것 같다!${parts[3] ? ` (${parts[3].replace('[from] ability: ', '')})` : ''}` });
+        break;
+      case '-crit':
+        out.push({ kind: 'crit', text: `  » 급소에 맞았다!` });
+        break;
+      case '-damage': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        const hpStr = parts[3] || '';
+        const hpMatch = hpStr.match(/(\d+)\/(\d+)/);
+        const hpCur = hpMatch ? Number(hpMatch[1]) : (hpStr.includes('fnt') ? 0 : null);
+        const hpMax = hpMatch ? Number(hpMatch[2]) : null;
+        const src = (parts[4] || '').replace('[from] ', '');
+        const srcKo = src
+          ? (src.startsWith('ability:') ? koAbility(src.slice(8))
+            : src.startsWith('item:') ? koItem(src.slice(5))
+            : src === 'psn' || src === 'tox' ? '독/맹독'
+            : src === 'brn' ? '화상'
+            : src === 'Stealth Rock' ? '스텔스록'
+            : src === 'Leech Seed' ? '씨뿌리기'
+            : src === 'Sandstorm' ? '모래바람'
+            : src)
+          : '';
+        out.push({
+          kind: 'damage',
+          actorSide,
+          hpCur,
+          hpMax,
+          srcKo,
+          text: srcKo
+            ? `  » ${cleanActor(parts[2])} 피해 (${srcKo}) → ${hpStr}`
+            : `  » ${cleanActor(parts[2])} 피해 → ${hpStr}`
+        });
+        break;
+      }
+      case '-heal': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        const hpStr = parts[3] || '';
+        const hpMatch = hpStr.match(/(\d+)\/(\d+)/);
+        const hpCur = hpMatch ? Number(hpMatch[1]) : null;
+        const hpMax = hpMatch ? Number(hpMatch[2]) : null;
+        out.push({
+          kind: 'heal',
+          actorSide,
+          hpCur,
+          hpMax,
+          text: `  » ${cleanActor(parts[2])} 체력 회복 → ${hpStr}`
+        });
+        break;
+      }
+      case '-status':
+        out.push({ kind: 'status', text: `  » ${cleanActor(parts[2])}이(가) ${STATUS_KO[parts[3]] || parts[3]} 상태가 되었다!` });
+        break;
+      case '-curestatus':
+        out.push({ kind: 'heal', text: `  » ${cleanActor(parts[2])}의 ${STATUS_KO[parts[3]] || parts[3]} 상태가 회복되었다!` });
+        break;
+      case '-cureteam':
+        out.push({ kind: 'heal', text: `  » 팀 전체의 상태이상이 치료되었다!` });
+        break;
+      case '-boost':
+        out.push({ kind: 'boost', text: `  » ${cleanActor(parts[2])}의 ${parts[3].toUpperCase()} +${parts[4]}랭크 상승!` });
+        break;
+      case '-unboost':
+        out.push({ kind: 'resist', text: `  » ${cleanActor(parts[2])}의 ${parts[3].toUpperCase()} -${parts[4]}랭크 하락` });
+        break;
+      case '-sidestart': {
+        const who = parts[2].startsWith('p1') ? '내 진영' : '상대 진영';
+        const hazard = koMove((parts[3] || '').replace('move: ', ''));
+        out.push({ kind: 'hazard', text: `  » ${who}에 ${hazard} 설치!` });
+        break;
+      }
+      case '-sideend': {
+        const who = parts[2].startsWith('p1') ? '내 진영' : '상대 진영';
+        const hazard = koMove((parts[3] || '').replace('move: ', ''));
+        out.push({ kind: 'heal', text: `  » ${who}의 ${hazard} 제거!` });
+        break;
+      }
+      case '-weather': {
+        const w = toID(parts[2]);
+        if (w === 'none') out.push({ kind: 'info', text: `  » 날씨가 원래대로 돌아왔다.` });
+        else if (!parts.includes('[upkeep]')) out.push({ kind: 'info', text: `  » 날씨가 ${WEATHER_KO[w] || parts[2]}(으)로 변했다!` });
+        break;
+      }
+      case '-terastallize':
+        out.push({ kind: 'tera', text: `[테라] ${cleanActor(parts[2])}이(가) ${koType(parts[3])} 타입으로 테라스탈!` });
+        break;
+      case '-activate': {
+        const reason = parts[3] || '';
+        if (reason.includes('Magic Bounce')) out.push({ kind: 'tera', text: `  » 매직미러로 기술을 되돌려 보냈다!` });
+        else if (reason.includes('Substitute')) out.push({ kind: 'info', text: `  » 대타출동 분신이 대신 맞았다!` });
+        else if (reason.includes('Protect')) out.push({ kind: 'info', text: `  » 공격을 방어했다!` });
+        break;
+      }
+      case '-ability':
+        out.push({ kind: 'info', text: `  » [${cleanActor(parts[2])}] 특성: ${koAbility(parts[3])}` });
+        break;
+      case '-miss':
+        out.push({ kind: 'resist', text: `  » 공격이 빗나갔다!` });
+        break;
+      case '-fail':
+        out.push({ kind: 'resist', text: `  » 하지만 실패했다!` });
+        break;
+      case 'faint': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        out.push({ kind: 'faint', actorSide, text: `[기절] ${cleanActor(parts[2])}이(가) 쓰러졌다!` });
+        break;
+      }
+      case 'win':
+        out.push({ kind: 'win', text: `[승리] ${parts[2]}!` });
+        break;
+      case 'tie':
+        out.push({ kind: 'win', text: `[무승부]` });
+        break;
+      default:
+        break;
+    }
+  }
+  return out;
+}
+
+function serializePokemon(mon, hideDetails = false) {
+  if (!mon) return null;
+  const sp = mon.species;
+  const baseId = toID(sp.baseSpecies);
+  return {
+    name: sp.name,
+    ko: KO_DICT.species[sp.id] || KO_DICT.species[baseId] || sp.name,
+    num: sp.num,
+    types: mon.getTypes(),
+    baseTypes: sp.types,
+    hp: mon.hp,
+    maxhp: mon.maxhp,
+    fainted: mon.fainted,
+    active: mon.isActive,
+    status: mon.status || '',
+    statusKo: STATUS_KO[mon.status] || '',
+    boosts: mon.boosts,
+    teraType: mon.teraType || '',
+    teraTypeKo: KO_DICT.types[toID(mon.teraType || '')] || mon.teraType || '',
+    terastallized: mon.terastallized || '',
+    substitute: !!mon.volatiles?.substitute,
+    leechseed: !!mon.volatiles?.leechseed,
+    ability: hideDetails ? mon.ability : mon.ability,
+    abilityKo: koAbility(mon.ability),
+    item: mon.item || '',
+    itemKo: mon.item ? koItem(mon.item) : '',
+    stats: mon.storedStats,
+    moves: mon.moveSlots.map(ms => {
+      const m = Dex.moves.get(ms.id);
+      return {
+        id: ms.id,
+        name: ms.move,
+        ko: koMove(ms.id),
+        type: m.type,
+        typeKo: koType(m.type),
+        category: m.category,
+        basePower: m.basePower || 0,
+        pp: ms.pp,
+        maxpp: ms.maxpp
+      };
+    })
+  };
+}
+
+function serializeSide(side) {
+  const sc = side.sideConditions || {};
+  return {
+    name: side.name,
+    active: serializePokemon(side.active[0]),
+    pokemon: side.pokemon.map((p, idx) => ({ ...serializePokemon(p), slot: idx + 1 })),
+    hazards: {
+      stealthrock: !!sc.stealthrock,
+      spikes: sc.spikes?.layers || 0,
+      toxicspikes: sc.toxicspikes?.layers || 0,
+      stickyweb: !!sc.stickyweb
+    },
+    wish: !!side.slotConditions?.[0]?.wish
+  };
+}
+
+function buildStateResponse(entry, newRawLines) {
+  const { battle, aiReason } = entry;
+  const p1Req = battle.sides[0].activeRequest || {};
+  const activeReq = p1Req.active?.[0] || null;
+  const p1Active = battle.sides[0].active[0];
+  const p2Active = battle.sides[1].active[0];
+  const p1Moves = activeReq ? activeReq.moves.map((rm, idx) => {
+    const m = Dex.moves.get(rm.id);
+    const eff = (p1Active && p2Active && m.category !== 'Status')
+      ? getTypeEffectiveness(Dex, m.type, p2Active, p1Active, m.id)
+      : null;
+    const isBounced = (m.category === 'Status' && p2Active && p2Active.ability === 'magicbounce' &&
+      p1Active && !['moldbreaker', 'teravolt', 'turboblaze'].includes(p1Active.ability) &&
+      ['stealthrock', 'spikes', 'toxicspikes', 'stickyweb', 'toxic', 'thunderwave', 'willowisp', 'spore', 'sleeppowder', 'leechseed', 'taunt', 'encore', 'roar', 'whirlwind'].includes(m.id));
+    return {
+      slot: idx + 1,
+      id: rm.id,
+      name: rm.move,
+      ko: koMove(rm.id),
+      type: m.type,
+      typeKo: koType(m.type),
+      category: m.category,
+      basePower: m.basePower || 0,
+      accuracy: m.accuracy === true ? 100 : (m.accuracy || 0),
+      pp: rm.pp,
+      maxpp: rm.maxpp,
+      disabled: !!rm.disabled,
+      eff,
+      bounced: !!isBounced,
+      wonderBlocked: !!(eff === 0 && p2Active && p2Active.ability === 'wonderguard')
+    };
+  }) : [];
+
+  const p1Spe = p1Active?.storedStats?.spe || 0;
+  const p2Spe = p2Active?.storedStats?.spe || 0;
+  const boostMult = (b) => b >= 0 ? (2 + b) / 2 : 2 / (2 - b);
+  const effSpe1 = p1Spe * boostMult(p1Active?.boosts?.spe || 0) * (p1Active?.status === 'par' ? 0.5 : 1);
+  const effSpe2 = p2Spe * boostMult(p2Active?.boosts?.spe || 0) * (p2Active?.status === 'par' ? 0.5 : 1);
+
+  return {
+    id: entry.id,
+    enemyTeamName: entry.enemyTeamName || '',
+    turn: battle.turn,
+    ended: battle.ended,
+    winner: battle.winner || null,
+    weather: battle.field?.weather || '',
+    weatherKo: WEATHER_KO[battle.field?.weather] || '',
+    terrain: battle.field?.terrain || '',
+    terrainKo: TERRAIN_KO[battle.field?.terrain] || '',
+    forceSwitch: !!p1Req.forceSwitch,
+    trapped: !!(activeReq && activeReq.trapped),
+    canTera: !!(activeReq && activeReq.canTerastallize),
+    teraOption: activeReq?.canTerastallize || null,
+    p1Faster: effSpe1 >= effSpe2,
+    p1EffSpe: Math.round(effSpe1),
+    p2EffSpe: Math.round(effSpe2),
+    availableMoves: p1Moves,
+    p1: serializeSide(battle.sides[0]),
+    p2: serializeSide(battle.sides[1]),
+    aiReason,
+    log: formatLogLines(battle, newRawLines)
+  };
+}
+
+function createRealBattle(p1Members, p2Members, seed) {
+  const battle = new Battle({ formatid: 'gen9customgame', seed });
+  battle.setPlayer('p1', { name: '트레이너(나)', team: toShowdownTeam(p1Members) });
+  battle.setPlayer('p2', { name: 'AI 마스터', team: toShowdownTeam(p2Members) });
+  // Auto-resolve Team Preview so Turn 1 starts immediately with lead slot 1
+  if (battle.requestState === 'teampreview') {
+    battle.choose('p1', 'default');
+    battle.choose('p2', 'default');
+  }
+  return battle;
+}
+
+function resolveAutoChoices(entry, difficulty) {
+  const { battle } = entry;
+  let guard = 0;
+  while (!battle.ended && guard++ < 8) {
+    const p1Req = battle.sides[0].activeRequest;
+    const p2Req = battle.sides[1].activeRequest;
+    if (p1Req && !p1Req.wait && p2Req && !p2Req.wait) break;
+    if (p2Req && !p2Req.wait && p2Req.forceSwitch) {
+      const ai = chooseAIAction(Dex, battle, 'p2', p2Req, difficulty, KO_DICT);
+      entry.aiReason = ai.reason;
+      battle.choose('p2', ai.choice);
+    } else if (p1Req && !p1Req.wait) {
+      break;
+    } else {
+      break;
+    }
+  }
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > 2_000_000) reject(new Error('Payload too large'));
+    });
+    req.on('end', () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch (e) {
+        reject(e);
+      }
+    });
+  });
+}
+
+function sendJson(res, status, obj) {
+  const data = JSON.stringify(obj);
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(data);
+}
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.ttf': 'font/ttf',
+  '.svg': 'image/svg+xml',
+  '.m4a': 'audio/mp4',
+  '.ogg': 'audio/ogg',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav'
+};
+
+const LOCAL_SERVER_DIR = '/Users/HAHAHA00/Library/ServerEngine/servers/server_657863749';
+const SERVER_DIR = process.env.SERVER_DIR
+  || (fs.existsSync(LOCAL_SERVER_DIR) ? LOCAL_SERVER_DIR : path.join(__dirname, 'data'));
+const PROFILES_DIR = process.env.DATA_DIR
+  ? path.join(process.env.DATA_DIR, 'profiles')
+  : path.join(__dirname, 'data', 'profiles');
+fs.mkdirSync(PROFILES_DIR, { recursive: true });
+
+const profileTokens = new Map(); // token -> uuid
+
+function hashPassword(password, saltHex) {
+  const salt = saltHex ? Buffer.from(saltHex, 'hex') : crypto.randomBytes(16);
+  const derived = crypto.scryptSync(String(password), salt, 32);
+  return { salt: salt.toString('hex'), hash: derived.toString('hex') };
+}
+
+function verifyPassword(password, saltHex, hashHex) {
+  if (!saltHex || !hashHex) return false;
+  try {
+    const derived = crypto.scryptSync(String(password), Buffer.from(saltHex, 'hex'), 32);
+    const stored = Buffer.from(hashHex, 'hex');
+    if (derived.length !== stored.length) return false;
+    return crypto.timingSafeEqual(derived, stored);
+  } catch {
+    return false;
+  }
+}
+
+function readProfileFile(uuid) {
+  const file = path.join(PROFILES_DIR, `${uuid}.json`);
+  if (!fs.existsSync(file)) return { samples: [], customEnemies: [], draft: null };
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return { samples: [], customEnemies: [], draft: null };
+  }
+}
+
+function writeProfileFile(uuid, data) {
+  const file = path.join(PROFILES_DIR, `${uuid}.json`);
+  fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function sanitizeProfileResponse(uuid, data) {
+  return {
+    uuid,
+    samples: Array.isArray(data.samples) ? data.samples : [],
+    customEnemies: Array.isArray(data.customEnemies) ? data.customEnemies : [],
+    draft: data.draft || null,
+    hasPassword: Boolean(data.passwordHash),
+    updatedAt: data.updatedAt || null
+  };
+}
+
+function isValidProfileToken(req, uuid) {
+  const token = req.headers['x-profile-token'];
+  return Boolean(token && profileTokens.get(String(token)) === uuid);
+}
+
+function getServerUsers() {
+  const wlPath = path.join(SERVER_DIR, 'whitelist.json');
+  const ucPath = path.join(SERVER_DIR, 'usercache.json');
+  const partyDir = path.join(SERVER_DIR, 'world', 'pokemon', 'playerpartystore');
+  let wl = [];
+  let ucMap = new Map();
+  try {
+    if (fs.existsSync(wlPath)) wl = JSON.parse(fs.readFileSync(wlPath, 'utf8'));
+  } catch {}
+  try {
+    if (fs.existsSync(ucPath)) {
+      const uc = JSON.parse(fs.readFileSync(ucPath, 'utf8'));
+      for (const u of uc) if (u.uuid) ucMap.set(String(u.uuid).toLowerCase(), u);
+    }
+  } catch {}
+  return wl
+    .filter(u => u && u.uuid && u.name)
+    .map(u => {
+      const uuid = String(u.uuid).toLowerCase();
+      const prefix = uuid.slice(0, 2);
+      const hasPartyData = fs.existsSync(path.join(partyDir, prefix, `${uuid}.dat`));
+      const pd = readProfileFile(uuid);
+      const sampleCount = Array.isArray(pd.samples) ? pd.samples.length : 0;
+      const enemyCount = Array.isArray(pd.customEnemies) ? pd.customEnemies.length : 0;
+      return {
+        uuid,
+        name: u.name,
+        avatarUrl: `https://mc-heads.net/avatar/${encodeURIComponent(u.name)}/48`,
+        hasPartyData,
+        hasPassword: Boolean(pd.passwordHash),
+        sampleCount,
+        enemyCount,
+        lastSeen: ucMap.get(uuid)?.expiresOn || null,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
+
+    if (req.method === 'GET' && url.pathname === '/api/dex') {
+      return sendJson(res, 200, DEX_CACHE);
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/profiles') {
+      return sendJson(res, 200, { users: getServerUsers() });
+    }
+
+    if (url.pathname.startsWith('/api/profile/')) {
+      const parts = url.pathname.split('/').filter(Boolean); // ['api','profile','<uuid>',optional]
+      const uuid = (parts[2] || '').toLowerCase();
+      const sub = parts[3] || '';
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(uuid)) {
+        return sendJson(res, 400, { error: 'Invalid profile UUID' });
+      }
+      const allowed = getServerUsers().some(u => u.uuid === uuid);
+      if (!allowed) return sendJson(res, 404, { error: 'User not in server whitelist' });
+
+      if (req.method === 'POST' && sub === 'login') {
+        const body = await readJsonBody(req);
+        const pd = readProfileFile(uuid);
+        if (pd.passwordHash) {
+          if (!verifyPassword(body.password || '', pd.passwordSalt, pd.passwordHash)) {
+            return sendJson(res, 401, { error: '비밀번호가 일치하지 않습니다.' });
+          }
+        }
+        const token = crypto.randomBytes(24).toString('hex');
+        profileTokens.set(token, uuid);
+        return sendJson(res, 200, { ok: true, token, ...sanitizeProfileResponse(uuid, pd) });
+      }
+
+      if (req.method === 'POST' && sub === 'password') {
+        const body = await readJsonBody(req);
+        const pd = readProfileFile(uuid);
+        if (pd.passwordHash) {
+          if (!isValidProfileToken(req, uuid)) {
+            return sendJson(res, 401, { error: '로그인이 필요합니다.' });
+          }
+          if (!verifyPassword(body.currentPassword || '', pd.passwordSalt, pd.passwordHash)) {
+            return sendJson(res, 401, { error: '현재 비밀번호가 일치하지 않습니다.' });
+          }
+        }
+        const newPw = String(body.newPassword || '');
+        if (!newPw) {
+          delete pd.passwordSalt;
+          delete pd.passwordHash;
+        } else {
+          if (newPw.length < 4) {
+            return sendJson(res, 400, { error: '비밀번호는 4자 이상 입력해 주세요.' });
+          }
+          const { salt, hash } = hashPassword(newPw);
+          pd.passwordSalt = salt;
+          pd.passwordHash = hash;
+        }
+        pd.updatedAt = Date.now();
+        writeProfileFile(uuid, pd);
+        let token = req.headers['x-profile-token'] ? String(req.headers['x-profile-token']) : '';
+        if (!token || profileTokens.get(token) !== uuid) {
+          token = crypto.randomBytes(24).toString('hex');
+          profileTokens.set(token, uuid);
+        }
+        return sendJson(res, 200, { ok: true, token, hasPassword: Boolean(pd.passwordHash) });
+      }
+
+      if (req.method === 'GET' && !sub) {
+        const pd = readProfileFile(uuid);
+        if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
+          return sendJson(res, 401, { error: '비밀번호 로그인이 필요합니다.', hasPassword: true });
+        }
+        return sendJson(res, 200, sanitizeProfileResponse(uuid, pd));
+      }
+
+      if (req.method === 'POST' && !sub) {
+        const pd = readProfileFile(uuid);
+        if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
+          return sendJson(res, 401, { error: '비밀번호 로그인이 필요합니다.', hasPassword: true });
+        }
+        const body = await readJsonBody(req);
+        pd.samples = Array.isArray(body.samples) ? body.samples : [];
+        pd.customEnemies = Array.isArray(body.customEnemies) ? body.customEnemies : [];
+        pd.draft = body.draft || null;
+        pd.updatedAt = Date.now();
+        writeProfileFile(uuid, pd);
+        return sendJson(res, 200, { ok: true, uuid, updatedAt: pd.updatedAt });
+      }
+    }
+
+    if (req.method === 'GET' && url.pathname.startsWith('/api/learnset/')) {
+      const spQuery = decodeURIComponent(url.pathname.slice('/api/learnset/'.length));
+      let sp = Dex.species.get(spQuery);
+      if (!sp || !sp.exists) return sendJson(res, 404, { error: 'Species not found' });
+      const learnable = new Set();
+      const natSet = new Set(Object.values(sp.abilities || {}).filter(Boolean).map(a => toID(a)));
+      let cur = sp;
+      let guard = 0;
+      while (cur && cur.exists && guard++ < 4) {
+        const entry = Dex.data.Learnsets[cur.id]?.learnset;
+        if (entry) {
+          for (const mvId of Object.keys(entry)) learnable.add(mvId);
+        }
+        if (!cur.prevo) break;
+        cur = Dex.species.get(cur.prevo);
+      }
+      // Also check baseSpecies learnset for regional/battle formes
+      if (sp.baseSpecies && toID(sp.baseSpecies) !== sp.id) {
+        const baseEntry = Dex.data.Learnsets[toID(sp.baseSpecies)]?.learnset;
+        if (baseEntry) {
+          for (const mvId of Object.keys(baseEntry)) learnable.add(mvId);
+        }
+      }
+      return sendJson(res, 200, {
+        speciesId: sp.id,
+        learnable: Array.from(learnable),
+        naturalAbilities: Array.from(natSet)
+      });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/battle/start') {
+      const body = await readJsonBody(req);
+      const rawP1 = Array.isArray(body.playerTeam) ? body.playerTeam.filter(m => m && m.species) : USER_CELEBI_TEAM.members;
+      if (!rawP1.length) {
+        return sendJson(res, 400, { error: '배틀을 시작하려면 최소 1마리의 포켓몬을 추가해 주세요!' });
+      }
+      const p1Members = rawP1;
+      const preset = body.enemyPresetId === 'random'
+        ? ENEMY_PRESETS[Math.floor(Math.random() * ENEMY_PRESETS.length)]
+        : (ENEMY_PRESETS.find(p => p.id === body.enemyPresetId) || ENEMY_PRESETS[0]);
+      const p2Members = body.enemyTeam?.length ? body.enemyTeam : preset.members;
+      const enemyName = (body.enemyTeam?.length && body.enemyTeamName) ? String(body.enemyTeamName) : preset.name;
+      const difficulty = body.difficulty || 'hard';
+
+      const id = crypto.randomUUID();
+      const battle = createRealBattle(p1Members, p2Members);
+      const entry = {
+        id,
+        battle,
+        difficulty,
+        enemyTeamName: enemyName,
+        aiReason: `상대 [${enemyName}] 분석 완료!`
+      };
+      battles.set(id, entry);
+      if (battles.size > 30) {
+        const oldestKey = battles.keys().next().value;
+        battles.delete(oldestKey);
+      }
+      const lines = battle.log.slice();
+      return sendJson(res, 200, buildStateResponse(entry, lines));
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/battle/action') {
+      const body = await readJsonBody(req);
+      const entry = battles.get(body.battleId);
+      if (!entry) return sendJson(res, 404, { error: 'Battle not found' });
+      const { battle } = entry;
+      if (body.difficulty) entry.difficulty = body.difficulty;
+      if (battle.ended) return sendJson(res, 200, buildStateResponse(entry, []));
+
+      const prevLen = battle.log.length;
+      const p1Req = battle.sides[0].activeRequest;
+      const p2Req = battle.sides[1].activeRequest;
+
+      if (p1Req && !p1Req.wait) {
+        const ok = battle.choose('p1', body.choice);
+        if (!ok) {
+          return sendJson(res, 400, { error: 'Invalid choice: ' + body.choice });
+        }
+      }
+      if (!battle.ended && p2Req && !p2Req.wait) {
+        const ai = chooseAIAction(Dex, battle, 'p2', p2Req, entry.difficulty, KO_DICT);
+        entry.aiReason = ai.reason;
+        if (!battle.choose('p2', ai.choice)) {
+          battle.choose('p2', 'default');
+        }
+      }
+      resolveAutoChoices(entry, entry.difficulty);
+
+      const newLines = battle.log.slice(prevLen);
+      return sendJson(res, 200, buildStateResponse(entry, newLines));
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/battle/simulate') {
+      const body = await readJsonBody(req);
+      const rawP1 = Array.isArray(body.playerTeam) ? body.playerTeam.filter(m => m && m.species) : USER_CELEBI_TEAM.members;
+      if (!rawP1.length) {
+        return sendJson(res, 400, { error: '시뮬레이션을 돌리려면 최소 1마리의 포켓몬을 추가해 주세요!' });
+      }
+      const p1Members = rawP1;
+      const preset = ENEMY_PRESETS.find(p => p.id === body.enemyPresetId) || ENEMY_PRESETS[0];
+      const p2Members = body.enemyTeam?.length ? body.enemyTeam : preset.members;
+      const games = Math.max(1, Math.min(40, Number(body.games || 12)));
+      const difficulty = body.difficulty || 'hard';
+
+      let p1Wins = 0, p2Wins = 0, ties = 0, totalTurns = 0;
+      for (let g = 0; g < games; g++) {
+        const battle = createRealBattle(p1Members, p2Members);
+        let ticks = 0;
+        while (!battle.ended && ticks++ < 180) {
+          const r1 = battle.sides[0].activeRequest;
+          const r2 = battle.sides[1].activeRequest;
+          if (r1 && !r1.wait) {
+            const c1 = chooseAIAction(Dex, battle, 'p1', r1, difficulty, KO_DICT);
+            if (!battle.choose('p1', c1.choice)) battle.choose('p1', 'default');
+          }
+          if (!battle.ended && r2 && !r2.wait) {
+            const c2 = chooseAIAction(Dex, battle, 'p2', r2, difficulty, KO_DICT);
+            if (!battle.choose('p2', c2.choice)) battle.choose('p2', 'default');
+          }
+        }
+        totalTurns += battle.turn;
+        if (battle.winner === '트레이너(나)') p1Wins++;
+        else if (battle.winner === 'AI 마스터') p2Wins++;
+        else ties++;
+      }
+      return sendJson(res, 200, {
+        games,
+        p1Wins,
+        p2Wins,
+        ties,
+        winRate: Math.round((p1Wins / games) * 1000) / 10,
+        avgTurns: Math.round((totalTurns / games) * 10) / 10,
+        opponentName: preset.name
+      });
+    }
+
+    // Static files
+    const reqPath = url.pathname === '/' ? '/index.html' : url.pathname;
+    const safePath = path.normalize(reqPath).replace(/^(\.\.(\/|\\|$))+/, '');
+    const fullPath = path.join(PUBLIC_DIR, safePath);
+    if (fullPath.startsWith(PUBLIC_DIR) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+      const ext = path.extname(fullPath);
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      fs.createReadStream(fullPath).pipe(res);
+      return;
+    }
+
+    res.writeHead(404);
+    res.end('Not found');
+  } catch (err) {
+    console.error('Server error:', err);
+    sendJson(res, 500, { error: err.message });
+  }
+});
+
+const HOST = process.env.HOST || '0.0.0.0';
+server.listen(PORT, HOST, () => {
+  console.log(`COBBLEVERSE Battle Lab running at http://127.0.0.1:${PORT} (bind ${HOST})`);
+});
