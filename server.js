@@ -965,6 +965,50 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, count: Object.keys(merged).length, updatedAt: Date.now() });
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/admin/profiles-backup') {
+      const expected = process.env.SYNC_SECRET || '';
+      const provided = String(req.headers['x-sync-secret'] || '');
+      if (!expected || provided !== expected) {
+        return sendJson(res, 403, { error: 'Invalid sync secret' });
+      }
+      const profiles = {};
+      try {
+        for (const fname of fs.readdirSync(PROFILES_DIR)) {
+          if (!fname.endsWith('.json')) continue;
+          const uuid = fname.slice(0, -5).toLowerCase();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(uuid)) continue;
+          profiles[uuid] = readProfileFile(uuid);
+        }
+      } catch {}
+      return sendJson(res, 200, { ok: true, profiles });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/admin/profiles-restore') {
+      const expected = process.env.SYNC_SECRET || '';
+      const provided = String(req.headers['x-sync-secret'] || '');
+      if (!expected || provided !== expected) {
+        return sendJson(res, 403, { error: 'Invalid sync secret' });
+      }
+      const body = await readJsonBody(req);
+      if (!body || typeof body.profiles !== 'object' || Array.isArray(body.profiles)) {
+        return sendJson(res, 400, { error: 'Invalid profiles payload' });
+      }
+      let restored = 0;
+      for (const [rawUuid, incoming] of Object.entries(body.profiles)) {
+        const uuid = String(rawUuid || '').toLowerCase();
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(uuid)) continue;
+        if (!incoming || typeof incoming !== 'object') continue;
+        const current = readProfileFile(uuid);
+        const incTs = Number(incoming.updatedAt || 0);
+        const curTs = Number(current.updatedAt || 0);
+        if (incTs > curTs || (!current.passwordHash && incoming.passwordHash)) {
+          writeProfileFile(uuid, incoming);
+          restored += 1;
+        }
+      }
+      return sendJson(res, 200, { ok: true, restored });
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/profiles') {
       return sendJson(res, 200, { users: getServerUsers() });
     }

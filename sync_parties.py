@@ -9,6 +9,7 @@ Usage:
 import gzip
 import json
 import os
+import ssl
 import struct
 import time
 import urllib.request
@@ -205,8 +206,15 @@ def push_parties(changed_map):
             "x-sync-secret": SYNC_SECRET,
         },
     )
+    ssl_ctx = None
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        import certifi
+        ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        if os.path.exists("/etc/ssl/cert.pem"):
+            ssl_ctx = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
+    try:
+        with urllib.request.urlopen(req, timeout=20, context=ssl_ctx) as resp:
             print(f"[SYNC] {len(changed_map)}명 파티 실시간 전송 완료 (HTTP {resp.status})")
             return True
     except Exception as e:
@@ -214,11 +222,87 @@ def push_parties(changed_map):
         return False
 
 
+BACKUP_PATH = os.environ.get(
+    "PROFILES_BACKUP_PATH",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "profiles_backup.json"),
+)
+
+
+def make_ssl_ctx():
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        if os.path.exists("/etc/ssl/cert.pem"):
+            return ssl.create_default_context(cafile="/etc/ssl/cert.pem")
+    return None
+
+
+def sync_profiles_backup():
+    if not SYNC_SECRET:
+        return
+    ctx = make_ssl_ctx()
+    local = {}
+    if os.path.exists(BACKUP_PATH):
+        try:
+            local = json.load(open(BACKUP_PATH, encoding="utf-8"))
+        except Exception:
+            local = {}
+    try:
+        req = urllib.request.Request(
+            f"{RENDER_URL}/api/admin/profiles-backup",
+            method="GET",
+            headers={"x-sync-secret": SYNC_SECRET},
+        )
+        with urllib.request.urlopen(req, timeout=20, context=ctx) as resp:
+            remote_data = json.loads(resp.read().decode("utf-8"))
+            remote = remote_data.get("profiles") or {}
+    except Exception as e:
+        return
+
+    merged = dict(local)
+    to_restore = {}
+    changed_local = False
+
+    all_uuids = set(local.keys()) | set(remote.keys())
+    for uuid in all_uuids:
+        l_obj = local.get(uuid)
+        r_obj = remote.get(uuid)
+        l_ts = int((l_obj or {}).get("updatedAt") or 0)
+        r_ts = int((r_obj or {}).get("updatedAt") or 0)
+        if r_obj and r_ts > l_ts:
+            merged[uuid] = r_obj
+            changed_local = True
+        elif l_obj and (not r_obj or l_ts > r_ts or (l_obj.get("passwordHash") and not (r_obj or {}).get("passwordHash"))):
+            to_restore[uuid] = l_obj
+
+    if changed_local:
+        tmp = BACKUP_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(merged, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, BACKUP_PATH)
+        print(f"[PROFILE BACKUP] 로컬 백업 갱신 ({len(merged)}명)")
+
+    if to_restore:
+        try:
+            body = json.dumps({"profiles": to_restore}).encode("utf-8")
+            req2 = urllib.request.Request(
+                f"{RENDER_URL}/api/admin/profiles-restore",
+                data=body,
+                method="POST",
+                headers={"Content-Type": "application/json", "x-sync-secret": SYNC_SECRET},
+            )
+            with urllib.request.urlopen(req2, timeout=20, context=ctx) as resp2:
+                print(f"[PROFILE RESTORE] Render로 {len(to_restore)}명 비밀번호·샘플 복원 완료 (HTTP {resp2.status})")
+        except Exception as e:
+            print(f"[PROFILE RESTORE FAIL] {e}")
+
+
 def main():
     store = os.path.join(SERVER_DIR, "world", "pokemon", "playerpartystore")
     wl_path = os.path.join(SERVER_DIR, "whitelist.json")
     seen_mtime = {}
-    print(f"실시간 파티 동기화 시작: {store} -> {RENDER_URL} ({INTERVAL_SEC}초 주기)")
+    print(f"실시간 파티·프로필 동기화 시작: {store} -> {RENDER_URL} ({INTERVAL_SEC}초 주기)")
     while True:
         try:
             wl = json.load(open(wl_path, encoding="utf-8"))
@@ -238,6 +322,7 @@ def main():
                     # retry on next loop
                     for k in changed:
                         seen_mtime.pop(k, None)
+            sync_profiles_backup()
         except Exception as e:
             print(f"[LOOP ERR] {e}")
         time.sleep(INTERVAL_SEC)
