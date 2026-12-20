@@ -1041,6 +1041,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && url.pathname === '/api/battle/simulate') {
+      return sendJson(res, 410, { error: '승률 시뮬레이션 기능은 서버 부하 방지를 위해 비활성화되었습니다.' });
       const body = await readJsonBody(req);
       const rawP1 = Array.isArray(body.playerTeam) ? body.playerTeam.filter(m => m && m.species) : USER_CELEBI_TEAM.members;
       if (!rawP1.length) {

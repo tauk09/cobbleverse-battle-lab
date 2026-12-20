@@ -1402,7 +1402,7 @@ function bindEvents() {
   });
 
   // Simulator
-  $('btn-run-sim').addEventListener('click', runFullSimulation);
+  $('btn-run-sim')?.addEventListener('click', runFullSimulation);
 
   // Keyboard shortcuts during battle (1-4 moves, T tera, R new battle)
   window.addEventListener('keydown', (e) => {

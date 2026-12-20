@@ -22,7 +22,6 @@
         <button class="mc-btn tab-btn active" data-tab="builder"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f5c954" d="M2 12h3v2H2zm2-2h3v2H4zm2-2h3v2H6zm2-2h2v2H8zm2-4h4v4h-2v2h-2V6H8V4h2z"/></svg>샘플 메이커</button>
         <button class="mc-btn tab-btn" data-tab="battle"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#7dd3fc" d="M12 2h2v3h-2zm-2 2h2v3h-2zM8 6h2v3H8zM6 8h2v2H6z"/><path fill="#cbd5e1" d="M4 10h2v2H4zm-2 2h2v2H2z"/><path fill="#f5c954" d="M3 8h2v2H3zm2 2h2v2H5z"/></svg>실전 배틀</button>
         <button class="mc-btn tab-btn" data-tab="pvp"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f87171" d="M2 2h2v2H2zm2 2h2v2H4zm2 2h2v2H6zm2 2h2v2H8zm2 2h2v2h-2zm2 2h2v2h-2z"/><path fill="#7dd3fc" d="M12 2h2v2h-2zm-2 2h2v2h-2zM8 6h2v2H8zM6 8h2v2H6zM4 10h2v2H4zm-2 2h2v2H2z"/><path fill="#f5c954" d="M6 6h4v4H6z"/></svg>유저 대전</button>
-        <button class="mc-btn tab-btn" data-tab="sim"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#4ade80" d="M2 9h3v5H2z"/><path fill="#38bdf8" d="M6.5 6h3v8h-3z"/><path fill="#f5c954" d="M11 2h3v12h-3z"/></svg>승률 시뮬</button>
       </nav>
 
       <div class="header-tools">
@@ -369,27 +368,6 @@
         <div id="pvp-room-list" class="pvp-room-list">
           <div class="empty-box">현재 대기 중인 방이 없습니다. 새 대전 방을 만들어 보세요!</div>
         </div>
-      </div>
-    </main>
-
-    <!-- TAB 4: AI-VS-AI WIN RATE SIMULATOR -->
-    <main class="tab-panel" id="tab-sim">
-      <div class="mc-panel sim-panel">
-        <div class="sim-controls">
-          <h2><svg class="px-ico" viewBox="0 0 16 16"><path fill="#4ade80" d="M2 9h3v5H2z"/><path fill="#38bdf8" d="M6.5 6h3v8h-3z"/><path fill="#f5c954" d="M11 2h3v12h-3z"/></svg>AI 자가대국 승률 테스트</h2>
-          <p class="muted">현재 스쿼드 빌더의 팀으로 등록된 전체 프리셋 상대(초전설·특성자유 포함 100팀)와 고속 자동 대전을 돌려 매치업 유불리를 측정합니다.</p>
-          <div class="row-gap">
-            <label class="inline-field">상대별 판 수:
-              <select id="sim-games" class="mc-input">
-                <option value="6">6판씩</option>
-                <option value="12" selected>12판씩</option>
-                <option value="20">20판씩</option>
-              </select>
-            </label>
-            <button class="mc-btn primary" id="btn-run-sim"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f8fafc" d="M7 2h2v2h2v7H9v2H7v-2H5V4h2z"/><path fill="#f87171" d="M7 1h2v2H7zM3 9h2v3H3zm8 0h2v3h-2z"/><path fill="#facc15" d="M7 13h2v2H7z"/></svg>전체 매치업 시뮬레이션</button>
-          </div>
-        </div>
-        <div id="sim-results" class="sim-results"></div>
       </div>
     </main>
   </div>
