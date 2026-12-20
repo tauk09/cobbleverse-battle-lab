@@ -1419,12 +1419,37 @@ function bindEvents() {
   });
 }
 
+let draggingSlotIdx = null;
+function attachPartyDropTarget(el, targetIdx) {
+  el.addEventListener('dragover', (e) => {
+    if (draggingSlotIdx === null || draggingSlotIdx === targetIdx) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    el.classList.add('drag-over');
+  });
+  el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+  el.addEventListener('drop', (e) => {
+    e.preventDefault();
+    el.classList.remove('drag-over');
+    if (draggingSlotIdx === null || draggingSlotIdx === targetIdx) return;
+    const fromIdx = draggingSlotIdx;
+    draggingSlotIdx = null;
+    [state.team[fromIdx], state.team[targetIdx]] = [state.team[targetIdx], state.team[fromIdx]];
+    state.selectedSlot = targetIdx;
+    scheduleProfileSync();
+    renderParty();
+    renderEditor();
+    playSfx('click');
+  });
+}
+
 function renderParty() {
   const wrap = $('party-slots');
   wrap.innerHTML = '';
   for (let idx = 0; idx < 6; idx++) {
     const m = state.team[idx];
     const div = document.createElement('div');
+    attachPartyDropTarget(div, idx);
     if (!m || !m.species) {
       div.className = 'party-card empty-slot' + (idx === state.selectedSlot ? ' selected' : '');
       div.textContent = `+ 슬롯 ${idx + 1} · 클릭해서 포켓몬 추가`;
@@ -1440,6 +1465,18 @@ function renderParty() {
     const ab = resolveAbility(m.ability);
     const it = resolveItem(m.item);
     div.className = 'party-card' + (idx === state.selectedSlot ? ' selected' : '');
+    div.draggable = true;
+    div.addEventListener('dragstart', (e) => {
+      draggingSlotIdx = idx;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(idx));
+      div.classList.add('dragging');
+    });
+    div.addEventListener('dragend', () => {
+      draggingSlotIdx = null;
+      div.classList.remove('dragging');
+      wrap.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    });
     div.innerHTML = `
       <img src="${spriteUrl(m.species)}" onerror="handleSpriteError(this,'${m.species}')" alt="${m.species}" />
       <div class="party-card-info">

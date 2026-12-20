@@ -365,6 +365,17 @@ body:not(.is-logged-out) #home-screen {
   background: #2f2a42;
   box-shadow: 0 0 0 1px var(--gold-dark), inset 1px 1px 0 rgba(255,255,255,0.16);
 }
+.party-card.dragging {
+  opacity: 0.45;
+  border-style: dashed;
+}
+.party-card.drag-over {
+  border-color: var(--gold) !important;
+  background: #383052 !important;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.party-card[draggable="true"] { cursor: grab; }
+.party-card[draggable="true"]:active { cursor: grabbing; }
 .party-card img { width: 46px; height: 46px; image-rendering: pixelated; }
 .party-card-info { min-width: 0; flex: 1; }
 .party-card-name { font-size: 13px; font-weight: bold; }
