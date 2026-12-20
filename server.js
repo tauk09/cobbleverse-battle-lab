@@ -573,6 +573,23 @@ const PROFILES_DIR = process.env.DATA_DIR
   : path.join(__dirname, 'data', 'profiles');
 fs.mkdirSync(PROFILES_DIR, { recursive: true });
 
+// Optional env-based password seeding so locked profiles stay locked across Render free-tier restarts:
+// Example env var: PROFILE_PASSWORDS_JSON={"HAHAHA_HAHAHA":"1234"}
+function getEnvPasswordMap() {
+  try {
+    const raw = process.env.PROFILE_PASSWORDS_JSON;
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    const out = {};
+    for (const [k, v] of Object.entries(parsed || {})) {
+      if (k && typeof v === 'string' && v.length >= 4) out[k.toLowerCase()] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 const profileTokens = new Map(); // token -> uuid
 
 function hashPassword(password, saltHex) {
@@ -646,6 +663,17 @@ function getServerUsers() {
       const prefix = uuid.slice(0, 2);
       const hasPartyData = fs.existsSync(path.join(partyDir, prefix, `${uuid}.dat`));
       const pd = readProfileFile(uuid);
+      if (!pd.passwordHash) {
+        const envPws = getEnvPasswordMap();
+        const seedPw = envPws[uuid] || envPws[String(u.name).toLowerCase()];
+        if (seedPw) {
+          const { salt, hash } = hashPassword(seedPw);
+          pd.passwordSalt = salt;
+          pd.passwordHash = hash;
+          pd.updatedAt = Date.now();
+          writeProfileFile(uuid, pd);
+        }
+      }
       const sampleCount = Array.isArray(pd.samples) ? pd.samples.length : 0;
       const enemyCount = Array.isArray(pd.customEnemies) ? pd.customEnemies.length : 0;
       return {
