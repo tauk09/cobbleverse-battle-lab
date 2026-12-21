@@ -35,6 +35,7 @@ function formatSpeciesKo(s) {
   if (f === 'Ice') return `${baseKo}(백마)`;
   if (f === 'Crowned') return `${baseKo}(왕)`;
   if (f === 'Gmax') return `거다이맥스 ${baseKo}`;
+  if (f === 'Eternamax') return `무한다이맥스 ${baseKo}`;
   if (f === 'Black') return `블랙${baseKo}`;
   if (f === 'White') return `화이트${baseKo}`;
   if (f === 'Dusk-Mane') return `${baseKo}(황혼)`;
@@ -58,7 +59,7 @@ function buildDexPayload() {
     if (!s.exists || s.num <= 0 || s.isNonstandard === 'CAP') continue;
     if (s.forme && ![
       'Alola', 'Galar', 'Hisui', 'Paldea', 'Therian', 'Origin', 'Heat', 'Wash', 'Frost', 'Fan', 'Mow',
-      'Rapid-Strike', 'Single-Strike', 'Dusk', 'Dawn', 'Mega', 'Primal', 'Ultra', 'Gmax',
+      'Rapid-Strike', 'Single-Strike', 'Dusk', 'Dawn', 'Mega', 'Primal', 'Ultra', 'Gmax', 'Eternamax',
       'Shadow', 'Ice', 'Crowned', 'Black', 'White', 'Bloodmoon', 'Wellspring', 'Hearthflame', 'Cornerstone',
       'Sky', 'Unbound', 'Zen', 'Hero', 'Terastal', 'Stellar', '10%', 'Complete', 'Resolute', 'Rider', 'Noice', 'Hangry'
     ].some(f => s.forme.includes(f))) {
