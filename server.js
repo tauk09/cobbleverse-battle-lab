@@ -24,7 +24,12 @@ function buildDexPayload() {
   const species = [];
   for (const s of Dex.species.all()) {
     if (!s.exists || s.num <= 0 || s.isNonstandard === 'CAP') continue;
-    if (s.forme && !['Alola', 'Galar', 'Hisui', 'Paldea', 'Therian', 'Origin', 'Heat', 'Wash', 'Frost', 'Fan', 'Mow', 'Rapid-Strike', 'Dusk', 'Dawn', 'Mega'].some(f => s.forme.includes(f))) {
+    if (s.forme && ![
+      'Alola', 'Galar', 'Hisui', 'Paldea', 'Therian', 'Origin', 'Heat', 'Wash', 'Frost', 'Fan', 'Mow',
+      'Rapid-Strike', 'Single-Strike', 'Dusk', 'Dawn', 'Mega', 'Primal', 'Ultra',
+      'Shadow', 'Ice', 'Crowned', 'Black', 'White', 'Bloodmoon', 'Wellspring', 'Hearthflame', 'Cornerstone',
+      'Sky', 'Unbound', 'Zen', 'Hero', 'Terastal', 'Stellar', '10%', 'Complete', 'Resolute', 'Rider', 'Noice', 'Hangry'
+    ].some(f => s.forme.includes(f))) {
       // Keep base forms and major competitive formes only
       continue;
     }
