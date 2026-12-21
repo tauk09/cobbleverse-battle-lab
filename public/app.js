@@ -64,14 +64,12 @@ function toShowdownSpriteSlug(name) {
 function spriteUrl(name, back = false) {
   const slug = toShowdownSpriteSlug(name);
   const isForme = slug.includes('-');
-  const num = getSpeciesNum(name);
-  // Mega, Primal, Crowned, Shadow, Origin, Bloodmoon, etc. + Gen 6+ live in /dex/ (front) and /ani-back/ (back)
-  if (isForme || num > 649) {
-    if (back) return `https://play.pokemonshowdown.com/sprites/ani-back/${slug}.gif`;
-    return `https://play.pokemonshowdown.com/sprites/dex/${slug}.png`;
+  if (back) {
+    if (isForme) return `https://play.pokemonshowdown.com/sprites/ani-back/${slug}.gif`;
+    return `https://play.pokemonshowdown.com/sprites/gen5-back/${slug}.png`;
   }
-  const folder = back ? 'gen5-back' : 'gen5';
-  return `https://play.pokemonshowdown.com/sprites/${folder}/${slug}.png`;
+  // Showdown /gen5/ has crisp pixel-art sprites INCLUDING zacian-crowned, calyrex-shadow, calyrex-ice, Megas!
+  return `https://play.pokemonshowdown.com/sprites/gen5/${slug}.png`;
 }
 
 function handleSpriteError(img, name) {
@@ -81,14 +79,13 @@ function handleSpriteError(img, name) {
   const baseSlug = slug.split('-')[0];
   const num = getSpeciesNum(name);
   const candidates = [
-    `https://play.pokemonshowdown.com/sprites/ani/${slug}.gif`,
     `https://play.pokemonshowdown.com/sprites/dex/${slug}.png`,
-    `https://play.pokemonshowdown.com/sprites/dex/${clean}.png`,
-    `https://play.pokemonshowdown.com/sprites/gen5/${slug}.png`,
+    `https://play.pokemonshowdown.com/sprites/ani/${slug}.gif`,
     `https://play.pokemonshowdown.com/sprites/gen5/${clean}.png`,
-    `https://play.pokemonshowdown.com/sprites/dex/${baseSlug}.png`,
+    `https://play.pokemonshowdown.com/sprites/dex/${clean}.png`,
     num > 0 ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${num}.png` : '',
     `https://play.pokemonshowdown.com/sprites/gen5/${baseSlug}.png`,
+    `https://play.pokemonshowdown.com/sprites/dex/${baseSlug}.png`,
   ].filter(Boolean);
   if (step < candidates.length) {
     img.dataset.fbStep = String(step + 1);
