@@ -382,9 +382,23 @@ function formatLogLines(battle, rawLines) {
         }
         break;
       }
-      case '-terastallize':
-        out.push({ kind: 'tera', text: `[테라] ${cleanActor(parts[2])}이(가) ${koType(parts[3])} 타입으로 테라스탈!` });
+      case '-terastallize': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        const teraType = parts[3] || '';
+        out.push({ kind: 'tera', actorSide, teraType, text: `[테라] ${cleanActor(parts[2])}이(가) ${koType(teraType)} 타입으로 테라스탈!` });
         break;
+      }
+      case 'detailschange':
+      case '-formechange': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        const rawSpec = (parts[3] || '').split(',')[0].trim();
+        const fSp = Dex.species.get(rawSpec);
+        if (fSp && fSp.exists && !fSp.isMega) {
+          const fKo = formatSpeciesKo(fSp);
+          out.push({ kind: 'forme', actorSide, speciesName: fSp.name, speciesKo: fKo, text: `[폼체인지] ${cleanActor(parts[2])} → ${fKo}!` });
+        }
+        break;
+      }
       case '-activate': {
         const reason = parts[3] || '';
         if (reason.includes('Magic Bounce')) out.push({ kind: 'tera', text: `  » 매직미러로 기술을 되돌려 보냈다!` });
@@ -499,12 +513,12 @@ function applyMegaChoice(battle, sideKey, choice) {
   const mon = side?.active?.[0];
   const targetSp = getMegaTarget(side, mon);
   if (targetSp) {
+    const beforeKo = formatSpeciesKo(mon.species);
     mon.formeChange(targetSp.name, null, true);
     side.cvMegaUsed = true;
     const megaAb = targetSp.abilities?.['0'];
     if (megaAb) mon.setAbility(megaAb, null, true);
-    battle.add('detailschange', mon, `${targetSp.name}, L${mon.level}`);
-    battle.log.push(`|-mega|${sideKey}a: ${mon.name}|${targetSp.name}`);
+    battle.log.push(`|-mega|${sideKey}a: ${beforeKo}|${targetSp.name}`);
   }
   return choice.replace(/\s+mega\b/g, '');
 }

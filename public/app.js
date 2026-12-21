@@ -1892,7 +1892,7 @@ async function sendAction(choice) {
         const prefix = l.actorSide === 'p1' ? 'p' : 'e';
         const isBack = l.actorSide === 'p1';
         playSfx('tera');
-        spawnFlash('rgba(250, 204, 21, 0.38)');
+        spawnFlash('rgba(250, 204, 21, 0.42)');
         if (l.speciesName) {
           const img = $(`${prefix}-sprite`);
           delete img.dataset.fbStep;
@@ -1902,17 +1902,45 @@ async function sendAction(choice) {
         if (l.speciesKo) $(`${prefix}-name`).textContent = l.speciesKo;
         $(`${prefix}-stage`)?.classList.add('mega-glow');
         showMoveBanner(l.text);
-        await sleep(560);
+        await sleep(740);
       } else if (l.kind === 'dynamax') {
         const prefix = l.actorSide === 'p1' ? 'p' : 'e';
         playSfx('tera');
-        spawnFlash('rgba(244, 63, 94, 0.38)');
+        spawnFlash('rgba(244, 63, 94, 0.42)');
         $(`${prefix}-stage`)?.classList.add('dynamax-active');
         showMoveBanner(l.text);
-        await sleep(560);
+        await sleep(740);
       } else if (l.kind === 'tera') {
+        const prefix = l.actorSide === 'p1' ? 'p' : 'e';
+        const teraCol = TYPE_COLORS[l.teraType] || '#e879f9';
         playSfx('tera');
-        await sleep(460);
+        spawnFlash(teraCol + '66');
+        const stage = $(`${prefix}-stage`);
+        if (stage) {
+          stage.style.setProperty('--tera-col', teraCol);
+          stage.classList.add('tera-glow');
+        }
+        const halo = $(`${prefix}-tera-halo`);
+        if (halo) {
+          halo.style.setProperty('--tera-col', teraCol);
+          halo.classList.remove('hidden');
+        }
+        showMoveBanner(l.text);
+        await sleep(740);
+      } else if (l.kind === 'forme') {
+        const prefix = l.actorSide === 'p1' ? 'p' : 'e';
+        const isBack = l.actorSide === 'p1';
+        playSfx('switch');
+        spawnFlash('rgba(125, 211, 252, 0.3)');
+        if (l.speciesName) {
+          const img = $(`${prefix}-sprite`);
+          delete img.dataset.fbStep;
+          img.src = spriteUrl(l.speciesName, isBack);
+          img.onerror = () => handleSpriteError(img, l.speciesName);
+        }
+        if (l.speciesKo) $(`${prefix}-name`).textContent = l.speciesKo;
+        showMoveBanner(l.text);
+        await sleep(580);
       } else if (l.kind === 'switch') {
         const prefix = l.actorSide === 'p1' ? 'p' : 'e';
         const isBack = l.actorSide === 'p1';
