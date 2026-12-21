@@ -19,6 +19,38 @@ const KO_DICT = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'data', 'ko_dic
 const PORT = Number(process.env.PORT || 3456);
 const battles = new Map();
 
+function formatSpeciesKo(s) {
+  const id = s.id;
+  const baseId = toID(s.baseSpecies);
+  const direct = KO_DICT.species[id];
+  if (direct && !s.forme) return direct;
+  const baseKo = KO_DICT.species[baseId] || direct || s.baseSpecies || s.name;
+  const f = s.forme || '';
+  if (!f) return baseKo;
+  if (f === 'Mega') return `메가${baseKo}`;
+  if (f === 'Mega-X') return `메가${baseKo} X`;
+  if (f === 'Mega-Y') return `메가${baseKo} Y`;
+  if (f === 'Primal') return `원시${baseKo}`;
+  if (f === 'Shadow') return `${baseKo}(흑마)`;
+  if (f === 'Ice') return `${baseKo}(백마)`;
+  if (f === 'Crowned') return `${baseKo}(왕)`;
+  if (f === 'Gmax') return `거다이맥스 ${baseKo}`;
+  if (f === 'Black') return `블랙${baseKo}`;
+  if (f === 'White') return `화이트${baseKo}`;
+  if (f === 'Dusk-Mane') return `${baseKo}(황혼)`;
+  if (f === 'Dawn-Wings') return `${baseKo}(새벽)`;
+  if (f === 'Rapid-Strike') return `${baseKo}(연격)`;
+  if (f === 'Single-Strike') return `${baseKo}(일격)`;
+  if (f === 'Bloodmoon') return `${baseKo}(붉은달)`;
+  if (f === 'Origin') return `${baseKo}(오리진)`;
+  if (f === 'Therian') return `${baseKo}(영물)`;
+  if (f === 'Alola') return `알로라 ${baseKo}`;
+  if (f === 'Galar') return `가라르 ${baseKo}`;
+  if (f === 'Hisui') return `히스이 ${baseKo}`;
+  if (f === 'Paldea') return `팔데아 ${baseKo}`;
+  return direct || `${baseKo}(${f})`;
+}
+
 // Build searchable Dex payload once
 function buildDexPayload() {
   const species = [];
@@ -26,7 +58,7 @@ function buildDexPayload() {
     if (!s.exists || s.num <= 0 || s.isNonstandard === 'CAP') continue;
     if (s.forme && ![
       'Alola', 'Galar', 'Hisui', 'Paldea', 'Therian', 'Origin', 'Heat', 'Wash', 'Frost', 'Fan', 'Mow',
-      'Rapid-Strike', 'Single-Strike', 'Dusk', 'Dawn', 'Mega', 'Primal', 'Ultra',
+      'Rapid-Strike', 'Single-Strike', 'Dusk', 'Dawn', 'Mega', 'Primal', 'Ultra', 'Gmax',
       'Shadow', 'Ice', 'Crowned', 'Black', 'White', 'Bloodmoon', 'Wellspring', 'Hearthflame', 'Cornerstone',
       'Sky', 'Unbound', 'Zen', 'Hero', 'Terastal', 'Stellar', '10%', 'Complete', 'Resolute', 'Rider', 'Noice', 'Hangry'
     ].some(f => s.forme.includes(f))) {
@@ -35,15 +67,17 @@ function buildDexPayload() {
     }
     const baseId = toID(s.baseSpecies);
     const id = s.id;
+    const gmaxSp = !s.forme ? Dex.species.get(`${s.name}-Gmax`) : null;
     species.push({
       id,
       name: s.name,
-      ko: KO_DICT.species[id] || KO_DICT.species[baseId] || s.name,
+      ko: formatSpeciesKo(s),
       num: s.num,
       types: s.types,
       baseStats: s.baseStats,
       defaultAbility: s.abilities['0'] || 'Pressure',
       naturalAbilities: Object.values(s.abilities || {}).filter(Boolean),
+      canGmax: Boolean(gmaxSp && gmaxSp.exists),
       sprite: toID(s.name.replace(/['’.]/g, ''))
     });
   }
@@ -152,6 +186,7 @@ function toShowdownTeam(members) {
       },
       level: Number(m.level || 100),
       teraType: m.teraType || undefined,
+      gigantamax: !!m.gigantamax,
       shiny: !!m.shiny
     };
   });
@@ -326,6 +361,27 @@ function formatLogLines(battle, rawLines) {
         else if (!parts.includes('[upkeep]')) out.push({ kind: 'info', text: `  » 날씨가 ${WEATHER_KO[w] || parts[2]}(으)로 변했다!` });
         break;
       }
+      case '-mega': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        const megaSp = Dex.species.get(parts[3] || '');
+        const megaKo = megaSp && megaSp.exists ? formatSpeciesKo(megaSp) : (parts[3] || '');
+        out.push({ kind: 'mega', actorSide, speciesName: megaSp?.name || parts[3] || '', speciesKo: megaKo, text: `[메가] ${cleanActor(parts[2])}이(가) ${megaKo}(으)로 메가진화!` });
+        break;
+      }
+      case '-start': {
+        const actorSide = (parts[2] || '').startsWith('p1') ? 'p1' : 'p2';
+        if ((parts[3] || '').toLowerCase() === 'dynamax') {
+          const isG = String(parts[4] || '').toLowerCase().includes('gmax');
+          out.push({ kind: 'dynamax', actorSide, isGmax: isG, text: isG ? `[거다이맥스] ${cleanActor(parts[2])} 거다이맥스!` : `[다이맥스] ${cleanActor(parts[2])} 다이맥스!` });
+        }
+        break;
+      }
+      case '-end': {
+        if ((parts[3] || '').toLowerCase() === 'dynamax') {
+          out.push({ kind: 'boost', text: `[해제] ${cleanActor(parts[2])}의 다이맥스가 끝났다.` });
+        }
+        break;
+      }
       case '-terastallize':
         out.push({ kind: 'tera', text: `[테라] ${cleanActor(parts[2])}이(가) ${koType(parts[3])} 타입으로 테라스탈!` });
         break;
@@ -369,7 +425,7 @@ function serializePokemon(mon, hideDetails = false) {
   const baseId = toID(sp.baseSpecies);
   return {
     name: sp.name,
-    ko: KO_DICT.species[sp.id] || KO_DICT.species[baseId] || sp.name,
+    ko: formatSpeciesKo(sp),
     num: sp.num,
     types: mon.getTypes(),
     baseTypes: sp.types,
@@ -383,6 +439,10 @@ function serializePokemon(mon, hideDetails = false) {
     teraType: mon.teraType || '',
     teraTypeKo: KO_DICT.types[toID(mon.teraType || '')] || mon.teraType || '',
     terastallized: mon.terastallized || '',
+    isMega: Boolean(sp.isMega),
+    isGmax: Boolean(sp.forme === 'Gmax' || (mon.volatiles?.dynamax && mon.canGigantamax)),
+    isDynamax: Boolean(mon.volatiles?.dynamax),
+    dynamaxTurns: mon.volatiles?.dynamax?.duration || 0,
     substitute: !!mon.volatiles?.substitute,
     leechseed: !!mon.volatiles?.leechseed,
     ability: hideDetails ? mon.ability : mon.ability,
@@ -421,6 +481,32 @@ function serializeSide(side) {
     },
     wish: !!side.slotConditions?.[0]?.wish
   };
+}
+
+function getMegaTarget(side, mon) {
+  if (!side || !mon || side.cvMegaUsed || mon.species?.isMega || mon.volatiles?.dynamax) return null;
+  const item = Dex.items.get(mon.item || '');
+  if (!item || !item.exists || !item.megaStone || typeof item.megaStone !== 'string') return null;
+  if (item.megaEvolves && toID(item.megaEvolves) !== toID(mon.baseSpecies?.name || mon.species?.name)) return null;
+  const targetSp = Dex.species.get(item.megaStone);
+  return targetSp && targetSp.exists ? targetSp : null;
+}
+
+function applyMegaChoice(battle, sideKey, choice) {
+  if (!choice || !choice.includes(' mega')) return choice;
+  const sideIdx = sideKey === 'p2' ? 1 : 0;
+  const side = battle.sides[sideIdx];
+  const mon = side?.active?.[0];
+  const targetSp = getMegaTarget(side, mon);
+  if (targetSp) {
+    mon.formeChange(targetSp.name, null, true);
+    side.cvMegaUsed = true;
+    const megaAb = targetSp.abilities?.['0'];
+    if (megaAb) mon.setAbility(megaAb, null, true);
+    battle.add('detailschange', mon, `${targetSp.name}, L${mon.level}`);
+    battle.log.push(`|-mega|${sideKey}a: ${mon.name}|${targetSp.name}`);
+  }
+  return choice.replace(/\s+mega\b/g, '');
 }
 
 function buildStateResponse(entry, newRawLines, viewerSide = 'p1') {
@@ -491,6 +577,13 @@ function buildStateResponse(entry, newRawLines, viewerSide = 'p1') {
     trapped: !!(activeReq && activeReq.trapped),
     canTera: !!(activeReq && activeReq.canTerastallize),
     teraOption: activeReq?.canTerastallize || null,
+    canMega: Boolean(getMegaTarget(battle.sides[myIdx], p1Active)),
+    megaTarget: getMegaTarget(battle.sides[myIdx], p1Active)?.name || null,
+    megaTargetKo: getMegaTarget(battle.sides[myIdx], p1Active) ? formatSpeciesKo(getMegaTarget(battle.sides[myIdx], p1Active)) : null,
+    canDynamax: Boolean(activeReq && activeReq.canDynamax && !p1Active?.volatiles?.dynamax && !p1Active?.species?.isMega),
+    isGmaxOption: Boolean(p1Active?.canGigantamax),
+    isDynamaxed: Boolean(p1Active?.volatiles?.dynamax),
+    maxMoves: Array.isArray(activeReq?.maxMoves?.maxMoves) ? activeReq.maxMoves.maxMoves.map(mm => ({ id: mm.move, ko: koMove(mm.move) })) : [],
     p1Faster: effSpe1 >= effSpe2,
     p1EffSpe: Math.round(effSpe1),
     p2EffSpe: Math.round(effSpe2),
@@ -912,13 +1005,19 @@ const server = http.createServer(async (req, res) => {
       if (p1Ready && p2Ready) {
         const beforeLen = room.battle.log.length;
         try {
-          if (p1Req && !p1Req.wait && room.pending.p1) room.battle.choose('p1', room.pending.p1);
+          if (p1Req && !p1Req.wait && room.pending.p1) {
+            const c1 = applyMegaChoice(room.battle, 'p1', room.pending.p1);
+            room.battle.choose('p1', c1);
+          }
         } catch (err) {
           room.pending.p1 = null;
           return sendJson(res, 400, { error: err.message || '잘못된 선택입니다.' });
         }
         try {
-          if (p2Req && !p2Req.wait && room.pending.p2) room.battle.choose('p2', room.pending.p2);
+          if (p2Req && !p2Req.wait && room.pending.p2) {
+            const c2 = applyMegaChoice(room.battle, 'p2', room.pending.p2);
+            room.battle.choose('p2', c2);
+          }
         } catch (err) {
           room.pending.p2 = null;
           return sendJson(res, 400, { error: err.message || '잘못된 선택입니다.' });
@@ -1183,7 +1282,8 @@ const server = http.createServer(async (req, res) => {
       const p2Req = battle.sides[1].activeRequest;
 
       if (p1Req && !p1Req.wait) {
-        const ok = battle.choose('p1', body.choice);
+        const processedChoice = applyMegaChoice(battle, 'p1', String(body.choice || ''));
+        const ok = battle.choose('p1', processedChoice);
         if (!ok) {
           return sendJson(res, 400, { error: 'Invalid choice: ' + body.choice });
         }

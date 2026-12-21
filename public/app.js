@@ -32,6 +32,8 @@ const state = {
   battle: null,
   pvp: null,
   teraArmed: false,
+  megaArmed: false,
+  dynamaxArmed: false,
   sfxOn: true,
   volume: Math.max(0, Math.min(1, Number(localStorage.getItem('cv_battle_vol') ?? '75') / 100)),
   animating: false,
@@ -1425,8 +1427,28 @@ function bindEvents() {
   $('btn-rematch').addEventListener('click', startBattle);
   $('btn-tera').addEventListener('click', () => {
     state.teraArmed = !state.teraArmed;
+    if (state.teraArmed) { state.megaArmed = false; state.dynamaxArmed = false; $('btn-mega')?.classList.remove('active'); $('btn-dynamax')?.classList.remove('active'); }
     $('btn-tera').classList.toggle('active', state.teraArmed);
     playSfx('tera');
+  });
+  $('btn-mega')?.addEventListener('click', () => {
+    state.megaArmed = !state.megaArmed;
+    if (state.megaArmed) { state.teraArmed = false; state.dynamaxArmed = false; $('btn-tera')?.classList.remove('active'); $('btn-dynamax')?.classList.remove('active'); }
+    $('btn-mega').classList.toggle('active', state.megaArmed);
+    playSfx('tera');
+  });
+  $('btn-dynamax')?.addEventListener('click', () => {
+    state.dynamaxArmed = !state.dynamaxArmed;
+    if (state.dynamaxArmed) { state.teraArmed = false; state.megaArmed = false; $('btn-tera')?.classList.remove('active'); $('btn-mega')?.classList.remove('active'); }
+    $('btn-dynamax').classList.toggle('active', state.dynamaxArmed);
+    playSfx('tera');
+  });
+  $('edit-gmax-toggle')?.addEventListener('change', (e) => {
+    const m = state.team[state.selectedSlot];
+    if (!m) return;
+    m.gigantamax = Boolean(e.target.checked);
+    scheduleProfileSync();
+    playSfx('click');
   });
 
   // Simulator
@@ -1656,6 +1678,12 @@ function renderEditor() {
   $('edit-slot-badge').textContent = `SLOT ${state.selectedSlot + 1}`;
   $('edit-name-ko').textContent = sp ? sp.ko : m.species;
   $('edit-types').innerHTML = sp ? sp.types.map(typeBadge).join('') : '';
+  const gmaxWrap = $('edit-gmax-wrap');
+  const gmaxToggle = $('edit-gmax-toggle');
+  if (gmaxWrap && gmaxToggle) {
+    gmaxWrap.classList.toggle('hidden', !sp?.canGmax);
+    gmaxToggle.checked = Boolean(m.gigantamax && sp?.canGmax);
+  }
   const img = $('edit-sprite');
   delete img.dataset.fbStep;
   img.src = spriteUrl(m.species);
@@ -1700,7 +1728,11 @@ function renderDiag() {
 // === LIVE BATTLE ===
 async function startBattle() {
   state.teraArmed = false;
-  $('btn-tera').classList.remove('active');
+  state.megaArmed = false;
+  state.dynamaxArmed = false;
+  $('btn-tera')?.classList.remove('active');
+  $('btn-mega')?.classList.remove('active');
+  $('btn-dynamax')?.classList.remove('active');
   $('battle-log').innerHTML = '';
   $('winner-banner').classList.add('hidden');
   playSfx('click');
@@ -1734,7 +1766,7 @@ async function startBattle() {
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 function setControlsLocked(locked) {
-  document.querySelectorAll('#move-buttons button, #switch-buttons button, #btn-tera').forEach(b => {
+  document.querySelectorAll('#move-buttons button, #switch-buttons button, #btn-tera, #btn-mega, #btn-dynamax').forEach(b => {
     if (locked) b.disabled = true;
   });
 }
@@ -1771,10 +1803,18 @@ function updateHpBarDirect(prefix, cur, max) {
 
 async function sendAction(choice) {
   if (!state.battle || state.battle.ended || state.animating) return;
-  const fullChoice = (choice.startsWith('move ') && state.teraArmed && state.battle.canTera)
-    ? `${choice} terastallize` : choice;
+  let fullChoice = choice;
+  if (choice.startsWith('move ')) {
+    if (state.megaArmed && state.battle.canMega) fullChoice = `${choice} mega`;
+    else if (state.dynamaxArmed && state.battle.canDynamax) fullChoice = `${choice} dynamax`;
+    else if (state.teraArmed && state.battle.canTera) fullChoice = `${choice} terastallize`;
+  }
   state.teraArmed = false;
-  $('btn-tera').classList.remove('active');
+  state.megaArmed = false;
+  state.dynamaxArmed = false;
+  $('btn-tera')?.classList.remove('active');
+  $('btn-mega')?.classList.remove('active');
+  $('btn-dynamax')?.classList.remove('active');
   state.animating = true;
   setControlsLocked(true);
 
@@ -1851,6 +1891,28 @@ async function sendAction(choice) {
       } else if (l.kind === 'boost') {
         playSfx('boost');
         await sleep(320);
+      } else if (l.kind === 'mega') {
+        const prefix = l.actorSide === 'p1' ? 'p' : 'e';
+        const isBack = l.actorSide === 'p1';
+        playSfx('tera');
+        spawnFlash('rgba(250, 204, 21, 0.38)');
+        if (l.speciesName) {
+          const img = $(`${prefix}-sprite`);
+          delete img.dataset.fbStep;
+          img.src = spriteUrl(l.speciesName, isBack);
+          img.onerror = () => handleSpriteError(img, l.speciesName);
+        }
+        if (l.speciesKo) $(`${prefix}-name`).textContent = l.speciesKo;
+        $(`${prefix}-stage`)?.classList.add('mega-glow');
+        showMoveBanner(l.text);
+        await sleep(560);
+      } else if (l.kind === 'dynamax') {
+        const prefix = l.actorSide === 'p1' ? 'p' : 'e';
+        playSfx('tera');
+        spawnFlash('rgba(244, 63, 94, 0.38)');
+        $(`${prefix}-stage`)?.classList.add('dynamax-active');
+        showMoveBanner(l.text);
+        await sleep(560);
       } else if (l.kind === 'tera') {
         playSfx('tera');
         await sleep(460);
@@ -1876,7 +1938,7 @@ async function sendAction(choice) {
         st.textContent = l.statusKo || '';
         st.className = 'status-pill ' + (l.status || '');
         const stage = $(`${prefix}-stage`);
-        stage.classList.remove('sub-active', 'tera-glow');
+        stage.classList.remove('sub-active', 'tera-glow', 'mega-glow', 'dynamax-active');
         $(`${prefix}-sub-sprite`).classList.add('hidden');
         $(`${prefix}-tera-halo`).classList.add('hidden');
         $(`${prefix}-boosts`).innerHTML = '';
@@ -2128,7 +2190,15 @@ function renderSideHud(prefix, side, isBack) {
   teraHalo.classList.toggle('hidden', !mon.terastallized);
   subSprite.classList.toggle('hidden', !mon.substitute);
 
+  stage.classList.toggle('mega-glow', Boolean(mon.isMega));
+  stage.classList.toggle('dynamax-active', Boolean(mon.isDynamax));
   const stageChips = [];
+  if (mon.isMega) {
+    stageChips.push('<span class="stage-chip mega-chip"><img src="/assets/battle_gimmick_mega.png" class="pixel-icon" style="width:12px;height:12px;" alt="" />메가진화</span>');
+  }
+  if (mon.isDynamax) {
+    stageChips.push(`<span class="stage-chip dmax-chip"><img src="/assets/battle_gimmick_max.png" class="pixel-icon" style="width:12px;height:12px;" alt="" />${mon.isGmax ? '거다이맥스' : '다이맥스'}${mon.dynamaxTurns ? ` (${mon.dynamaxTurns})` : ''}</span>`);
+  }
   if (mon.terastallized) {
     stageChips.push(`<span class="stage-chip tera-chip" style="--tera-col:${teraCol}">${typeLogo(mon.terastallized)}테라:${mon.teraTypeKo}</span>`);
   }
@@ -2201,7 +2271,21 @@ function renderBattle(data, resetLog, skipLogAppend = false) {
     }
   }
 
-  // Tera button
+  // Gimmick buttons (Mega Evolution / Dynamax & Gigantamax / Terastal)
+  const megaBtn = $('btn-mega');
+  if (megaBtn) {
+    megaBtn.classList.toggle('hidden', !data.canMega || data.ended || data.forceSwitch);
+    if (data.canMega && $('mega-label')) {
+      $('mega-label').textContent = `메가진화 (${data.megaTargetKo || '메가'})`;
+    }
+  }
+  const dmaxBtn = $('btn-dynamax');
+  if (dmaxBtn) {
+    dmaxBtn.classList.toggle('hidden', !data.canDynamax || data.ended || data.forceSwitch);
+    if (data.canDynamax && $('dynamax-label')) {
+      $('dynamax-label').textContent = data.isGmaxOption ? '거다이맥스' : '다이맥스';
+    }
+  }
   const teraBtn = $('btn-tera');
   teraBtn.classList.toggle('hidden', !data.canTera || data.ended || data.forceSwitch);
   if (data.canTera && data.p1.active) {

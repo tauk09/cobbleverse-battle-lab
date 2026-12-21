@@ -114,6 +114,10 @@
               <div class="weakness-strip" id="edit-weakness"></div>
             </div>
             <div class="row-gap">
+              <label class="toggle-chip hidden" id="edit-gmax-wrap" title="배틀 시 거다이맥스 형태로 변신합니다">
+                <input type="checkbox" id="edit-gmax-toggle" />
+                <img src="/assets/battle_gimmick_max.png" class="pixel-icon sm" alt="gmax" /> 거다이맥스
+              </label>
               <button class="mc-btn xs danger" id="btn-clear-slot" title="이 슬롯 비우기">슬롯 비우기</button>
               <div class="slot-badge" id="edit-slot-badge">SLOT 1</div>
             </div>
@@ -309,10 +313,20 @@
           <div class="mc-panel action-panel">
             <div class="action-header">
               <span id="action-prompt">상대 팀을 고르고 [새 배틀 시작]을 눌러주세요.</span>
-              <button class="mc-btn tera-btn hidden" id="btn-tera">
-                <img src="/assets/battle_gimmick_terastal.png" class="pixel-icon sm" alt="" />
-                <span id="tera-label">테라스탈</span>
-              </button>
+              <div class="gimmick-btns">
+                <button class="mc-btn gimmick-btn mega-btn hidden" id="btn-mega">
+                  <img src="/assets/battle_gimmick_mega.png" class="pixel-icon sm" alt="mega" />
+                  <span id="mega-label">메가진화</span>
+                </button>
+                <button class="mc-btn gimmick-btn dmax-btn hidden" id="btn-dynamax">
+                  <img src="/assets/battle_gimmick_max.png" class="pixel-icon sm" alt="max" />
+                  <span id="dynamax-label">다이맥스</span>
+                </button>
+                <button class="mc-btn gimmick-btn tera-btn hidden" id="btn-tera">
+                  <img src="/assets/battle_gimmick_terastal.png" class="pixel-icon sm" alt="tera" />
+                  <span id="tera-label">테라스탈</span>
+                </button>
+              </div>
             </div>
             <div class="move-buttons" id="move-buttons"></div>
             <div class="section-label sm-gap">파티 교체</div>
