@@ -1764,7 +1764,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 function setControlsLocked(locked) {
   document.querySelectorAll('#move-buttons button, #switch-buttons button, #btn-tera, #btn-mega, #btn-dynamax').forEach(b => {
-    if (locked) b.disabled = true;
+    b.disabled = Boolean(locked);
   });
 }
 
@@ -2299,6 +2299,7 @@ function renderBattle(data, resetLog, skipLogAppend = false) {
   // Gimmick buttons (Mega Evolution / Dynamax & Gigantamax / Terastal)
   const megaBtn = $('btn-mega');
   if (megaBtn) {
+    megaBtn.disabled = false;
     megaBtn.classList.toggle('hidden', !data.canMega || data.ended || data.forceSwitch);
     if (data.canMega && $('mega-label')) {
       $('mega-label').textContent = `메가진화 (${data.megaTargetKo || '메가'})`;
@@ -2306,12 +2307,14 @@ function renderBattle(data, resetLog, skipLogAppend = false) {
   }
   const dmaxBtn = $('btn-dynamax');
   if (dmaxBtn) {
+    dmaxBtn.disabled = false;
     dmaxBtn.classList.toggle('hidden', !data.canDynamax || data.ended || data.forceSwitch);
     if (data.canDynamax && $('dynamax-label')) {
       $('dynamax-label').textContent = data.isGmaxOption ? '거다이맥스' : '다이맥스';
     }
   }
   const teraBtn = $('btn-tera');
+  teraBtn.disabled = false;
   teraBtn.classList.toggle('hidden', !data.canTera || data.ended || data.forceSwitch);
   if (data.canTera && data.p1.active) {
     $('tera-label').textContent = `테라스탈 (${data.p1.active.teraTypeKo})`;
