@@ -959,6 +959,7 @@ const ENEMY_PRESETS = [
 
 const { EXTRA_ENEMY_PRESETS } = require('./extra_presets');
 const { CUSTOM_FREE_ABILITY_PRESETS } = require('./custom_presets');
-ENEMY_PRESETS.push(...EXTRA_ENEMY_PRESETS, ...CUSTOM_FREE_ABILITY_PRESETS);
+const { OP_100_PRESETS } = require('./op_presets');
+ENEMY_PRESETS.push(...EXTRA_ENEMY_PRESETS, ...CUSTOM_FREE_ABILITY_PRESETS, ...OP_100_PRESETS);
 
 module.exports = { USER_CELEBI_TEAM, ENEMY_PRESETS };
