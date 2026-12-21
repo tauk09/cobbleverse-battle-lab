@@ -1022,7 +1022,11 @@ const server = http.createServer(async (req, res) => {
         try {
           if (p1Req && !p1Req.wait && room.pending.p1) {
             const c1 = applyMegaChoice(room.battle, 'p1', room.pending.p1);
-            room.battle.choose('p1', c1);
+            const ok1 = room.battle.choose('p1', c1);
+            if (!ok1) {
+              room.pending.p1 = null;
+              return sendJson(res, 400, { error: '플레이어 1의 선택을 처리할 수 없습니다. 다시 선택해 주세요.' });
+            }
           }
         } catch (err) {
           room.pending.p1 = null;
@@ -1031,7 +1035,11 @@ const server = http.createServer(async (req, res) => {
         try {
           if (p2Req && !p2Req.wait && room.pending.p2) {
             const c2 = applyMegaChoice(room.battle, 'p2', room.pending.p2);
-            room.battle.choose('p2', c2);
+            const ok2 = room.battle.choose('p2', c2);
+            if (!ok2) {
+              room.pending.p2 = null;
+              return sendJson(res, 400, { error: '플레이어 2의 선택을 처리할 수 없습니다. 다시 선택해 주세요.' });
+            }
           }
         } catch (err) {
           room.pending.p2 = null;

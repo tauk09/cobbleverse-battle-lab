@@ -1828,7 +1828,8 @@ async function sendAction(choice) {
         })
       });
       const snap = await res.json();
-      if (snap.error) { alert(snap.error); state.animating = false; renderBattle(state.battle, false, true); return; }
+      if (snap.error) { alert(snap.error); renderBattle(state.battle, false, true); return; }
+      state.animating = false;
       await handlePvpSnapshot(snap);
       return;
     }
@@ -1843,15 +1844,21 @@ async function sendAction(choice) {
     });
     const data = await res.json();
     if (data.error) { alert(data.error); return; }
+    await playTurnBeats(data);
+  } finally {
+    state.animating = false;
+  }
+}
 
-    const prevHp = {
-      p1: state.battle.p1.active?.hp ?? 0,
-      p2: state.battle.p2.active?.hp ?? 0,
-    };
+async function playTurnBeats(data) {
+  const prevHp = {
+    p1: state.battle?.p1?.active?.hp ?? 0,
+    p2: state.battle?.p2?.active?.hp ?? 0,
+  };
 
-    // Play turn step-by-step with readable pauses between player move, enemy move, damage, and residual effects
-    for (const l of data.log) {
-      appendLogLine(l);
+  // Play turn step-by-step with readable pauses between player move, enemy move, damage, and residual effects
+  for (const l of (data.log || [])) {
+    appendLogLine(l);
 
       if (l.kind === 'turn') {
         hideMoveBanner();
@@ -1985,12 +1992,9 @@ async function sendAction(choice) {
       }
     }
 
-    hideMoveBanner();
-    state.battle = data;
-    renderBattle(data, false, true); // skip re-appending log
-  } finally {
-    state.animating = false;
-  }
+  hideMoveBanner();
+  state.battle = data;
+  renderBattle(data, false, true); // skip re-appending log
 }
 
 // Spawn official Cobblemon pixel particle VFX inside the arena
@@ -2806,6 +2810,8 @@ async function handlePvpSnapshot(snap) {
   } else if (snap.waitingForOpponent && !snap.needsMyChoice) {
     setControlsLocked(true);
     $('action-prompt').textContent = '상대의 선택을 기다리는 중...';
+  } else if (snap.needsMyChoice && state.battle && !hasNewState) {
+    renderBattle(state.battle, false, true);
   }
 }
 
