@@ -49,29 +49,44 @@ function getSpeciesNum(name) {
   return sp ? sp.num : 0;
 }
 
+function toShowdownSpriteSlug(name) {
+  const raw = String(name || 'pikachu').toLowerCase().trim();
+  const parts = raw.split('-').map(p => p.replace(/[^a-z0-9]/g, '')).filter(Boolean);
+  if (parts.length <= 1) return parts[0] || 'pikachu';
+  // Keep only the first hyphen (Showdown convention: charizard-megax, necrozma-duskmane, urshifu-rapidstrike)
+  const base = parts[0];
+  const forme = parts.slice(1).join('');
+  return `${base}-${forme}`;
+}
+
 function spriteUrl(name, back = false) {
-  const id = String(name || 'pikachu').toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-');
+  const slug = toShowdownSpriteSlug(name);
+  const isForme = slug.includes('-');
   const num = getSpeciesNum(name);
-  // Gen 6+ (num > 649) don't exist in Showdown's /gen5/ folder -> go straight to /dex/ (front) or PokeAPI back
-  if (num > 649) {
-    if (back) return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/${num}.png`;
-    return `https://play.pokemonshowdown.com/sprites/dex/${id}.png`;
+  // Mega, Primal, Crowned, Shadow, Origin, Bloodmoon, etc. + Gen 6+ live in /dex/ (front) and /ani-back/ (back)
+  if (isForme || num > 649) {
+    if (back) return `https://play.pokemonshowdown.com/sprites/ani-back/${slug}.gif`;
+    return `https://play.pokemonshowdown.com/sprites/dex/${slug}.png`;
   }
   const folder = back ? 'gen5-back' : 'gen5';
-  return `https://play.pokemonshowdown.com/sprites/${folder}/${id}.png`;
+  return `https://play.pokemonshowdown.com/sprites/${folder}/${slug}.png`;
 }
 
 function handleSpriteError(img, name) {
   const step = Number(img.dataset.fbStep || '0');
+  const slug = toShowdownSpriteSlug(name);
   const clean = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const slug = String(name || '').toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-');
+  const baseSlug = slug.split('-')[0];
   const num = getSpeciesNum(name);
   const candidates = [
+    `https://play.pokemonshowdown.com/sprites/ani/${slug}.gif`,
     `https://play.pokemonshowdown.com/sprites/dex/${slug}.png`,
     `https://play.pokemonshowdown.com/sprites/dex/${clean}.png`,
-    num > 0 ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${num}.png` : '',
+    `https://play.pokemonshowdown.com/sprites/gen5/${slug}.png`,
     `https://play.pokemonshowdown.com/sprites/gen5/${clean}.png`,
-    `https://play.pokemonshowdown.com/sprites/ani/${slug}.gif`,
+    `https://play.pokemonshowdown.com/sprites/dex/${baseSlug}.png`,
+    num > 0 ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${num}.png` : '',
+    `https://play.pokemonshowdown.com/sprites/gen5/${baseSlug}.png`,
   ].filter(Boolean);
   if (step < candidates.length) {
     img.dataset.fbStep = String(step + 1);
