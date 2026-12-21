@@ -1374,8 +1374,14 @@ const server = http.createServer(async (req, res) => {
     const safePath = path.normalize(reqPath).replace(/^(\.\.(\/|\\|$))+/, '');
     const fullPath = path.join(PUBLIC_DIR, safePath);
     if (fullPath.startsWith(PUBLIC_DIR) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
-      const ext = path.extname(fullPath);
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      const ext = path.extname(fullPath).toLowerCase();
+      const cacheHdr = (ext === '.html' || ext === '.js' || ext === '.css')
+        ? 'no-store, must-revalidate'
+        : 'public, max-age=3600';
+      res.writeHead(200, {
+        'Content-Type': MIME[ext] || 'application/octet-stream',
+        'Cache-Control': cacheHdr
+      });
       fs.createReadStream(fullPath).pipe(res);
       return;
     }

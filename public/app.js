@@ -1858,7 +1858,8 @@ async function playTurnBeats(data) {
 
   // Play turn step-by-step with readable pauses between player move, enemy move, damage, and residual effects
   for (const l of (data.log || [])) {
-    appendLogLine(l);
+    try {
+      appendLogLine(l);
 
       if (l.kind === 'turn') {
         hideMoveBanner();
@@ -1990,7 +1991,10 @@ async function playTurnBeats(data) {
       } else {
         await sleep(180);
       }
+    } catch (err) {
+      console.warn('playTurnBeats step error:', l, err);
     }
+  }
 
   hideMoveBanner();
   state.battle = data;
@@ -2324,7 +2328,11 @@ function renderBattle(data, resetLog, skipLogAppend = false) {
     $('tera-label').textContent = `테라스탈 (${data.p1.active.teraTypeKo})`;
   }
 
-  // Prompt & move buttons
+  if (state.pvp && data.wait && !data.ended) {
+    setControlsLocked(true);
+    $('action-prompt').textContent = '상대의 교체를 기다리는 중...';
+    return;
+  }
   $('action-prompt').textContent = data.ended
     ? '배틀이 종료되었습니다. [R] 새 배틀'
     : (data.forceSwitch ? '포켓몬이 쓰러졌습니다! 교체할 포켓몬을 선택하세요.' : '기술 [1~4] 선택 · [T] 테라스탈 · [R] 새 배틀');
