@@ -128,19 +128,37 @@ function buildDexPayload() {
     }))
     .sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
 
+  const formatItemKo = (i) => {
+    if (KO_DICT.items[i.id]) return KO_DICT.items[i.id];
+    if (i.id === 'redorb') return '주홍구슬';
+    if (i.id === 'blueorb') return '쪽빛구슬';
+    if (typeof i.megaStone === 'string' && i.megaEvolves) {
+      const baseSp = Dex.species.get(i.megaEvolves);
+      const baseKo = baseSp && baseSp.exists ? (KO_DICT.species[baseSp.id] || KO_DICT.species[toID(baseSp.baseSpecies)] || baseSp.name) : i.megaEvolves;
+      if (i.name.endsWith(' X')) return `${baseKo}나이트X`;
+      if (i.name.endsWith(' Y')) return `${baseKo}나이트Y`;
+      return `${baseKo}나이트`;
+    }
+    return i.name;
+  };
+
   const items = Dex.items.all()
-    .filter(i => i.exists && !i.isPokeball && i.isNonstandard !== 'CAP')
+    .filter(i => i.exists && !i.isPokeball && i.isNonstandard !== 'CAP' && i.id !== 'crucibellite')
     .map(i => {
       const megaStone = typeof i.megaStone === 'string' ? i.megaStone : '';
       const megaKo = megaStone ? formatSpeciesKo(Dex.species.get(megaStone)) : '';
       const rawDesc = KO_DICT.itemDesc?.[i.id] || i.shortDesc || '';
-      const desc = megaStone && !rawDesc.includes('메가')
-        ? `${megaKo}(으)로 메가진화할 수 있는 전용 메가스톤. ${rawDesc}`.trim()
-        : rawDesc;
+      const desc = megaStone
+        ? `${megaKo}(으)로 메가진화할 수 있는 전용 메가스톤.`
+        : (i.id === 'redorb'
+          ? '그란돈이 지니면 배틀 등장 시 원시그란돈으로 원시회귀한다.'
+          : (i.id === 'blueorb'
+            ? '가이오가가 지니면 배틀 등장 시 원시가이오가로 원시회귀한다.'
+            : rawDesc));
       return {
         id: i.id,
         name: i.name,
-        ko: KO_DICT.items[i.id] || i.name,
+        ko: formatItemKo(i),
         desc,
         megaStone,
         megaStoneKo: megaKo,
