@@ -55,6 +55,20 @@ function formatSpeciesKo(s) {
   return direct || `${baseKo}(${f})`;
 }
 
+function extractMegaInfo(i) {
+  if (!i || !i.megaStone) return { megaStone: '', megaEvolves: '' };
+  if (typeof i.megaStone === 'string') {
+    return { megaStone: i.megaStone, megaEvolves: i.megaEvolves || '' };
+  }
+  if (typeof i.megaStone === 'object') {
+    const entries = Object.entries(i.megaStone);
+    if (entries.length) {
+      return { megaEvolves: entries[0][0], megaStone: entries[0][1] };
+    }
+  }
+  return { megaStone: '', megaEvolves: '' };
+}
+
 // Build searchable Dex payload once
 function buildDexPayload() {
   const species = [];
@@ -128,24 +142,25 @@ function buildDexPayload() {
     }))
     .sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
 
-  const formatItemKo = (i) => {
+function formatItemKo(i) {
     if (KO_DICT.items[i.id]) return KO_DICT.items[i.id];
     if (i.id === 'redorb') return '주홍구슬';
     if (i.id === 'blueorb') return '쪽빛구슬';
-    if (typeof i.megaStone === 'string' && i.megaEvolves) {
-      const baseSp = Dex.species.get(i.megaEvolves);
-      const baseKo = baseSp && baseSp.exists ? (KO_DICT.species[baseSp.id] || KO_DICT.species[toID(baseSp.baseSpecies)] || baseSp.name) : i.megaEvolves;
+    const { megaStone, megaEvolves } = extractMegaInfo(i);
+    if (megaStone && megaEvolves) {
+      const baseSp = Dex.species.get(megaEvolves);
+      const baseKo = baseSp && baseSp.exists ? (KO_DICT.species[baseSp.id] || KO_DICT.species[toID(baseSp.baseSpecies)] || baseSp.name) : megaEvolves;
       if (i.name.endsWith(' X')) return `${baseKo}나이트X`;
       if (i.name.endsWith(' Y')) return `${baseKo}나이트Y`;
       return `${baseKo}나이트`;
     }
     return i.name;
-  };
+}
 
   const items = Dex.items.all()
     .filter(i => i.exists && !i.isPokeball && i.isNonstandard !== 'CAP' && i.id !== 'crucibellite')
     .map(i => {
-      const megaStone = typeof i.megaStone === 'string' ? i.megaStone : '';
+      const { megaStone, megaEvolves } = extractMegaInfo(i);
       const megaKo = megaStone ? formatSpeciesKo(Dex.species.get(megaStone)) : '';
       const rawDesc = KO_DICT.itemDesc?.[i.id] || i.shortDesc || '';
       const desc = megaStone
@@ -162,7 +177,7 @@ function buildDexPayload() {
         desc,
         megaStone,
         megaStoneKo: megaKo,
-        megaEvolves: i.megaEvolves || ''
+        megaEvolves
       };
     })
     .sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
@@ -193,9 +208,9 @@ const DEX_CACHE = buildDexPayload();
 const MEGA_STONE_BY_SPECIES = (() => {
   const map = new Map();
   for (const it of Dex.items.all()) {
-    if (it.exists && typeof it.megaStone === 'string') {
-      map.set(toID(it.megaStone), it.name);
-    }
+    if (!it.exists) continue;
+    const { megaStone } = extractMegaInfo(it);
+    if (megaStone) map.set(toID(megaStone), it.name);
   }
   return map;
 })();
@@ -211,7 +226,8 @@ function toShowdownTeam(members) {
       speciesName = sp.baseSpecies;
       if (sp.id !== 'rayquazamega') {
         const curItem = itemName ? Dex.items.get(itemName) : null;
-        if (!curItem || !curItem.exists || toID(curItem.megaStone || '') !== sp.id) {
+        const { megaStone } = extractMegaInfo(curItem);
+        if (!curItem || !curItem.exists || toID(megaStone || '') !== sp.id) {
           itemName = MEGA_STONE_BY_SPECIES.get(sp.id) || itemName;
         }
       }
@@ -578,9 +594,11 @@ function getMegaTarget(side, mon) {
     return null;
   }
   const item = Dex.items.get(mon.item || '');
-  if (!item || !item.exists || !item.megaStone || typeof item.megaStone !== 'string') return null;
-  if (item.megaEvolves && toID(item.megaEvolves) !== toID(mon.baseSpecies?.name || mon.species?.name)) return null;
-  const targetSp = Dex.species.get(item.megaStone);
+  if (!item || !item.exists) return null;
+  const { megaStone, megaEvolves } = extractMegaInfo(item);
+  if (!megaStone) return null;
+  if (megaEvolves && toID(megaEvolves) !== toID(mon.baseSpecies?.name || mon.species?.name)) return null;
+  const targetSp = Dex.species.get(megaStone);
   return targetSp && targetSp.exists ? targetSp : null;
 }
 
