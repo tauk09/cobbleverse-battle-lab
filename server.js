@@ -10,8 +10,11 @@ const SHOWDOWN_DIR = process.env.SHOWDOWN_DIR
 const Sim = SHOWDOWN_DIR ? require(path.join(SHOWDOWN_DIR, 'sim')) : require('pokemon-showdown');
 const { Dex, Battle, Teams, toID } = Sim;
 
-const { USER_CELEBI_TEAM, ENEMY_PRESETS } = require('./presets');
+const { USER_CELEBI_TEAM, ENEMY_PRESETS, EXCLUSIVE_PRO_OHKO_TEAM } = require('./presets');
 const { chooseAIAction, getTypeEffectiveness } = require('./ai');
+const { chooseProOhkoAction } = require('./pro_ohko_ai');
+
+const EXCLUSIVE_OWNER_UUID = 'eb3b61df-d7ed-41ac-b74a-1fd0544fa915'; // HAHAHA_HAHAHA
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const KO_DICT = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'data', 'ko_dict.json'), 'utf8'));
@@ -630,7 +633,9 @@ function resolveAutoChoices(entry, difficulty) {
     const p2Req = battle.sides[1].activeRequest;
     if (p1Req && !p1Req.wait && p2Req && !p2Req.wait) break;
     if (p2Req && !p2Req.wait && p2Req.forceSwitch) {
-      const ai = chooseAIAction(Dex, battle, 'p2', p2Req, difficulty, KO_DICT);
+      const ai = entry.aiProfile === 'pro_ohko'
+        ? chooseProOhkoAction(Dex, battle, 'p2', p2Req, KO_DICT)
+        : chooseAIAction(Dex, battle, 'p2', p2Req, difficulty, KO_DICT);
       entry.aiReason = ai.reason;
       battle.choose('p2', ai.choice);
     } else if (p1Req && !p1Req.wait) {
@@ -1151,6 +1156,15 @@ const server = http.createServer(async (req, res) => {
       const allowed = getServerUsers().some(u => u.uuid === uuid);
       if (!allowed) return sendJson(res, 404, { error: 'User not in server whitelist' });
 
+      if (req.method === 'GET' && sub === 'exclusive-enemies') {
+        if (uuid !== EXCLUSIVE_OWNER_UUID) return sendJson(res, 200, { enemies: [] });
+        const pd = readProfileFile(uuid);
+        if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
+          return sendJson(res, 401, { error: '로그인이 필요합니다.' });
+        }
+        return sendJson(res, 200, { enemies: [EXCLUSIVE_PRO_OHKO_TEAM] });
+      }
+
       if (req.method === 'GET' && sub === 'server-party') {
         const pd = readProfileFile(uuid);
         if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
@@ -1268,9 +1282,19 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: '배틀을 시작하려면 최소 1마리의 포켓몬을 추가해 주세요!' });
       }
       const p1Members = rawP1;
-      const preset = body.enemyPresetId === 'random'
-        ? ENEMY_PRESETS[Math.floor(Math.random() * ENEMY_PRESETS.length)]
-        : (ENEMY_PRESETS.find(p => p.id === body.enemyPresetId) || ENEMY_PRESETS[0]);
+      let preset = null;
+      let aiProfile = null;
+      if (body.enemyPresetId === EXCLUSIVE_PRO_OHKO_TEAM.id) {
+        if (!isValidProfileToken(req, EXCLUSIVE_OWNER_UUID)) {
+          return sendJson(res, 403, { error: '이 상대는 HAHAHA_HAHAHA 프로필 전용입니다.' });
+        }
+        preset = EXCLUSIVE_PRO_OHKO_TEAM;
+        aiProfile = 'pro_ohko';
+      } else {
+        preset = body.enemyPresetId === 'random'
+          ? ENEMY_PRESETS[Math.floor(Math.random() * ENEMY_PRESETS.length)]
+          : (ENEMY_PRESETS.find(p => p.id === body.enemyPresetId) || ENEMY_PRESETS[0]);
+      }
       const p2Members = body.enemyTeam?.length ? body.enemyTeam : preset.members;
       const enemyName = (body.enemyTeam?.length && body.enemyTeamName) ? String(body.enemyTeamName) : preset.name;
       const difficulty = body.difficulty || 'hard';
@@ -1281,8 +1305,11 @@ const server = http.createServer(async (req, res) => {
         id,
         battle,
         difficulty,
+        aiProfile,
         enemyTeamName: enemyName,
-        aiReason: `상대 [${enemyName}] 분석 완료!`
+        aiReason: aiProfile === 'pro_ohko'
+          ? '[프로 AI] 노가드 일격기 하이퍼 오펜스 전용 플레이북 가동!'
+          : `상대 [${enemyName}] 분석 완료!`
       };
       battles.set(id, entry);
       if (battles.size > 30) {
@@ -1313,7 +1340,9 @@ const server = http.createServer(async (req, res) => {
         }
       }
       if (!battle.ended && p2Req && !p2Req.wait) {
-        const ai = chooseAIAction(Dex, battle, 'p2', p2Req, entry.difficulty, KO_DICT);
+        const ai = entry.aiProfile === 'pro_ohko'
+          ? chooseProOhkoAction(Dex, battle, 'p2', p2Req, KO_DICT)
+          : chooseAIAction(Dex, battle, 'p2', p2Req, entry.difficulty, KO_DICT);
         entry.aiReason = ai.reason;
         if (!battle.choose('p2', ai.choice)) {
           battle.choose('p2', 'default');

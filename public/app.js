@@ -22,6 +22,7 @@ const state = {
   audioBuffers: new Map(),
   samples: [],
   customEnemies: [],
+  exclusiveEnemies: [],
   profiles: [],
   activeProfile: null,
   profileToken: null,
@@ -479,6 +480,7 @@ function logoutProfile() {
   state.profileToken = null;
   state.samples = [];
   state.customEnemies = [];
+  state.exclusiveEnemies = [];
   state.activeSampleId = null;
   state.team = makeBlankTeam();
   state.selectedSlot = 0;
@@ -550,6 +552,15 @@ async function loginProfileWithPassword(user, password = '') {
     if ($('sample-name')) $('sample-name').value = '';
   }
   state.selectedSlot = 0;
+  // Fetch profile-exclusive opponents (e.g., HAHAHA_HAHAHA pro AI team)
+  state.exclusiveEnemies = [];
+  try {
+    const exRes = await fetch(`/api/profile/${user.uuid}/exclusive-enemies`, { headers: profileHeaders() });
+    if (exRes.ok) {
+      const exData = await exRes.json();
+      state.exclusiveEnemies = Array.isArray(exData.enemies) ? exData.enemies : [];
+    }
+  } catch {}
   renderProfileButton();
   renderSampleBar();
   renderEnemyButton();
@@ -747,7 +758,7 @@ function persistCustomEnemies() {
 }
 
 function getAllEnemies() {
-  return [...state.customEnemies, ...(state.dex?.enemyPresets || [])];
+  return [...(state.exclusiveEnemies || []), ...state.customEnemies, ...(state.dex?.enemyPresets || [])];
 }
 
 function addSampleToEnemies(sample) {
@@ -1751,7 +1762,7 @@ async function startBattle() {
 
   const res = await fetch('/api/battle/start', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: profileHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload)
   });
   const data = await res.json();
