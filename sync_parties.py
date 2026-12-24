@@ -270,13 +270,37 @@ def sync_profiles_backup():
         r_obj = remote.get(uuid)
         l_ts = int((l_obj or {}).get("updatedAt") or 0)
         r_ts = int((r_obj or {}).get("updatedAt") or 0)
-        if r_obj and r_ts > l_ts:
+        l_pw = bool((l_obj or {}).get("passwordHash"))
+        r_pw = bool((r_obj or {}).get("passwordHash"))
+        r_removed = int((r_obj or {}).get("passwordRemovedAt") or 0)
+
+        # CRITICAL: Never let a remote profile WITHOUT passwordHash overwrite a local profile WITH passwordHash
+        # unless the user explicitly removed it (passwordRemovedAt > l_ts).
+        if l_pw and not r_pw and not (r_removed > l_ts):
+            if r_obj and r_ts > l_ts:
+                keep = dict(r_obj)
+                keep["passwordHash"] = l_obj["passwordHash"]
+                keep["passwordSalt"] = l_obj.get("passwordSalt")
+                merged[uuid] = keep
+                to_restore[uuid] = keep
+                changed_local = True
+                print(f"[PW PROTECT] {uuid[:8]} 원격 비밀번호 누락 감지 → 로컬 해시 보존 & 복원")
+            else:
+                to_restore[uuid] = l_obj
+        elif r_obj and r_ts > l_ts:
             merged[uuid] = r_obj
             changed_local = True
-        elif l_obj and (not r_obj or l_ts > r_ts or (l_obj.get("passwordHash") and not (r_obj or {}).get("passwordHash"))):
+        elif l_obj and (not r_obj or l_ts > r_ts):
             to_restore[uuid] = l_obj
 
     if changed_local:
+        if os.path.exists(BACKUP_PATH):
+            try:
+                prev_path = BACKUP_PATH + ".prev"
+                with open(BACKUP_PATH, "rb") as src, open(prev_path, "wb") as dst:
+                    dst.write(src.read())
+            except Exception:
+                pass
         tmp = BACKUP_PATH + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(merged, f, ensure_ascii=False, indent=2)

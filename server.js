@@ -1134,8 +1134,28 @@ const server = http.createServer(async (req, res) => {
         const current = readProfileFile(uuid);
         const incTs = Number(incoming.updatedAt || 0);
         const curTs = Number(current.updatedAt || 0);
-        if (incTs > curTs || (!current.passwordHash && incoming.passwordHash)) {
-          writeProfileFile(uuid, incoming);
+        const incRemovedTs = Number(incoming.passwordRemovedAt || 0);
+        const curRemovedTs = Number(current.passwordRemovedAt || 0);
+
+        // NEVER drop an existing passwordHash unless an explicit newer passwordRemovedAt exists
+        const preserveCurPw = Boolean(current.passwordHash && !incoming.passwordHash && !(incRemovedTs > curTs));
+        const shouldRestorePw = Boolean(incoming.passwordHash && !current.passwordHash && !(curRemovedTs > incTs));
+        if (incTs > curTs || shouldRestorePw) {
+          const next = { ...incoming };
+          if (preserveCurPw) {
+            next.passwordHash = current.passwordHash;
+            next.passwordSalt = current.passwordSalt;
+          } else if (!next.passwordHash && current.passwordHash && curRemovedTs > incRemovedTs) {
+            next.passwordHash = current.passwordHash;
+            next.passwordSalt = current.passwordSalt;
+          }
+          if (shouldRestorePw && curTs > incTs) {
+            next.samples = current.samples;
+            next.customEnemies = current.customEnemies;
+            next.draft = current.draft;
+            next.updatedAt = current.updatedAt;
+          }
+          writeProfileFile(uuid, next);
           restored += 1;
         }
       }
@@ -1204,6 +1224,7 @@ const server = http.createServer(async (req, res) => {
         if (!newPw) {
           delete pd.passwordSalt;
           delete pd.passwordHash;
+          pd.passwordRemovedAt = Date.now();
         } else {
           if (newPw.length < 4) {
             return sendJson(res, 400, { error: '비밀번호는 4자 이상 입력해 주세요.' });
@@ -1211,6 +1232,7 @@ const server = http.createServer(async (req, res) => {
           const { salt, hash } = hashPassword(newPw);
           pd.passwordSalt = salt;
           pd.passwordHash = hash;
+          delete pd.passwordRemovedAt;
         }
         pd.updatedAt = Date.now();
         writeProfileFile(uuid, pd);
