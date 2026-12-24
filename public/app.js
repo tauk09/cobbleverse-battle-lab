@@ -915,9 +915,10 @@ function renderPickerList(query) {
   if (!kind) return;
 
   if (kind === 'species') {
-    const items = state.dex.species.filter(s =>
+    // Hide pre-Mega forms in the Sample Maker picker; players pick base form + Mega Stone
+    const items = state.dex.species.filter(s => !s.isMega && (
       !q || s.ko.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)
-    ).slice(0, 80);
+    )).slice(0, 80);
     for (const s of items) {
       const btn = document.createElement('button');
       btn.className = 'pick-card';
@@ -971,18 +972,24 @@ function renderPickerList(query) {
       listEl.appendChild(btn);
     }
   } else if (kind === 'item') {
-    const items = state.dex.items.filter(i =>
-      !q || i.ko.toLowerCase().includes(q) || i.name.toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q)
-    ).slice(0, 90);
+    const curMon = state.team[state.selectedSlot];
+    const curSp = curMon?.species ? resolveSpecies(curMon.species) : null;
+    const curBaseName = (curSp?.name || curMon?.species || '').toLowerCase();
+    const isMatchStone = (i) => Boolean(i.megaEvolves && curBaseName && i.megaEvolves.toLowerCase() === curBaseName);
+    const items = state.dex.items
+      .filter(i => !q || i.ko.toLowerCase().includes(q) || i.name.toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q) || (i.megaStoneKo || '').toLowerCase().includes(q))
+      .sort((a, b) => (isMatchStone(b) ? 1 : 0) - (isMatchStone(a) ? 1 : 0))
+      .slice(0, 90);
     for (const i of items) {
       const iu = itemIconUrl(i.id || i.name);
+      const matched = isMatchStone(i);
       const btn = document.createElement('button');
       btn.className = 'pick-card';
       btn.innerHTML = `
         ${iu ? `<img class="pick-item" src="${iu}" alt="" />` : ''}
         <div class="pick-body">
-          <div class="pick-name">${i.ko} <span class="muted">(${i.name})</span></div>
-          <div class="pick-sub">${i.desc || '설명 없음'}</div>
+          <div class="pick-name">${i.ko} <span class="muted">(${i.name})</span>${matched ? '<span class="nat-badge">전용 메가스톤</span>' : ''}</div>
+          <div class="pick-sub">${i.megaStoneKo ? `→ ${i.megaStoneKo} · ` : ''}${i.desc || '설명 없음'}</div>
         </div>`;
       btn.addEventListener('click', () => {
         state.team[state.selectedSlot].item = i.name;

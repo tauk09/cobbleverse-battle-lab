@@ -82,6 +82,7 @@ function buildDexPayload() {
       defaultAbility: s.abilities['0'] || 'Pressure',
       naturalAbilities: Object.values(s.abilities || {}).filter(Boolean),
       canGmax: Boolean(gmaxSp && gmaxSp.exists),
+      isMega: Boolean(s.isMega),
       sprite: toID(s.name.replace(/['’.]/g, ''))
     });
   }
@@ -129,7 +130,23 @@ function buildDexPayload() {
 
   const items = Dex.items.all()
     .filter(i => i.exists && !i.isPokeball && i.isNonstandard !== 'CAP')
-    .map(i => ({ id: i.id, name: i.name, ko: KO_DICT.items[i.id] || i.name, desc: KO_DICT.itemDesc?.[i.id] || i.shortDesc || '' }))
+    .map(i => {
+      const megaStone = typeof i.megaStone === 'string' ? i.megaStone : '';
+      const megaKo = megaStone ? formatSpeciesKo(Dex.species.get(megaStone)) : '';
+      const rawDesc = KO_DICT.itemDesc?.[i.id] || i.shortDesc || '';
+      const desc = megaStone && !rawDesc.includes('메가')
+        ? `${megaKo}(으)로 메가진화할 수 있는 전용 메가스톤. ${rawDesc}`.trim()
+        : rawDesc;
+      return {
+        id: i.id,
+        name: i.name,
+        ko: KO_DICT.items[i.id] || i.name,
+        desc,
+        megaStone,
+        megaStoneKo: megaKo,
+        megaEvolves: i.megaEvolves || ''
+      };
+    })
     .sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
 
   const natures = Dex.natures.all()
@@ -170,8 +187,8 @@ function toShowdownTeam(members) {
     let speciesName = m.species;
     let itemName = m.item || '';
     const sp = Dex.species.get(speciesName);
-    // In mainline Pokémon, Mega-evolved Pokémon NEVER start already Mega Evolved:
-    // revert to base species and equip the matching Mega Stone (Rayquaza uses Dragon Ascent).
+    // In mainline Pokémon, Mega/Primal Pokémon NEVER start already transformed:
+    // revert to base species and equip the matching Mega Stone / Orb (Rayquaza uses Dragon Ascent).
     if (sp && sp.exists && sp.isMega) {
       speciesName = sp.baseSpecies;
       if (sp.id !== 'rayquazamega') {
@@ -180,6 +197,10 @@ function toShowdownTeam(members) {
           itemName = MEGA_STONE_BY_SPECIES.get(sp.id) || itemName;
         }
       }
+    } else if (sp && sp.exists && sp.forme === 'Primal') {
+      speciesName = sp.baseSpecies;
+      if (sp.id === 'groudonprimal') itemName = 'Red Orb';
+      else if (sp.id === 'kyogreprimal') itemName = 'Blue Orb';
     }
     const validMoves = (m.moves || []).filter(Boolean).filter(mv => Dex.moves.get(mv).exists);
     const movesInfo = validMoves.map(mv => {
@@ -527,8 +548,10 @@ function serializeSide(side, hideDetails = false) {
 
 function getMegaTarget(side, mon) {
   if (!side || !mon || side.cvMegaUsed || mon.species?.isMega || mon.volatiles?.dynamax) return null;
-  // Special case: Mega Rayquaza requires knowing Dragon Ascent (no Mega Stone needed)
+  // Special case: Mega Rayquaza requires knowing Dragon Ascent and not holding a Z-Crystal
   if (toID(mon.baseSpecies?.name || mon.species?.name) === 'rayquaza') {
+    const item = mon.item ? Dex.items.get(mon.item) : null;
+    if (item && item.zMove) return null;
     const knowsAscent = (mon.moveSlots || []).some(ms => ms.id === 'dragonascent');
     if (knowsAscent) {
       const rm = Dex.species.get('Rayquaza-Mega');
@@ -545,19 +568,34 @@ function getMegaTarget(side, mon) {
 
 function applyMegaChoice(battle, sideKey, choice) {
   if (!choice || !choice.includes(' mega')) return choice;
+  const cleanChoice = choice.replace(/\s+mega\b/g, '').trim();
+  // Only Mega Evolve on a valid move choice (never on switch or disabled move)
+  if (!cleanChoice.startsWith('move ')) return cleanChoice;
   const sideIdx = sideKey === 'p2' ? 1 : 0;
   const side = battle.sides[sideIdx];
   const mon = side?.active?.[0];
+  const reqMoves = side?.activeRequest?.active?.[0]?.moves || [];
+  const slotNum = Number(cleanChoice.split(/\s+/)[1] || '0');
+  const reqMove = reqMoves[slotNum - 1];
+  if (slotNum > 0 && reqMove && (reqMove.disabled || (reqMove.pp !== undefined && reqMove.pp <= 0))) {
+    return cleanChoice;
+  }
   const targetSp = getMegaTarget(side, mon);
   if (targetSp) {
     const beforeKo = formatSpeciesKo(mon.species);
     mon.formeChange(targetSp.name, null, true);
     side.cvMegaUsed = true;
     const megaAb = targetSp.abilities?.['0'];
-    if (megaAb) mon.setAbility(megaAb, null, true);
+    if (megaAb) {
+      mon.setAbility(megaAb, null, true);
+      // Fire Mega ability onStart (Drought, Sand Stream, Intimidate, Delta Stream, Snow Warning, etc.)
+      try {
+        battle.singleEvent('Start', mon.getAbility(), mon.abilityState, mon);
+      } catch {}
+    }
     battle.log.push(`|-mega|${sideKey}a: ${beforeKo}|${targetSp.name}`);
   }
-  return choice.replace(/\s+mega\b/g, '');
+  return cleanChoice;
 }
 
 function buildStateResponse(entry, newRawLines, viewerSide = 'p1', hideOpponentDetails = false) {
