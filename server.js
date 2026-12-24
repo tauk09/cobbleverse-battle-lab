@@ -155,8 +155,32 @@ function buildDexPayload() {
 
 const DEX_CACHE = buildDexPayload();
 
+const MEGA_STONE_BY_SPECIES = (() => {
+  const map = new Map();
+  for (const it of Dex.items.all()) {
+    if (it.exists && typeof it.megaStone === 'string') {
+      map.set(toID(it.megaStone), it.name);
+    }
+  }
+  return map;
+})();
+
 function toShowdownTeam(members) {
   return members.map(m => {
+    let speciesName = m.species;
+    let itemName = m.item || '';
+    const sp = Dex.species.get(speciesName);
+    // In mainline Pokémon, Mega-evolved Pokémon NEVER start already Mega Evolved:
+    // revert to base species and equip the matching Mega Stone (Rayquaza uses Dragon Ascent).
+    if (sp && sp.exists && sp.isMega) {
+      speciesName = sp.baseSpecies;
+      if (sp.id !== 'rayquazamega') {
+        const curItem = itemName ? Dex.items.get(itemName) : null;
+        if (!curItem || !curItem.exists || toID(curItem.megaStone || '') !== sp.id) {
+          itemName = MEGA_STONE_BY_SPECIES.get(sp.id) || itemName;
+        }
+      }
+    }
     const validMoves = (m.moves || []).filter(Boolean).filter(mv => Dex.moves.get(mv).exists);
     const movesInfo = validMoves.map(mv => {
       const move = Dex.moves.get(mv);
@@ -165,9 +189,9 @@ function toShowdownTeam(members) {
     });
     return {
       uuid: crypto.randomUUID(),
-      name: m.species,
-      species: m.species,
-      item: m.item || '',
+      name: speciesName,
+      species: speciesName,
+      item: itemName,
       ability: m.ability || '',
       moves: validMoves,
       movesInfo,
@@ -503,6 +527,15 @@ function serializeSide(side, hideDetails = false) {
 
 function getMegaTarget(side, mon) {
   if (!side || !mon || side.cvMegaUsed || mon.species?.isMega || mon.volatiles?.dynamax) return null;
+  // Special case: Mega Rayquaza requires knowing Dragon Ascent (no Mega Stone needed)
+  if (toID(mon.baseSpecies?.name || mon.species?.name) === 'rayquaza') {
+    const knowsAscent = (mon.moveSlots || []).some(ms => ms.id === 'dragonascent');
+    if (knowsAscent) {
+      const rm = Dex.species.get('Rayquaza-Mega');
+      if (rm && rm.exists) return rm;
+    }
+    return null;
+  }
   const item = Dex.items.get(mon.item || '');
   if (!item || !item.exists || !item.megaStone || typeof item.megaStone !== 'string') return null;
   if (item.megaEvolves && toID(item.megaEvolves) !== toID(mon.baseSpecies?.name || mon.species?.name)) return null;
