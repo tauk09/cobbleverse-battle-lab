@@ -80,6 +80,79 @@ const USER_CELEBI_TEAM = {
 
 const ENEMY_PRESETS = [
   {
+    id: 'enemy-noguard-ohko-ho',
+    name: '노가드 일격기 하이퍼 오펜스 (전설 없음)',
+    description: 'e245ee5d 대화에서 완성한 최신 샘플 (틀깨기 한카리아스 + 노가드 스카프 몰드류 일격기 + 대도각참 + 드래펄트 + 골덴고 + 망나뇽)',
+    members: [
+      {
+        species: 'Garchomp',
+        ability: 'Mold Breaker',
+        item: 'Focus Sash',
+        teraType: 'Ground',
+        nature: 'Jolly',
+        level: 100,
+        evs: { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 },
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+        moves: ['Stealth Rock', 'Earthquake', 'Outrage', 'Fire Fang']
+      },
+      {
+        species: 'Excadrill',
+        ability: 'No Guard',
+        item: 'Choice Scarf',
+        teraType: 'Steel',
+        nature: 'Jolly',
+        level: 100,
+        evs: { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 },
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+        moves: ['Fissure', 'Horn Drill', 'Earthquake', 'Iron Head']
+      },
+      {
+        species: 'Kingambit',
+        ability: 'Mold Breaker',
+        item: 'Black Glasses',
+        teraType: 'Dark',
+        nature: 'Adamant',
+        level: 100,
+        evs: { hp: 252, atk: 252, def: 0, spa: 0, spd: 4, spe: 0 },
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+        moves: ['Knock Off', 'Sucker Punch', 'Swords Dance', 'Iron Head']
+      },
+      {
+        species: 'Dragapult',
+        ability: 'Infiltrator',
+        item: 'Choice Specs',
+        teraType: 'Ghost',
+        nature: 'Timid',
+        level: 100,
+        evs: { hp: 4, atk: 0, def: 0, spa: 252, spd: 0, spe: 252 },
+        ivs: { hp: 31, atk: 0, def: 31, spa: 31, spd: 31, spe: 31 },
+        moves: ['Shadow Ball', 'Draco Meteor', 'U-turn', 'Flamethrower']
+      },
+      {
+        species: 'Gholdengo',
+        ability: 'Good as Gold',
+        item: 'Air Balloon',
+        teraType: 'Fairy',
+        nature: 'Timid',
+        level: 100,
+        evs: { hp: 4, atk: 0, def: 0, spa: 252, spd: 0, spe: 252 },
+        ivs: { hp: 31, atk: 0, def: 31, spa: 31, spd: 31, spe: 31 },
+        moves: ['Make It Rain', 'Shadow Ball', 'Nasty Plot', 'Focus Blast']
+      },
+      {
+        species: 'Dragonite',
+        ability: 'Multiscale',
+        item: 'Heavy-Duty Boots',
+        teraType: 'Normal',
+        nature: 'Adamant',
+        level: 100,
+        evs: { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 },
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+        moves: ['Dragon Dance', 'Extreme Speed', 'Earthquake', 'Fire Punch']
+      }
+    ]
+  },
+  {
     id: 'enemy-wonder-mirror',
     name: '불가사의 & 매직미러 미러전',
     description: '커스텀 특성 환경의 강력한 상대 (타부자고 불가사의부적 + 마기라스 틀깨기 + 한카리아스 부식)',

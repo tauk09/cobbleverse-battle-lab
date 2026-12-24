@@ -460,10 +460,10 @@ function serializePokemon(mon, hideDetails = false) {
     dynamaxTurns: mon.volatiles?.dynamax?.duration || 0,
     substitute: !!mon.volatiles?.substitute,
     leechseed: !!mon.volatiles?.leechseed,
-    ability: hideDetails ? mon.ability : mon.ability,
-    abilityKo: koAbility(mon.ability),
-    item: mon.item || '',
-    itemKo: mon.item ? koItem(mon.item) : '',
+    ability: hideDetails ? '' : mon.ability,
+    abilityKo: hideDetails ? '???' : koAbility(mon.ability),
+    item: hideDetails ? '' : (mon.item || ''),
+    itemKo: hideDetails ? '???' : (mon.item ? koItem(mon.item) : ''),
     stats: mon.storedStats,
     moves: mon.moveSlots.map(ms => {
       const m = Dex.moves.get(ms.id);
@@ -482,12 +482,12 @@ function serializePokemon(mon, hideDetails = false) {
   };
 }
 
-function serializeSide(side) {
+function serializeSide(side, hideDetails = false) {
   const sc = side.sideConditions || {};
   return {
     name: side.name,
-    active: serializePokemon(side.active[0]),
-    pokemon: side.pokemon.map((p, idx) => ({ ...serializePokemon(p), slot: idx + 1 })),
+    active: serializePokemon(side.active[0], hideDetails),
+    pokemon: side.pokemon.map((p, idx) => ({ ...serializePokemon(p, hideDetails), slot: idx + 1 })),
     hazards: {
       stealthrock: !!sc.stealthrock,
       spikes: sc.spikes?.layers || 0,
@@ -524,7 +524,7 @@ function applyMegaChoice(battle, sideKey, choice) {
   return choice.replace(/\s+mega\b/g, '');
 }
 
-function buildStateResponse(entry, newRawLines, viewerSide = 'p1') {
+function buildStateResponse(entry, newRawLines, viewerSide = 'p1', hideOpponentDetails = false) {
   const { battle, aiReason } = entry;
   const myIdx = viewerSide === 'p2' ? 1 : 0;
   const opIdx = 1 - myIdx;
@@ -553,9 +553,9 @@ function buildStateResponse(entry, newRawLines, viewerSide = 'p1') {
       pp: rm.pp,
       maxpp: rm.maxpp,
       disabled: !!rm.disabled,
-      eff,
-      bounced: !!isBounced,
-      wonderBlocked: !!(eff === 0 && p2Active && p2Active.ability === 'wonderguard')
+      eff: hideOpponentDetails ? null : eff,
+      bounced: hideOpponentDetails ? false : !!isBounced,
+      wonderBlocked: hideOpponentDetails ? false : !!(eff === 0 && p2Active && p2Active.ability === 'wonderguard')
     };
   }) : [];
 
@@ -603,8 +603,8 @@ function buildStateResponse(entry, newRawLines, viewerSide = 'p1') {
     p1EffSpe: Math.round(effSpe1),
     p2EffSpe: Math.round(effSpe2),
     availableMoves: p1Moves,
-    p1: serializeSide(battle.sides[myIdx]),
-    p2: serializeSide(battle.sides[opIdx]),
+    p1: serializeSide(battle.sides[myIdx], false),
+    p2: serializeSide(battle.sides[opIdx], hideOpponentDetails),
     aiReason,
     log: formatted
   };
@@ -907,7 +907,8 @@ function pvpRoomSnapshot(room, side, sinceSeq = 0) {
         aiReason: `유저 대전 방 [${room.code}] · ${room.p1Name} vs ${room.p2Name}`
       },
       room.lastRawLines || [],
-      side
+      side,
+      true
     );
   }
   return res;

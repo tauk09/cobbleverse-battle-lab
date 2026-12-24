@@ -2178,12 +2178,15 @@ function renderSideHud(prefix, side, isBack) {
   st.textContent = mon.statusKo || '';
   st.className = 'status-pill ' + (mon.status || '');
 
-  const abObj = resolveAbility(mon.ability);
-  const itObj = resolveItem(mon.item);
-  const tags = [`<span class="mini-tag" title="${abObj?.desc || ''}">${mon.abilityKo}</span>`];
-  if (mon.itemKo) tags.push(`<span class="mini-tag item-badge" title="${itObj?.desc || ''}">${itemIconImg(mon.item)}${mon.itemKo}</span>`);
-  if (mon.terastallized) tags.push(`<span class="mini-tag tera">테라:${mon.teraTypeKo}</span>`);
-  if (mon.substitute) tags.push(`<span class="mini-tag">대타</span>`);
+  const isHiddenOpp = Boolean(state.pvp && !isPlayer);
+  const abObj = isHiddenOpp ? null : resolveAbility(mon.ability);
+  const itObj = isHiddenOpp ? null : resolveItem(mon.item);
+  const tags = isHiddenOpp
+    ? ['<span class="mini-tag" title="유저 대전에서는 상대의 특성이 숨겨집니다">특성 ???</span>', '<span class="mini-tag" title="유저 대전에서는 상대의 도구가 숨겨집니다">도구 ???</span>']
+    : [`<span class="mini-tag" title="${abObj?.desc || ''}">${mon.abilityKo}</span>`];
+  if (!isHiddenOpp && mon.itemKo) tags.push(`<span class="mini-tag item-badge" title="${itObj?.desc || ''}">${itemIconImg(mon.item)}${mon.itemKo}</span>`);
+  if (mon.terastallized) tags.push(`<span class="stage-chip tera-chip" style="padding:1px 5px;font-size:9px;">테라:${mon.teraTypeKo}</span>`);
+  if (mon.substitute) tags.push('<span class="mini-tag">대타</span>');
   $(prefix + '-meta').innerHTML = tags.join('');
   renderHazards(prefix + '-hazards', side);
 

@@ -75,6 +75,24 @@ function estimateDamage(dex, battle, attacker, defender, move, overrideMoveType 
   const eff = getTypeEffectiveness(dex, moveType, defender, attacker, move.id);
   if (eff === 0) return { dmg: 0, pct: 0, eff: 0 };
 
+  // OHKO move evaluation (Fissure / Horn Drill / Sheer Cold / Guillotine) with No Guard synergy
+  if (move.ohko) {
+    const hasNoGuard = attacker.ability === 'noguard' || defender.ability === 'noguard';
+    if ((defender.level || 100) > (attacker.level || 100)) return { dmg: 0, pct: 0, eff: 0 };
+    if (defender.ability === 'sturdy' && !MOLD_BREAKERS.has(attacker.ability)) return { dmg: 0, pct: 0, eff: 0 };
+    const defTypes = getEffectiveTypes(defender);
+    if (move.id === 'sheercold' && defTypes.includes('Ice')) return { dmg: 0, pct: 0, eff: 0 };
+    if ((move.id === 'horndrill' || move.id === 'guillotine') && defTypes.includes('Ghost')) return { dmg: 0, pct: 0, eff: 0 };
+    if (move.id === 'fissure' && (defTypes.includes('Flying') || defender.ability === 'levitate' || defender.ability === 'eartheater' || defender.item === 'airballoon')) {
+      return { dmg: 0, pct: 0, eff: 0 };
+    }
+    if (hasNoGuard) {
+      return { dmg: defender.maxhp, pct: 1.5, eff: 2 };
+    }
+    // Without No Guard, 30% accuracy expected value
+    return { dmg: Math.floor(defender.maxhp * 0.3), pct: 0.3, eff: 1 };
+  }
+
   let basePower = move.basePower || 0;
   if (move.id === 'seismictoss' || move.id === 'nightshade') {
     const dmg = attacker.level || 100;
