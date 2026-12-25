@@ -2976,7 +2976,9 @@ function bindPvpEvents() {
 
 /* ==================== SERVER-LINKED BATTLE TOWER UI ==================== */
 const btState = {
-  source: 'party',
+  source: 'all',
+  sort: 'level',
+  shinyOnly: false,
   selectedBox: 0,
   search: '',
   party: [],
@@ -2985,8 +2987,47 @@ const btState = {
   webProgress: { currentFloor: 1, streak: 0, bestWebFloor: 0, webBpEarned: 0, selectedRefs: [] },
   rewards: [],
   meta: null,
-  selected: [], // [{ source, box?, slot, mon }]
+  selected: [],
 };
+
+function btItemIconUrl(itemName) {
+  if (!itemName) return '';
+  const slug = String(itemName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (!slug) return '';
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${slug}.png`;
+}
+
+function btMoveKo(moveName) {
+  if (!moveName) return '';
+  const id = String(moveName).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const list = state.dex?.moves || [];
+  const found = list.find(x => x.id === id);
+  return found ? (found.nameKo || found.name) : moveName;
+}
+
+function showBtDetail(m) {
+  const bar = $('bt-detail-bar');
+  if (!bar) return;
+  if (!m) {
+    bar.innerHTML = '포켓몬 카드에 마우스를 올리면 기술·성격·도구·개체 정보가 표시됩니다.';
+    return;
+  }
+  const mvStr = (m.moves || []).filter(Boolean).map(btMoveKo).join(' / ') || '기술 없음';
+  const iv = m.ivs || {};
+  const ev = m.evs || {};
+  const ivSum = ['hp','atk','def','spa','spd','spe'].reduce((a,k)=>a+Number(iv[k]??31),0);
+  const evSum = ['hp','atk','def','spa','spd','spe'].reduce((a,k)=>a+Number(ev[k]||0),0);
+  bar.innerHTML = `
+    <strong>${m.shiny ? '★ ' : ''}${m.speciesKo || m.species}</strong>
+    <span class="bt-detail-chip">Lv.${m.level}</span>
+    <span class="bt-detail-chip">성격: ${m.nature}</span>
+    <span class="bt-detail-chip">테라: ${m.teraType}</span>
+    <span class="bt-detail-chip">특성: ${m.abilityKo || m.ability}</span>
+    <span class="bt-detail-chip">도구: ${m.itemKo || m.item || '없음'}</span>
+    <span class="bt-detail-chip">IV합 ${ivSum} · EV합 ${evSum}</span>
+    <span style="color:#d6d0ea;">기술: ${mvStr}</span>
+  `;
+}
 
 function btRefKey(r) {
   return r.source === 'party' ? `party:${r.slot}` : `pc:${r.box}:${r.slot}`;
@@ -3122,63 +3163,100 @@ function renderBtSelected() {
   for (let i = 0; i < 6; i++) {
     const m = btState.selected[i];
     if (m) {
-      html.push(`<div class="bt-slot-card filled" data-rm="${i}" title="클릭해서 제외">
-        <img src="${btSpriteUrl(m.species, m.shiny)}" onerror="this.src='/assets/bt/poke_ball.png'" alt="" />
-        <div class="bt-mon-name">${m.speciesKo || m.species}</div>
+      const isLead = i === 0;
+      html.push(`<div class="bt-slot-card filled ${isLead ? 'lead' : ''}" data-slot="${i}">
+        ${isLead ? '<span class="bt-slot-badge">선봉</span>' : ''}
+        <button type="button" class="bt-slot-x" data-rm="${i}" title="파티에서 제외">×</button>
+        <img class="bt-sp-img" src="${btSpriteUrl(m.species, m.shiny)}" onerror="this.src='/assets/bt/poke_ball.png'" alt="" />
+        <div class="bt-mon-name">${m.shiny ? '★ ' : ''}${m.speciesKo || m.species}</div>
         <div class="bt-lv">Lv.${m.level}</div>
+        ${!isLead ? `<div class="bt-slot-actions"><button type="button" class="bt-slot-mini" data-lead="${i}">선봉으로</button></div>` : ''}
       </div>`);
     } else {
-      html.push(`<div class="bt-slot-card"><span class="muted">빈 슬롯</span></div>`);
+      html.push(`<div class="bt-slot-card"><span class="muted">${i === 0 ? '선봉 빈 슬롯' : '빈 슬롯'}</span></div>`);
     }
   }
   wrap.innerHTML = html.join('');
   wrap.querySelectorAll('[data-rm]').forEach(el => {
-    el.addEventListener('click', () => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
       btState.selected.splice(Number(el.dataset.rm), 1);
       renderBtSelected();
       renderBtStorage();
     });
   });
+  wrap.querySelectorAll('[data-lead]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = Number(el.dataset.lead);
+      const [picked] = btState.selected.splice(idx, 1);
+      if (picked) btState.selected.unshift(picked);
+      renderBtSelected();
+      renderBtStorage();
+    });
+  });
+  wrap.querySelectorAll('[data-slot]').forEach(el => {
+    el.addEventListener('mouseenter', () => showBtDetail(btState.selected[Number(el.dataset.slot)]));
+  });
 }
 
 function renderBtStorage() {
   const grid = $('bt-storage-grid');
+  const cntEl = $('bt-result-count');
   if (!grid) return;
   const q = btState.search.trim().toLowerCase();
   let list = [];
-  if (btState.source === 'party') {
-    list = btState.party;
+  if (btState.source === 'all') {
+    list = [...btState.party, ...btState.boxes.flatMap(b => b.mons)];
+  } else if (btState.source === 'party') {
+    list = btState.party.slice();
   } else {
     const box = btState.boxes.find(b => b.index === btState.selectedBox) || btState.boxes[0];
-    list = q
-      ? btState.boxes.flatMap(b => b.mons)
-      : (box ? box.mons : []);
+    list = q ? btState.boxes.flatMap(b => b.mons) : (box ? box.mons.slice() : []);
+  }
+  if (btState.shinyOnly) {
+    list = list.filter(m => Boolean(m.shiny));
   }
   if (q) {
-    list = list.filter(m =>
-      String(m.speciesKo || '').toLowerCase().includes(q) ||
-      String(m.species || '').toLowerCase().includes(q) ||
-      String(m.nickname || '').toLowerCase().includes(q)
-    );
+    list = list.filter(m => {
+      const mvs = (m.moves || []).map(mv => `${mv} ${btMoveKo(mv)}`).join(' ');
+      const hay = `${m.speciesKo || ''} ${m.species || ''} ${m.nickname || ''} ${m.abilityKo || ''} ${m.ability || ''} ${m.itemKo || ''} ${m.item || ''} ${mvs}`.toLowerCase();
+      return hay.includes(q);
+    });
   }
+  if (btState.sort === 'level') {
+    list.sort((a, b) => (b.level - a.level) || String(a.speciesKo || a.species).localeCompare(String(b.speciesKo || b.species), 'ko'));
+  } else if (btState.sort === 'name') {
+    list.sort((a, b) => String(a.speciesKo || a.species).localeCompare(String(b.speciesKo || b.species), 'ko'));
+  }
+  if (cntEl) cntEl.textContent = `표시 중: ${list.length}마리`;
   if (!list.length) {
-    grid.innerHTML = '<div class="empty-box">동기화된 포켓몬이 없습니다. (마크 서버에서 접속/저장 후 최대 10초 뒤 반영)</div>';
+    grid.innerHTML = '<div class="empty-box">조건에 맞는 포켓몬이 없습니다. (검색어/필터 확인 또는 서버 저장 후 [새로고침])</div>';
     return;
   }
   const selSet = new Set(btState.selected.map(btRefKey));
   grid.innerHTML = list.map((m, idx) => {
     const key = btRefKey(m);
     const isSel = selSet.has(key);
-    return `<div class="bt-mon-tile ${isSel ? 'selected' : ''}" data-key="${key}" data-idx="${idx}">
-      <img src="${btSpriteUrl(m.species, m.shiny)}" onerror="this.src='/assets/bt/poke_ball.png'" alt="" />
-      <div class="bt-mon-name">${m.shiny ? '★ ' : ''}${m.speciesKo || m.species}</div>
-      <div class="bt-mon-meta">Lv.${m.level} · ${m.abilityKo || m.ability}</div>
-      <div class="bt-mon-meta">${m.itemKo || m.item || '도구 없음'}</div>
+    const srcLabel = m.source === 'party' ? `파티 ${m.slot + 1}` : `Box ${m.box + 1}`;
+    const itemIco = m.item ? `<img class="bt-item-ico" src="${btItemIconUrl(m.item)}" onerror="this.style.display='none'" alt="" />` : '';
+    const mvPreview = (m.moves || []).filter(Boolean).map(btMoveKo).join(' · ') || '기술 없음';
+    return `<div class="bt-mon-card ${isSel ? 'selected' : ''}" data-key="${key}" data-idx="${idx}">
+      <img class="bt-card-sp" src="${btSpriteUrl(m.species, m.shiny)}" onerror="this.src='/assets/bt/poke_ball.png'" alt="" />
+      <div class="bt-card-body">
+        <div class="bt-card-top">
+          <span class="bt-mon-name">${m.shiny ? '★ ' : ''}${m.speciesKo || m.species} <span class="bt-lv">Lv.${m.level}</span></span>
+          <span class="bt-src-tag ${m.source === 'party' ? 'party' : ''}">${srcLabel}</span>
+        </div>
+        <div class="bt-card-sub">${m.abilityKo || m.ability} · ${itemIco}${m.itemKo || m.item || '도구 없음'}</div>
+        <div class="bt-card-moves">${mvPreview}</div>
+      </div>
     </div>`;
   }).join('');
-  grid.querySelectorAll('.bt-mon-tile').forEach(tile => {
-    tile.addEventListener('click', () => {
-      const m = list[Number(tile.dataset.idx)];
+  grid.querySelectorAll('.bt-mon-card').forEach(card => {
+    const m = list[Number(card.dataset.idx)];
+    card.addEventListener('mouseenter', () => showBtDetail(m));
+    card.addEventListener('click', () => {
       if (!m) return;
       const key = btRefKey(m);
       const pos = btState.selected.findIndex(x => btRefKey(x) === key);
@@ -3193,6 +3271,7 @@ function renderBtStorage() {
       }
       renderBtSelected();
       renderBtStorage();
+      showBtDetail(m);
     });
   });
 }
@@ -3251,27 +3330,41 @@ function bindBtEvents() {
     renderBtStorage();
   });
   $('btn-bt-start')?.addEventListener('click', startBtBattle);
-  $('bt-src-party')?.addEventListener('click', () => {
-    btState.source = 'party';
-    $('bt-src-party')?.classList.add('active');
-    $('bt-src-pc')?.classList.remove('active');
-    $('bt-box-select')?.classList.add('hidden');
+  const setSrc = (src) => {
+    btState.source = src;
+    $('bt-src-all')?.classList.toggle('active', src === 'all');
+    $('bt-src-party')?.classList.toggle('active', src === 'party');
+    $('bt-src-pc')?.classList.toggle('active', src === 'pc');
+    $('bt-box-select')?.classList.toggle('hidden', src !== 'pc');
     renderBtStorage();
-  });
-  $('bt-src-pc')?.addEventListener('click', () => {
-    btState.source = 'pc';
-    $('bt-src-pc')?.classList.add('active');
-    $('bt-src-party')?.classList.remove('active');
-    $('bt-box-select')?.classList.remove('hidden');
-    renderBtStorage();
-  });
+  };
+  $('bt-src-all')?.addEventListener('click', () => setSrc('all'));
+  $('bt-src-party')?.addEventListener('click', () => setSrc('party'));
+  $('bt-src-pc')?.addEventListener('click', () => setSrc('pc'));
   $('bt-box-select')?.addEventListener('change', (e) => {
     btState.selectedBox = Number(e.target.value || 0);
+    renderBtStorage();
+  });
+  $('bt-sort-select')?.addEventListener('change', (e) => {
+    btState.sort = e.target.value || 'level';
+    renderBtStorage();
+  });
+  $('bt-shiny-only')?.addEventListener('change', (e) => {
+    btState.shinyOnly = Boolean(e.target.checked);
     renderBtStorage();
   });
   $('bt-pc-search')?.addEventListener('input', (e) => {
     btState.search = e.target.value || '';
     renderBtStorage();
+  });
+  document.querySelectorAll('[data-bt-side]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.btSide;
+      document.querySelectorAll('[data-bt-side]').forEach(b => b.classList.toggle('active', b === btn));
+      ['rank', 'rewards', 'shop'].forEach(k => {
+        $('bt-side-' + k)?.classList.toggle('hidden', k !== target);
+      });
+    });
   });
 }
 

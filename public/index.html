@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>COBBLEVERSE Battle Lab — 스쿼드 빌더 & 실전 AI 대전</title>
-  <link rel="stylesheet" href="/style.css?v=20261226a" />
+  <link rel="stylesheet" href="/style.css?v=20261226d" />
 </head>
 <body class="is-logged-out">
   <div class="app-shell">
@@ -395,7 +395,7 @@
             <img src="/assets/bt/tower_terminal.png" class="bt-term-icon" alt="tower" />
             <div>
               <h2>COBBLEMON <span class="gold">BATTLE TOWER</span></h2>
-              <p class="muted" style="margin:2px 0 0;">마크 서버 실제 <strong>파티 + PC</strong> 포켓몬으로만 도전 · 승리 시 서버 BP 보상 큐 자동 적립</p>
+              <p class="muted" style="margin:2px 0 0;">마크 서버 실제 <strong>파티 + PC</strong> 개체 전용 · 승리 시 BP 보상 자동 적립</p>
               <div id="bt-rule-chips" class="bt-rule-chips"></div>
             </div>
           </div>
@@ -413,44 +413,61 @@
         </div>
 
         <div class="bt-main-grid">
-          <!-- Left: Selected Team + Real MC Party/PC Picker -->
+          <!-- Left: Selected Team + Rich Detail Preview + Party/PC Picker -->
           <div class="mc-panel bt-picker-panel">
             <div class="panel-title">
-              <span>출전 파티 (<span id="bt-selected-count">0</span>/6) · 마크 실제 개체 전용</span>
+              <span>출전 파티 (<span id="bt-selected-count">0</span>/6) · 클릭으로 선봉 이동 / 제외</span>
               <div class="row-gap">
                 <button class="mc-btn xs" id="btn-bt-load-party" type="button">현재 마크 파티 6마리</button>
-                <button class="mc-btn xs danger" id="btn-bt-clear-team" type="button">비우기</button>
+                <button class="mc-btn xs danger" id="btn-bt-clear-team" type="button">전체 비우기</button>
               </div>
             </div>
             <div id="bt-selected-slots" class="bt-selected-slots"></div>
+            <div id="bt-detail-bar" class="bt-detail-bar muted">포켓몬 카드에 마우스를 올리면 기술·성격·도구·개체 정보가 표시됩니다.</div>
             <button class="mc-btn primary full bt-start-btn" id="btn-bt-start" type="button">
               <img src="/assets/bt/master_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />
               <span id="bt-start-label">배틀 타워 1층 도전 시작!</span>
             </button>
 
-            <div class="bt-storage-tabs">
-              <button class="mc-btn xs active" id="bt-src-party" type="button"><img src="/assets/bt/poke_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />내 파티</button>
-              <button class="mc-btn xs" id="bt-src-pc" type="button"><img src="/assets/bt/ultra_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />내 PC 박스</button>
-              <select id="bt-box-select" class="mc-input sm hidden" style="max-width:160px;"></select>
-              <input id="bt-pc-search" class="mc-input sm" type="text" placeholder="포켓몬 검색..." style="flex:1;min-width:120px;" />
+            <div class="bt-toolbar">
+              <div class="bt-storage-tabs">
+                <button class="mc-btn xs active" id="bt-src-all" type="button">전체</button>
+                <button class="mc-btn xs" id="bt-src-party" type="button"><img src="/assets/bt/poke_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />내 파티</button>
+                <button class="mc-btn xs" id="bt-src-pc" type="button"><img src="/assets/bt/ultra_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />내 PC</button>
+                <select id="bt-box-select" class="mc-input sm hidden" style="max-width:150px;"></select>
+              </div>
+              <div class="bt-filter-row">
+                <input id="bt-pc-search" class="mc-input sm" type="text" placeholder="한글/영문 이름, 특성, 도구, 기술 검색..." style="flex:1;min-width:180px;" />
+                <select id="bt-sort-select" class="mc-input sm" style="max-width:130px;">
+                  <option value="level">레벨 높은순</option>
+                  <option value="name">이름순</option>
+                  <option value="slot">파티/박스순</option>
+                </select>
+                <label class="toggle-chip" style="white-space:nowrap;">
+                  <input type="checkbox" id="bt-shiny-only" /> 이로치만
+                </label>
+              </div>
             </div>
+            <div class="bt-result-count muted" id="bt-result-count"></div>
             <div id="bt-storage-grid" class="bt-storage-grid">
               <div class="empty-box">동기화된 마크 파티/PC를 불러오는 중...</div>
             </div>
           </div>
 
-          <!-- Right: Leaderboard + Reward Queue + Server Shop -->
-          <aside class="bt-side-col">
-            <div class="mc-panel">
-              <div class="panel-title"><span>서버 배틀 타워 랭킹</span></div>
+          <!-- Right: Clean Tabbed Side Panel (Ranking / Rewards / Shop) -->
+          <aside class="mc-panel bt-side-panel">
+            <div class="bt-side-tabs">
+              <button class="mc-btn xs active" data-bt-side="rank" type="button">랭킹</button>
+              <button class="mc-btn xs" data-bt-side="rewards" type="button">내 보상</button>
+              <button class="mc-btn xs" data-bt-side="shop" type="button">BP 상점</button>
+            </div>
+            <div id="bt-side-rank" class="bt-side-pane">
               <div id="bt-leaderboard" class="bt-list"></div>
             </div>
-            <div class="mc-panel">
-              <div class="panel-title"><span>내 웹 BP 보상 내역</span></div>
+            <div id="bt-side-rewards" class="bt-side-pane hidden">
               <div id="bt-rewards-list" class="bt-list"></div>
             </div>
-            <div class="mc-panel">
-              <div class="panel-title"><span>서버 BP 상점 목록</span></div>
+            <div id="bt-side-shop" class="bt-side-pane hidden">
               <div id="bt-shop-list" class="bt-list"></div>
             </div>
           </aside>
@@ -535,6 +552,6 @@
     </div>
   </div>
 
-  <script src="/app.js?v=20261226c"></script>
+  <script src="/app.js?v=20261226d"></script>
 </body>
 </html>
