@@ -10,7 +10,7 @@ const SHOWDOWN_DIR = process.env.SHOWDOWN_DIR
 const Sim = SHOWDOWN_DIR ? require(path.join(SHOWDOWN_DIR, 'sim')) : require('pokemon-showdown');
 const { Dex, Battle, Teams, toID } = Sim;
 
-const { USER_CELEBI_TEAM, ENEMY_PRESETS, EXCLUSIVE_PRO_OHKO_TEAM } = require('./presets');
+const { USER_CELEBI_TEAM, ENEMY_PRESETS, EXCLUSIVE_PRO_TEAMS } = require('./presets');
 const { chooseAIAction, getTypeEffectiveness } = require('./ai');
 const { chooseProOhkoAction } = require('./pro_ohko_ai');
 
@@ -1289,7 +1289,7 @@ const server = http.createServer(async (req, res) => {
         if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
           return sendJson(res, 401, { error: '로그인이 필요합니다.' });
         }
-        return sendJson(res, 200, { enemies: [EXCLUSIVE_PRO_OHKO_TEAM] });
+        return sendJson(res, 200, { enemies: EXCLUSIVE_PRO_TEAMS });
       }
 
       if (req.method === 'GET' && sub === 'server-party') {
@@ -1413,11 +1413,12 @@ const server = http.createServer(async (req, res) => {
       const p1Members = rawP1;
       let preset = null;
       let aiProfile = null;
-      if (body.enemyPresetId === EXCLUSIVE_PRO_OHKO_TEAM.id) {
+      const exclusivePreset = EXCLUSIVE_PRO_TEAMS.find(p => p.id === body.enemyPresetId);
+      if (exclusivePreset) {
         if (!isValidProfileToken(req, EXCLUSIVE_OWNER_UUID)) {
           return sendJson(res, 403, { error: '이 상대는 HAHAHA_HAHAHA 프로필 전용입니다.' });
         }
-        preset = EXCLUSIVE_PRO_OHKO_TEAM;
+        preset = exclusivePreset;
         aiProfile = 'pro_ohko';
       } else {
         preset = body.enemyPresetId === 'random'
@@ -1437,7 +1438,7 @@ const server = http.createServer(async (req, res) => {
         aiProfile,
         enemyTeamName: enemyName,
         aiReason: aiProfile === 'pro_ohko'
-          ? '[프로 AI] 노가드 일격기 하이퍼 오펜스 전용 플레이북 가동!'
+          ? `[프로 AI] ${enemyName} 전용 플레이북 가동!`
           : `상대 [${enemyName}] 분석 완료!`
       };
       battles.set(id, entry);

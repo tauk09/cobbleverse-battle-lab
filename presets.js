@@ -153,6 +153,83 @@ const EXCLUSIVE_PRO_OHKO_TEAM = {
   ]
 };
 
+const EXCLUSIVE_PRO_OMNI_TEAM = {
+  id: 'hahaha-pro-omni',
+  ownerOnly: 'HAHAHA_HAHAHA',
+  name: '[전용 · 프로 AI] 전천후 커스텀 특성 밸런스',
+  description: 'HAHAHA_HAHAHA 전용 · omni_team_playbook.md 전천후 운영법 적용 (틀깨기 한카리아스/매직미러 아머까오/천진 픽시/천하장사 망나뇽/노가드 몰드류/황금몸 골덴고)',
+  members: [
+    {
+      species: 'Garchomp',
+      ability: 'Mold Breaker',
+      item: 'Focus Sash',
+      teraType: 'Steel',
+      nature: 'Jolly',
+      level: 100,
+      evs: { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 },
+      ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      moves: ['Stealth Rock', 'Earthquake', 'Outrage', 'Fire Fang']
+    },
+    {
+      species: 'Corviknight',
+      ability: 'Magic Bounce',
+      item: 'Leftovers',
+      teraType: 'Fairy',
+      nature: 'Impish',
+      level: 100,
+      evs: { hp: 252, atk: 0, def: 168, spa: 0, spd: 88, spe: 0 },
+      ivs: { hp: 31, atk: 31, def: 31, spa: 0, spd: 31, spe: 31 },
+      moves: ['Brave Bird', 'U-turn', 'Roost', 'Defog']
+    },
+    {
+      species: 'Clefable',
+      ability: 'Unaware',
+      item: 'Leftovers',
+      teraType: 'Fairy',
+      nature: 'Bold',
+      level: 100,
+      evs: { hp: 252, atk: 0, def: 252, spa: 0, spd: 4, spe: 0 },
+      ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      moves: ['Moonblast', 'Soft-Boiled', 'Knock Off', 'Fire Blast']
+    },
+    {
+      species: 'Dragonite',
+      ability: 'Huge Power',
+      item: 'Heavy-Duty Boots',
+      teraType: 'Normal',
+      nature: 'Jolly',
+      level: 100,
+      evs: { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 },
+      ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      moves: ['Extreme Speed', 'Dragon Claw', 'Earthquake', 'Fire Punch']
+    },
+    {
+      species: 'Excadrill',
+      ability: 'No Guard',
+      item: 'Choice Scarf',
+      teraType: 'Ground',
+      nature: 'Jolly',
+      level: 100,
+      evs: { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 },
+      ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      moves: ['Fissure', 'Horn Drill', 'Earthquake', 'Iron Head']
+    },
+    {
+      species: 'Gholdengo',
+      ability: 'Good as Gold',
+      item: 'Leftovers',
+      teraType: 'Fairy',
+      nature: 'Modest',
+      level: 100,
+      evs: { hp: 252, atk: 0, def: 0, spa: 252, spd: 4, spe: 0 },
+      ivs: { hp: 31, atk: 0, def: 31, spa: 31, spd: 31, spe: 31 },
+      moves: ['Make It Rain', 'Shadow Ball', 'Nasty Plot', 'Recover']
+    }
+  ]
+};
+
+const EXCLUSIVE_PRO_TEAMS = [EXCLUSIVE_PRO_OMNI_TEAM, EXCLUSIVE_PRO_OHKO_TEAM];
+
 const ENEMY_PRESETS = [
   {
     id: 'enemy-wonder-mirror',
@@ -1037,4 +1114,4 @@ const { CUSTOM_FREE_ABILITY_PRESETS } = require('./custom_presets');
 const { OP_100_PRESETS } = require('./op_presets');
 ENEMY_PRESETS.push(...EXTRA_ENEMY_PRESETS, ...CUSTOM_FREE_ABILITY_PRESETS, ...OP_100_PRESETS);
 
-module.exports = { USER_CELEBI_TEAM, ENEMY_PRESETS, EXCLUSIVE_PRO_OHKO_TEAM };
+module.exports = { USER_CELEBI_TEAM, ENEMY_PRESETS, EXCLUSIVE_PRO_OHKO_TEAM, EXCLUSIVE_PRO_OMNI_TEAM, EXCLUSIVE_PRO_TEAMS };
