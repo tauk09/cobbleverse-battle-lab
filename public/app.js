@@ -3074,7 +3074,10 @@ async function loadBtProfileData() {
       sel.value = String(btState.selectedBox);
     }
 
-    // Auto-restore last selected refs or default to current party
+    // Always refresh currently selected mons from latest synced party/PC data
+    if (btState.selected.length) {
+      btState.selected = btState.selected.map(s => findBtMonByRef(s)).filter(Boolean);
+    }
     if (!btState.selected.length) {
       const refs = Array.isArray(wp.selectedRefs) && wp.selectedRefs.length ? wp.selectedRefs : null;
       if (refs) {
