@@ -14,6 +14,7 @@ const { USER_CELEBI_TEAM, ENEMY_PRESETS, EXCLUSIVE_PRO_TEAMS } = require('./pres
 const { chooseAIAction, getTypeEffectiveness } = require('./ai');
 const { chooseProOhkoAction } = require('./pro_ohko_ai');
 const { chooseProOmniAction } = require('./pro_omni_ai');
+const btStore = require('./battle_tower_store');
 
 const EXCLUSIVE_OWNER_UUID = 'eb3b61df-d7ed-41ac-b74a-1fd0544fa915'; // HAHAHA_HAHAHA
 
@@ -957,41 +958,49 @@ function saveLiveServerParties(mapObj) {
   } catch {}
 }
 
+function convertSingleServerMon(m) {
+  if (!m || !m.speciesId) return null;
+  const sp = Dex.species.get(m.speciesId);
+  if (!sp || !sp.exists) return null;
+  const ab = m.abilityId ? Dex.abilities.get(m.abilityId) : null;
+  const it = m.itemId ? Dex.items.get(String(m.itemId).replace(/_/g, '')) : null;
+  const tera = m.teraId ? Dex.types.get(m.teraId) : null;
+  const nat = m.natureId ? Dex.natures.get(m.natureId) : null;
+  const moves = (m.moveIds || []).slice(0, 4).map(mid => {
+    if (!mid) return '';
+    const mv = Dex.moves.get(mid);
+    return (mv && mv.exists) ? mv.name : '';
+  });
+  while (moves.length < 4) moves.push('');
+  return {
+    species: sp.name,
+    speciesKo: formatSpeciesKo(sp),
+    ability: (ab && ab.exists) ? ab.name : (sp.abilities?.[0] || 'Pressure'),
+    abilityKo: (ab && ab.exists) ? (KO_DICT.abilities?.[ab.id] || ab.name) : '',
+    item: (it && it.exists) ? it.name : '',
+    itemKo: (it && it.exists) ? (KO_DICT.items?.[it.id] || it.name) : '',
+    teraType: (tera && tera.exists) ? tera.name : (sp.types?.[0] || 'Normal'),
+    nature: (nat && nat.exists) ? nat.name : 'Serious',
+    level: Math.max(1, Math.min(100, Number(m.level || 100))),
+    shiny: Boolean(m.shiny),
+    nickname: m.nickname || '',
+    evs: {
+      hp: Number(m.evs?.hp || 0), atk: Number(m.evs?.atk || 0), def: Number(m.evs?.def || 0),
+      spa: Number(m.evs?.spa || 0), spd: Number(m.evs?.spd || 0), spe: Number(m.evs?.spe || 0)
+    },
+    ivs: {
+      hp: Number(m.ivs?.hp ?? 31), atk: Number(m.ivs?.atk ?? 31), def: Number(m.ivs?.def ?? 31),
+      spa: Number(m.ivs?.spa ?? 31), spd: Number(m.ivs?.spd ?? 31), spe: Number(m.ivs?.spe ?? 31)
+    },
+    moves
+  };
+}
+
 function convertServerPartyToTeam(rawParty) {
   const out = [null, null, null, null, null, null];
   if (!Array.isArray(rawParty)) return out;
   for (let i = 0; i < 6 && i < rawParty.length; i++) {
-    const m = rawParty[i];
-    if (!m || !m.speciesId) continue;
-    const sp = Dex.species.get(m.speciesId);
-    if (!sp || !sp.exists) continue;
-    const ab = m.abilityId ? Dex.abilities.get(m.abilityId) : null;
-    const it = m.itemId ? Dex.items.get(String(m.itemId).replace(/_/g, '')) : null;
-    const tera = m.teraId ? Dex.types.get(m.teraId) : null;
-    const nat = m.natureId ? Dex.natures.get(m.natureId) : null;
-    const moves = (m.moveIds || []).slice(0, 4).map(mid => {
-      if (!mid) return '';
-      const mv = Dex.moves.get(mid);
-      return (mv && mv.exists) ? mv.name : '';
-    });
-    while (moves.length < 4) moves.push('');
-    out[i] = {
-      species: sp.name,
-      ability: (ab && ab.exists) ? ab.name : (sp.abilities?.[0] || 'Pressure'),
-      item: (it && it.exists) ? it.name : '',
-      teraType: (tera && tera.exists) ? tera.name : (sp.types?.[0] || 'Normal'),
-      nature: (nat && nat.exists) ? nat.name : 'Serious',
-      level: Math.max(1, Math.min(100, Number(m.level || 100))),
-      evs: {
-        hp: Number(m.evs?.hp || 0), atk: Number(m.evs?.atk || 0), def: Number(m.evs?.def || 0),
-        spa: Number(m.evs?.spa || 0), spd: Number(m.evs?.spd || 0), spe: Number(m.evs?.spe || 0)
-      },
-      ivs: {
-        hp: Number(m.ivs?.hp ?? 31), atk: Number(m.ivs?.atk ?? 31), def: Number(m.ivs?.def ?? 31),
-        spa: Number(m.ivs?.spa ?? 31), spd: Number(m.ivs?.spd ?? 31), spe: Number(m.ivs?.spe ?? 31)
-      },
-      moves
-    };
+    out[i] = convertSingleServerMon(rawParty[i]);
   }
   return out;
 }
@@ -1277,6 +1286,138 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, count: Object.keys(merged).length, updatedAt: Date.now() });
     }
 
+    if (req.method === 'POST' && url.pathname === '/api/admin/sync-pc') {
+      const expected = process.env.SYNC_SECRET || '';
+      const provided = String(req.headers['x-sync-secret'] || '');
+      if (!expected || provided !== expected) return sendJson(res, 403, { error: 'Invalid sync secret' });
+      const body = await readJsonBody(req);
+      if (!body || typeof body.pcs !== 'object' || Array.isArray(body.pcs)) return sendJson(res, 400, { error: 'Invalid pcs payload' });
+      const count = btStore.mergePcs(body.pcs);
+      return sendJson(res, 200, { ok: true, count, updatedAt: Date.now() });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/admin/sync-battle-tower') {
+      const expected = process.env.SYNC_SECRET || '';
+      const provided = String(req.headers['x-sync-secret'] || '');
+      if (!expected || provided !== expected) return sendJson(res, 403, { error: 'Invalid sync secret' });
+      const body = await readJsonBody(req);
+      if (!body || typeof body.stats !== 'object' || Array.isArray(body.stats)) return sendJson(res, 400, { error: 'Invalid stats payload' });
+      const count = btStore.mergeBtStats(body.stats);
+      return sendJson(res, 200, { ok: true, count, updatedAt: Date.now() });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/admin/bt-pending-rewards') {
+      const expected = process.env.SYNC_SECRET || '';
+      const provided = String(req.headers['x-sync-secret'] || '');
+      if (!expected || provided !== expected) return sendJson(res, 403, { error: 'Invalid sync secret' });
+      return sendJson(res, 200, { ok: true, rewards: btStore.getPendingRewards() });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/admin/bt-ack-reward') {
+      const expected = process.env.SYNC_SECRET || '';
+      const provided = String(req.headers['x-sync-secret'] || '');
+      if (!expected || provided !== expected) return sendJson(res, 403, { error: 'Invalid sync secret' });
+      const body = await readJsonBody(req);
+      const ok = btStore.ackReward(String(body.id || ''), String(body.result || ''));
+      return sendJson(res, ok ? 200 : 404, { ok });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/battle-tower/meta') {
+      const { config, bpPerFloor, shop } = btStore.getBtConfigs();
+      return sendJson(res, 200, {
+        config,
+        bpTiers: bpPerFloor.bpTiers || [],
+        shopItems: (shop.items || []).slice(0, 30),
+        leaderboard: btStore.getLeaderboard()
+      });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/battle-tower/start') {
+      const body = await readJsonBody(req);
+      const uuid = String(body.uuid || '').toLowerCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(uuid)) {
+        return sendJson(res, 400, { error: 'Invalid UUID' });
+      }
+      const userObj = getServerUsers().find(u => u.uuid === uuid);
+      if (!userObj) return sendJson(res, 404, { error: 'User not in server whitelist' });
+      const pd = readProfileFile(uuid);
+      if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
+        return sendJson(res, 401, { error: '프로필 로그인이 필요합니다.' });
+      }
+
+      const refs = Array.isArray(body.refs) ? body.refs.slice(0, 6) : [];
+      if (!refs.length) return sendJson(res, 400, { error: '마크 파티/PC에서 최소 1마리를 선택해 주세요!' });
+
+      const rawParty = loadServerParties()[uuid] || [];
+      const rawBoxes = btStore.loadPcs()[uuid] || [];
+      const usedKeys = new Set();
+      const team = [];
+      for (const ref of refs) {
+        if (!ref || typeof ref !== 'object') continue;
+        let rawMon = null;
+        let key = '';
+        if (ref.source === 'party') {
+          const s = Number(ref.slot);
+          if (Number.isInteger(s) && s >= 0 && s < 6 && rawParty[s]) {
+            rawMon = rawParty[s];
+            key = `party:${s}`;
+          }
+        } else if (ref.source === 'pc') {
+          const bx = Number(ref.box);
+          const sl = Number(ref.slot);
+          const boxObj = rawBoxes.find(b => b.index === bx);
+          if (boxObj && Array.isArray(boxObj.mons)) {
+            const found = boxObj.mons.find(m => m.slot === sl);
+            if (found) {
+              rawMon = found;
+              key = `pc:${bx}:${sl}`;
+            }
+          }
+        }
+        if (!rawMon || usedKeys.has(key)) continue;
+        const conv = convertSingleServerMon(rawMon);
+        if (conv) {
+          usedKeys.add(key);
+          team.push(conv);
+        }
+      }
+      if (!team.length) {
+        return sendJson(res, 400, { error: '유효한 마크 파티/PC 포켓몬이 없습니다. 동기화 상태를 확인해 주세요!' });
+      }
+
+      const prog = btStore.getUserBtProgress(uuid);
+      const floor = Math.max(1, Number(prog.currentFloor || 1));
+      prog.selectedRefs = refs.slice(0, 6);
+      btStore.saveUserBtProgress(uuid, prog);
+
+      // Pick opponent scaled to Battle Tower floor (early = normal/extra, higher = custom/OP)
+      const poolIdx = floor <= 5
+        ? Math.floor(Math.random() * Math.min(40, ENEMY_PRESETS.length))
+        : (floor <= 15
+          ? Math.floor(Math.random() * Math.min(100, ENEMY_PRESETS.length))
+          : Math.floor(Math.random() * ENEMY_PRESETS.length));
+      const preset = ENEMY_PRESETS[poolIdx] || ENEMY_PRESETS[0];
+      const difficulty = floor <= 3 ? 'normal' : 'hard';
+      const bpReward = btStore.getBpForFloor(floor);
+
+      const id = crypto.randomUUID();
+      const battle = createRealBattle(team, preset.members);
+      const entry = {
+        id,
+        battle,
+        difficulty,
+        aiProfile: null,
+        enemyTeamName: `[배틀타워 ${floor}층] ${preset.name}`,
+        btMeta: { uuid, playerName: userObj.name, floor, bpReward, settled: false },
+        aiReason: `[배틀타워 ${floor}층 · 승리 시 +${bpReward} BP]`
+      };
+      battles.set(id, entry);
+      if (battles.size > 30) battles.delete(battles.keys().next().value);
+      const resp = buildStateResponse(entry, battle.log.slice());
+      resp.btMeta = entry.btMeta;
+      return sendJson(res, 200, resp);
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/admin/profiles-backup') {
       const expected = process.env.SYNC_SECRET || '';
       const provided = String(req.headers['x-sync-secret'] || '');
@@ -1373,6 +1514,32 @@ const server = http.createServer(async (req, res) => {
         const raw = all[uuid];
         if (!raw) return sendJson(res, 404, { error: '저장된 마크 서버 파티 데이터가 없습니다.' });
         return sendJson(res, 200, { uuid, team: convertServerPartyToTeam(raw) });
+      }
+
+      if (req.method === 'GET' && sub === 'pc-party') {
+        const pd = readProfileFile(uuid);
+        if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
+          return sendJson(res, 401, { error: '로그인이 필요합니다.' });
+        }
+        const rawParty = loadServerParties()[uuid] || [];
+        const rawBoxes = btStore.loadPcs()[uuid] || [];
+        const party = [];
+        for (let i = 0; i < 6; i++) {
+          const c = convertSingleServerMon(rawParty[i]);
+          if (c) party.push({ ...c, source: 'party', slot: i });
+        }
+        const boxes = rawBoxes.map(b => ({
+          index: b.index,
+          name: b.name || `Box ${b.index + 1}`,
+          mons: (b.mons || []).map(m => {
+            const c = convertSingleServerMon(m);
+            return c ? { ...c, source: 'pc', box: b.index, slot: m.slot } : null;
+          }).filter(Boolean)
+        })).filter(b => b.mons.length > 0);
+        const serverStats = btStore.loadBtStats()[uuid] || null;
+        const webProgress = btStore.getUserBtProgress(uuid);
+        const rewards = btStore.getUserRewards(uuid);
+        return sendJson(res, 200, { uuid, party, boxes, serverStats, webProgress, rewards });
       }
 
       if (req.method === 'POST' && sub === 'login') {
@@ -1554,7 +1721,36 @@ const server = http.createServer(async (req, res) => {
       resolveAutoChoices(entry, entry.difficulty);
 
       const newLines = battle.log.slice(prevLen);
-      return sendJson(res, 200, buildStateResponse(entry, newLines));
+      const stateResp = buildStateResponse(entry, newLines);
+
+      // Settle Battle Tower floor reward once when battle ends
+      if (battle.ended && entry.btMeta && !entry.btMeta.settled) {
+        entry.btMeta.settled = true;
+        const { uuid, playerName, floor, bpReward } = entry.btMeta;
+        const p1Won = battle.winner === battle.sides[0].name;
+        const prog = btStore.getUserBtProgress(uuid);
+        if (p1Won) {
+          prog.webWins = Number(prog.webWins || 0) + 1;
+          prog.streak = Number(prog.streak || 0) + 1;
+          prog.bestWebStreak = Math.max(Number(prog.bestWebStreak || 0), prog.streak);
+          prog.bestWebFloor = Math.max(Number(prog.bestWebFloor || 0), floor);
+          prog.currentFloor = floor + 1;
+          prog.webBpEarned = Number(prog.webBpEarned || 0) + bpReward;
+          const rw = btStore.queueBpReward({
+            uuid, playerName, amount: bpReward, floor, reason: `web_bt_floor_${floor}`
+          });
+          btStore.saveUserBtProgress(uuid, prog);
+          stateResp.btResult = { won: true, floor, nextFloor: prog.currentFloor, bpReward, streak: prog.streak, rewardId: rw.id };
+        } else {
+          prog.webLosses = Number(prog.webLosses || 0) + 1;
+          prog.streak = 0;
+          prog.currentFloor = 1;
+          btStore.saveUserBtProgress(uuid, prog);
+          stateResp.btResult = { won: false, floor, nextFloor: 1, bpReward: 0, streak: 0 };
+        }
+      }
+      if (entry.btMeta) stateResp.btMeta = entry.btMeta;
+      return sendJson(res, 200, stateResp);
     }
 
     if (req.method === 'POST' && url.pathname === '/api/battle/simulate') {

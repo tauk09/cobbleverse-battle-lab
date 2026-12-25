@@ -1863,6 +1863,14 @@ async function sendAction(choice) {
     const data = await res.json();
     if (data.error) { alert(data.error); return; }
     await playTurnBeats(data);
+    if (data.btResult) {
+      if (data.btResult.won) {
+        showSaveToast(`배틀 타워 ${data.btResult.floor}층 클리어! +${data.btResult.bpReward} BP 적립 (다음: ${data.btResult.nextFloor}층)`);
+      } else {
+        showSaveToast(`배틀 타워 ${data.btResult.floor}층 패배 · 1층부터 재도전`);
+      }
+      if (typeof loadBtAll === 'function') loadBtAll();
+    }
   } finally {
     state.animating = false;
   }
@@ -2966,10 +2974,309 @@ function bindPvpEvents() {
   }
 }
 
+/* ==================== SERVER-LINKED BATTLE TOWER UI ==================== */
+const btState = {
+  source: 'party',
+  selectedBox: 0,
+  search: '',
+  party: [],
+  boxes: [],
+  serverStats: null,
+  webProgress: { currentFloor: 1, streak: 0, bestWebFloor: 0, webBpEarned: 0, selectedRefs: [] },
+  rewards: [],
+  meta: null,
+  selected: [], // [{ source, box?, slot, mon }]
+};
+
+function btRefKey(r) {
+  return r.source === 'party' ? `party:${r.slot}` : `pc:${r.box}:${r.slot}`;
+}
+
+function btSpriteUrl(speciesName, shiny = false) {
+  const slug = String(speciesName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!slug) return '/assets/bt/poke_ball.png';
+  return shiny
+    ? `https://play.pokemonshowdown.com/sprites/gen5-shiny/${slug}.png`
+    : `https://play.pokemonshowdown.com/sprites/gen5/${slug}.png`;
+}
+
+async function loadBtMeta() {
+  try {
+    const res = await fetch('/api/battle-tower/meta');
+    if (!res.ok) return;
+    btState.meta = await res.json();
+    const cfg = btState.meta.config || {};
+    const chips = $('bt-rule-chips');
+    if (chips) {
+      chips.innerHTML = [
+        `<span class="bt-chip ${cfg.allowNpcMega ? 'on' : ''}">메가진화 ${cfg.allowNpcMega ? '허용' : '금지'}</span>`,
+        `<span class="bt-chip ${cfg.allowNpcTera ? 'on' : ''}">테라스탈 ${cfg.allowNpcTera ? '허용' : '금지'}</span>`,
+        `<span class="bt-chip ${cfg.allowNpcDynamax ? 'on' : ''}">다이맥스 ${cfg.allowNpcDynamax ? '허용' : '금지'}</span>`,
+        `<span class="bt-chip">전설 제한: ${cfg.maxLegendaries === 0 ? '무제한' : cfg.maxLegendaries + '마리'}</span>`,
+      ].join('');
+    }
+    const lb = $('bt-leaderboard');
+    if (lb) {
+      const rows = btState.meta.leaderboard || [];
+      lb.innerHTML = rows.length
+        ? rows.map((r, i) => `<div class="bt-row"><span><strong>#${i + 1}</strong> ${r.playerName}</span><span class="gold">${r.highestFloor}층 · ${r.bpBalance} BP</span></div>`).join('')
+        : '<div class="empty-box">아직 랭킹 데이터가 없습니다.</div>';
+    }
+    const shop = $('bt-shop-list');
+    if (shop) {
+      const items = btState.meta.shopItems || [];
+      shop.innerHTML = items.length
+        ? items.map(it => `<div class="bt-row"><span>${it.display_name || it.id}</span><span class="gold">${it.bp_cost} BP</span></div>`).join('')
+        : '<div class="empty-box">상점 정보 없음</div>';
+    }
+  } catch {}
+}
+
+async function loadBtProfileData() {
+  const notice = $('bt-login-notice');
+  const user = state.currentUser;
+  if (!user || !user.uuid) {
+    if (notice) notice.classList.remove('hidden');
+    btState.party = [];
+    btState.boxes = [];
+    btState.rewards = [];
+    renderBtSelected();
+    renderBtStorage();
+    return;
+  }
+  if (notice) notice.classList.add('hidden');
+  try {
+    const res = await fetch(`/api/profile/${user.uuid}/pc-party`, { headers: profileHeaders() });
+    if (!res.ok) return;
+    const data = await res.json();
+    btState.party = data.party || [];
+    btState.boxes = data.boxes || [];
+    btState.serverStats = data.serverStats || null;
+    btState.webProgress = data.webProgress || btState.webProgress;
+    btState.rewards = data.rewards || [];
+
+    // Stats bar
+    const ss = btState.serverStats || {};
+    const wp = btState.webProgress || {};
+    if ($('bt-stat-bp')) $('bt-stat-bp').textContent = ss.bpBalance != null ? `${ss.bpBalance}` : '0';
+    if ($('bt-stat-floor')) $('bt-stat-floor').textContent = `${wp.currentFloor || 1}층`;
+    if ($('bt-stat-streak')) $('bt-stat-streak').textContent = `${wp.streak || 0}`;
+    if ($('bt-stat-high')) $('bt-stat-high').textContent = ss.highestFloor != null ? `${ss.highestFloor}층` : '-';
+    if ($('bt-start-label')) $('bt-start-label').textContent = `배틀 타워 ${wp.currentFloor || 1}층 도전 시작!`;
+
+    // Box dropdown
+    const sel = $('bt-box-select');
+    if (sel) {
+      sel.innerHTML = btState.boxes.map(b => `<option value="${b.index}">${b.name} (${b.mons.length})</option>`).join('');
+      if (btState.boxes.length && !btState.boxes.some(b => b.index === btState.selectedBox)) {
+        btState.selectedBox = btState.boxes[0].index;
+      }
+      sel.value = String(btState.selectedBox);
+    }
+
+    // Auto-restore last selected refs or default to current party
+    if (!btState.selected.length) {
+      const refs = Array.isArray(wp.selectedRefs) && wp.selectedRefs.length ? wp.selectedRefs : null;
+      if (refs) {
+        refs.forEach(r => {
+          const found = findBtMonByRef(r);
+          if (found) btState.selected.push(found);
+        });
+      }
+      if (!btState.selected.length && btState.party.length) {
+        btState.selected = btState.party.slice(0, 6);
+      }
+    }
+
+    // Rewards list
+    const rwEl = $('bt-rewards-list');
+    if (rwEl) {
+      rwEl.innerHTML = btState.rewards.length
+        ? btState.rewards.map(r => `<div class="bt-row"><span>${r.floor}층 (+${r.amount} BP)</span><span class="${r.acked ? 'bt-badge-ok' : 'bt-badge-wait'}">${r.acked ? '지급완료' : '대기중'}</span></div>`).join('')
+        : '<div class="empty-box">아직 웹 BP 보상 내역이 없습니다.</div>';
+    }
+
+    renderBtSelected();
+    renderBtStorage();
+  } catch {}
+}
+
+function findBtMonByRef(ref) {
+  if (!ref) return null;
+  if (ref.source === 'party') return btState.party.find(m => m.slot === Number(ref.slot)) || null;
+  if (ref.source === 'pc') {
+    const b = btState.boxes.find(x => x.index === Number(ref.box));
+    return b ? (b.mons.find(m => m.slot === Number(ref.slot)) || null) : null;
+  }
+  return null;
+}
+
+function renderBtSelected() {
+  const wrap = $('bt-selected-slots');
+  if ($('bt-selected-count')) $('bt-selected-count').textContent = String(btState.selected.length);
+  if (!wrap) return;
+  const html = [];
+  for (let i = 0; i < 6; i++) {
+    const m = btState.selected[i];
+    if (m) {
+      html.push(`<div class="bt-slot-card filled" data-rm="${i}" title="클릭해서 제외">
+        <img src="${btSpriteUrl(m.species, m.shiny)}" onerror="this.src='/assets/bt/poke_ball.png'" alt="" />
+        <div class="bt-mon-name">${m.speciesKo || m.species}</div>
+        <div class="bt-lv">Lv.${m.level}</div>
+      </div>`);
+    } else {
+      html.push(`<div class="bt-slot-card"><span class="muted">빈 슬롯</span></div>`);
+    }
+  }
+  wrap.innerHTML = html.join('');
+  wrap.querySelectorAll('[data-rm]').forEach(el => {
+    el.addEventListener('click', () => {
+      btState.selected.splice(Number(el.dataset.rm), 1);
+      renderBtSelected();
+      renderBtStorage();
+    });
+  });
+}
+
+function renderBtStorage() {
+  const grid = $('bt-storage-grid');
+  if (!grid) return;
+  const q = btState.search.trim().toLowerCase();
+  let list = [];
+  if (btState.source === 'party') {
+    list = btState.party;
+  } else {
+    const box = btState.boxes.find(b => b.index === btState.selectedBox) || btState.boxes[0];
+    list = q
+      ? btState.boxes.flatMap(b => b.mons)
+      : (box ? box.mons : []);
+  }
+  if (q) {
+    list = list.filter(m =>
+      String(m.speciesKo || '').toLowerCase().includes(q) ||
+      String(m.species || '').toLowerCase().includes(q) ||
+      String(m.nickname || '').toLowerCase().includes(q)
+    );
+  }
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-box">동기화된 포켓몬이 없습니다. (마크 서버에서 접속/저장 후 최대 10초 뒤 반영)</div>';
+    return;
+  }
+  const selSet = new Set(btState.selected.map(btRefKey));
+  grid.innerHTML = list.map((m, idx) => {
+    const key = btRefKey(m);
+    const isSel = selSet.has(key);
+    return `<div class="bt-mon-tile ${isSel ? 'selected' : ''}" data-key="${key}" data-idx="${idx}">
+      <img src="${btSpriteUrl(m.species, m.shiny)}" onerror="this.src='/assets/bt/poke_ball.png'" alt="" />
+      <div class="bt-mon-name">${m.shiny ? '★ ' : ''}${m.speciesKo || m.species}</div>
+      <div class="bt-mon-meta">Lv.${m.level} · ${m.abilityKo || m.ability}</div>
+      <div class="bt-mon-meta">${m.itemKo || m.item || '도구 없음'}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.bt-mon-tile').forEach(tile => {
+    tile.addEventListener('click', () => {
+      const m = list[Number(tile.dataset.idx)];
+      if (!m) return;
+      const key = btRefKey(m);
+      const pos = btState.selected.findIndex(x => btRefKey(x) === key);
+      if (pos >= 0) {
+        btState.selected.splice(pos, 1);
+      } else {
+        if (btState.selected.length >= 6) {
+          showSaveToast('출전 파티는 최대 6마리까지 선택할 수 있습니다!');
+          return;
+        }
+        btState.selected.push(m);
+      }
+      renderBtSelected();
+      renderBtStorage();
+    });
+  });
+}
+
+async function loadBtAll() {
+  await Promise.all([loadBtMeta(), loadBtProfileData()]);
+}
+
+async function startBtBattle() {
+  const user = state.currentUser;
+  if (!user || !user.uuid) {
+    alert('배틀 타워에 도전하려면 먼저 내 마인크래프트 프로필로 로그인해 주세요!');
+    return;
+  }
+  if (!btState.selected.length) {
+    alert('마크 파티/PC에서 최소 1마리를 선택해 주세요!');
+    return;
+  }
+  const refs = btState.selected.map(m => m.source === 'party'
+    ? { source: 'party', slot: m.slot }
+    : { source: 'pc', box: m.box, slot: m.slot });
+  try {
+    const res = await fetch('/api/battle-tower/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...profileHeaders() },
+      body: JSON.stringify({ uuid: user.uuid, refs })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      alert(data.error || '배틀 타워 시작 실패');
+      return;
+    }
+    switchTab('battle');
+    $('battle-log').innerHTML = '';
+    for (const l of (data.log || [])) appendLogLine(l);
+    state.battle = data;
+    renderBattle(data, false, true);
+  } catch (e) {
+    alert('배틀 타워 시작 오류: ' + e.message);
+  }
+}
+
+function bindBtEvents() {
+  document.querySelectorAll('.tab-btn[data-tab="bt"]').forEach(btn => {
+    btn.addEventListener('click', loadBtAll);
+  });
+  $('btn-bt-refresh')?.addEventListener('click', loadBtAll);
+  $('btn-bt-load-party')?.addEventListener('click', () => {
+    btState.selected = btState.party.slice(0, 6);
+    renderBtSelected();
+    renderBtStorage();
+  });
+  $('btn-bt-clear-team')?.addEventListener('click', () => {
+    btState.selected = [];
+    renderBtSelected();
+    renderBtStorage();
+  });
+  $('btn-bt-start')?.addEventListener('click', startBtBattle);
+  $('bt-src-party')?.addEventListener('click', () => {
+    btState.source = 'party';
+    $('bt-src-party')?.classList.add('active');
+    $('bt-src-pc')?.classList.remove('active');
+    $('bt-box-select')?.classList.add('hidden');
+    renderBtStorage();
+  });
+  $('bt-src-pc')?.addEventListener('click', () => {
+    btState.source = 'pc';
+    $('bt-src-pc')?.classList.add('active');
+    $('bt-src-party')?.classList.remove('active');
+    $('bt-box-select')?.classList.remove('hidden');
+    renderBtStorage();
+  });
+  $('bt-box-select')?.addEventListener('change', (e) => {
+    btState.selectedBox = Number(e.target.value || 0);
+    renderBtStorage();
+  });
+  $('bt-pc-search')?.addEventListener('input', (e) => {
+    btState.search = e.target.value || '';
+    renderBtStorage();
+  });
+}
+
 drawPixelArena();
 setInterval(() => {
   arenaCloudOffset += 1;
 drawPixelArena();
 }, 650);
 
+bindBtEvents();
 init();

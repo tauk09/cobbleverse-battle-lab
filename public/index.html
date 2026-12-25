@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>COBBLEVERSE Battle Lab — 스쿼드 빌더 & 실전 AI 대전</title>
-  <link rel="stylesheet" href="/style.css?v=20261221a" />
+  <link rel="stylesheet" href="/style.css?v=20261226a" />
 </head>
 <body class="is-logged-out">
   <div class="app-shell">
@@ -22,6 +22,7 @@
         <button class="mc-btn tab-btn active" data-tab="builder"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f5c954" d="M2 12h3v2H2zm2-2h3v2H4zm2-2h3v2H6zm2-2h2v2H8zm2-4h4v4h-2v2h-2V6H8V4h2z"/></svg>샘플 메이커</button>
         <button class="mc-btn tab-btn" data-tab="battle"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#7dd3fc" d="M12 2h2v3h-2zm-2 2h2v3h-2zM8 6h2v3H8zM6 8h2v2H6z"/><path fill="#cbd5e1" d="M4 10h2v2H4zm-2 2h2v2H2z"/><path fill="#f5c954" d="M3 8h2v2H3zm2 2h2v2H5z"/></svg>실전 배틀</button>
         <button class="mc-btn tab-btn" data-tab="pvp"><svg class="px-ico" viewBox="0 0 16 16"><path fill="#f87171" d="M2 2h2v2H2zm2 2h2v2H4zm2 2h2v2H6zm2 2h2v2H8zm2 2h2v2h-2zm2 2h2v2h-2z"/><path fill="#7dd3fc" d="M12 2h2v2h-2zm-2 2h2v2h-2zM8 6h2v2H8zM6 8h2v2H6zM4 10h2v2H4zm-2 2h2v2H2z"/><path fill="#f5c954" d="M6 6h4v4H6z"/></svg>유저 대전</button>
+        <button class="mc-btn tab-btn" data-tab="bt"><img src="/assets/bt/tower_terminal.png" class="px-ico" style="image-rendering:pixelated;" alt="" />배틀 타워</button>
       </nav>
 
       <div class="header-tools">
@@ -385,6 +386,77 @@
         </div>
       </div>
     </main>
+
+    <!-- TAB 4: SERVER-LINKED BATTLE TOWER (REAL MC PARTY + PC ONLY) -->
+    <main class="tab-panel" id="tab-bt">
+      <div class="bt-shell">
+        <div class="mc-panel bt-hero">
+          <div class="bt-hero-left">
+            <img src="/assets/bt/tower_terminal.png" class="bt-term-icon" alt="tower" />
+            <div>
+              <h2>COBBLEMON <span class="gold">BATTLE TOWER</span></h2>
+              <p class="muted" style="margin:2px 0 0;">마크 서버 실제 <strong>파티 + PC</strong> 포켓몬으로만 도전 · 승리 시 서버 BP 보상 큐 자동 적립</p>
+              <div id="bt-rule-chips" class="bt-rule-chips"></div>
+            </div>
+          </div>
+          <div class="bt-stats-bar">
+            <div class="bt-stat"><small>인게임 BP</small><strong id="bt-stat-bp">-</strong></div>
+            <div class="bt-stat"><small>웹 도전 층수</small><strong id="bt-stat-floor">1층</strong></div>
+            <div class="bt-stat"><small>현재 연승</small><strong id="bt-stat-streak">0</strong></div>
+            <div class="bt-stat"><small>서버 최고층</small><strong id="bt-stat-high">-</strong></div>
+            <button class="mc-btn xs" id="btn-bt-refresh" type="button">새로고침</button>
+          </div>
+        </div>
+
+        <div id="bt-login-notice" class="mc-panel bt-notice hidden">
+          배틀 타워에 도전하려면 먼저 상단에서 <strong>내 마인크래프트 프로필로 로그인</strong>해 주세요.
+        </div>
+
+        <div class="bt-main-grid">
+          <!-- Left: Selected Team + Real MC Party/PC Picker -->
+          <div class="mc-panel bt-picker-panel">
+            <div class="panel-title">
+              <span>출전 파티 (<span id="bt-selected-count">0</span>/6) · 마크 실제 개체 전용</span>
+              <div class="row-gap">
+                <button class="mc-btn xs" id="btn-bt-load-party" type="button">현재 마크 파티 6마리</button>
+                <button class="mc-btn xs danger" id="btn-bt-clear-team" type="button">비우기</button>
+              </div>
+            </div>
+            <div id="bt-selected-slots" class="bt-selected-slots"></div>
+            <button class="mc-btn primary full bt-start-btn" id="btn-bt-start" type="button">
+              <img src="/assets/bt/master_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />
+              <span id="bt-start-label">배틀 타워 1층 도전 시작!</span>
+            </button>
+
+            <div class="bt-storage-tabs">
+              <button class="mc-btn xs active" id="bt-src-party" type="button"><img src="/assets/bt/poke_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />내 파티</button>
+              <button class="mc-btn xs" id="bt-src-pc" type="button"><img src="/assets/bt/ultra_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />내 PC 박스</button>
+              <select id="bt-box-select" class="mc-input sm hidden" style="max-width:160px;"></select>
+              <input id="bt-pc-search" class="mc-input sm" type="text" placeholder="포켓몬 검색..." style="flex:1;min-width:120px;" />
+            </div>
+            <div id="bt-storage-grid" class="bt-storage-grid">
+              <div class="empty-box">동기화된 마크 파티/PC를 불러오는 중...</div>
+            </div>
+          </div>
+
+          <!-- Right: Leaderboard + Reward Queue + Server Shop -->
+          <aside class="bt-side-col">
+            <div class="mc-panel">
+              <div class="panel-title"><span>서버 배틀 타워 랭킹</span></div>
+              <div id="bt-leaderboard" class="bt-list"></div>
+            </div>
+            <div class="mc-panel">
+              <div class="panel-title"><span>내 웹 BP 보상 내역</span></div>
+              <div id="bt-rewards-list" class="bt-list"></div>
+            </div>
+            <div class="mc-panel">
+              <div class="panel-title"><span>서버 BP 상점 목록</span></div>
+              <div id="bt-shop-list" class="bt-list"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
   </div>
 
   <!-- Minecraft Searchable Korean Picker Modal -->
@@ -463,6 +535,6 @@
     </div>
   </div>
 
-  <script src="/app.js?v=20261225a"></script>
+  <script src="/app.js?v=20261226a"></script>
 </body>
 </html>

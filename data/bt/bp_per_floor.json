@@ -1,0 +1,1995 @@
+{
+  "bpTiers": [
+    {
+      "minFloor": 1,
+      "maxFloor": 4,
+      "bpPerWin": 1
+    },
+    {
+      "minFloor": 5,
+      "maxFloor": 9,
+      "bpPerWin": 2
+    },
+    {
+      "minFloor": 10,
+      "maxFloor": 10,
+      "bpPerWin": 4
+    },
+    {
+      "minFloor": 11,
+      "maxFloor": 14,
+      "bpPerWin": 3
+    },
+    {
+      "minFloor": 15,
+      "maxFloor": 15,
+      "bpPerWin": 6
+    },
+    {
+      "minFloor": 16,
+      "maxFloor": 19,
+      "bpPerWin": 4
+    },
+    {
+      "minFloor": 20,
+      "maxFloor": 20,
+      "bpPerWin": 8
+    },
+    {
+      "minFloor": 21,
+      "maxFloor": 24,
+      "bpPerWin": 4
+    },
+    {
+      "minFloor": 25,
+      "maxFloor": 25,
+      "bpPerWin": 9
+    },
+    {
+      "minFloor": 26,
+      "maxFloor": 29,
+      "bpPerWin": 4
+    },
+    {
+      "minFloor": 30,
+      "maxFloor": 30,
+      "bpPerWin": 10
+    },
+    {
+      "minFloor": 31,
+      "maxFloor": 34,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 35,
+      "maxFloor": 35,
+      "bpPerWin": 12
+    },
+    {
+      "minFloor": 36,
+      "maxFloor": 39,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 40,
+      "maxFloor": 40,
+      "bpPerWin": 13
+    },
+    {
+      "minFloor": 41,
+      "maxFloor": 44,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 45,
+      "maxFloor": 45,
+      "bpPerWin": 14
+    },
+    {
+      "minFloor": 46,
+      "maxFloor": 49,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 50,
+      "maxFloor": 50,
+      "bpPerWin": 15
+    },
+    {
+      "minFloor": 51,
+      "maxFloor": 54,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 55,
+      "maxFloor": 55,
+      "bpPerWin": 16
+    },
+    {
+      "minFloor": 56,
+      "maxFloor": 59,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 60,
+      "maxFloor": 60,
+      "bpPerWin": 17
+    },
+    {
+      "minFloor": 61,
+      "maxFloor": 64,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 65,
+      "maxFloor": 65,
+      "bpPerWin": 18
+    },
+    {
+      "minFloor": 66,
+      "maxFloor": 69,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 70,
+      "maxFloor": 70,
+      "bpPerWin": 19
+    },
+    {
+      "minFloor": 71,
+      "maxFloor": 74,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 75,
+      "maxFloor": 75,
+      "bpPerWin": 20
+    },
+    {
+      "minFloor": 76,
+      "maxFloor": 79,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 80,
+      "maxFloor": 80,
+      "bpPerWin": 21
+    },
+    {
+      "minFloor": 81,
+      "maxFloor": 84,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 85,
+      "maxFloor": 85,
+      "bpPerWin": 22
+    },
+    {
+      "minFloor": 86,
+      "maxFloor": 89,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 90,
+      "maxFloor": 90,
+      "bpPerWin": 23
+    },
+    {
+      "minFloor": 91,
+      "maxFloor": 94,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 95,
+      "maxFloor": 95,
+      "bpPerWin": 24
+    },
+    {
+      "minFloor": 96,
+      "maxFloor": 99,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 100,
+      "maxFloor": 100,
+      "bpPerWin": 25
+    },
+    {
+      "minFloor": 101,
+      "maxFloor": 104,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 105,
+      "maxFloor": 105,
+      "bpPerWin": 26
+    },
+    {
+      "minFloor": 106,
+      "maxFloor": 109,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 110,
+      "maxFloor": 110,
+      "bpPerWin": 27
+    },
+    {
+      "minFloor": 111,
+      "maxFloor": 114,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 115,
+      "maxFloor": 115,
+      "bpPerWin": 28
+    },
+    {
+      "minFloor": 116,
+      "maxFloor": 119,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 120,
+      "maxFloor": 120,
+      "bpPerWin": 29
+    },
+    {
+      "minFloor": 121,
+      "maxFloor": 124,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 125,
+      "maxFloor": 125,
+      "bpPerWin": 30
+    },
+    {
+      "minFloor": 126,
+      "maxFloor": 129,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 130,
+      "maxFloor": 130,
+      "bpPerWin": 31
+    },
+    {
+      "minFloor": 131,
+      "maxFloor": 134,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 135,
+      "maxFloor": 135,
+      "bpPerWin": 32
+    },
+    {
+      "minFloor": 136,
+      "maxFloor": 139,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 140,
+      "maxFloor": 140,
+      "bpPerWin": 33
+    },
+    {
+      "minFloor": 141,
+      "maxFloor": 144,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 145,
+      "maxFloor": 145,
+      "bpPerWin": 34
+    },
+    {
+      "minFloor": 146,
+      "maxFloor": 149,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 150,
+      "maxFloor": 150,
+      "bpPerWin": 35
+    },
+    {
+      "minFloor": 151,
+      "maxFloor": 154,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 155,
+      "maxFloor": 155,
+      "bpPerWin": 36
+    },
+    {
+      "minFloor": 156,
+      "maxFloor": 159,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 160,
+      "maxFloor": 160,
+      "bpPerWin": 37
+    },
+    {
+      "minFloor": 161,
+      "maxFloor": 164,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 165,
+      "maxFloor": 165,
+      "bpPerWin": 38
+    },
+    {
+      "minFloor": 166,
+      "maxFloor": 169,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 170,
+      "maxFloor": 170,
+      "bpPerWin": 39
+    },
+    {
+      "minFloor": 171,
+      "maxFloor": 174,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 175,
+      "maxFloor": 175,
+      "bpPerWin": 40
+    },
+    {
+      "minFloor": 176,
+      "maxFloor": 179,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 180,
+      "maxFloor": 180,
+      "bpPerWin": 41
+    },
+    {
+      "minFloor": 181,
+      "maxFloor": 184,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 185,
+      "maxFloor": 185,
+      "bpPerWin": 42
+    },
+    {
+      "minFloor": 186,
+      "maxFloor": 189,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 190,
+      "maxFloor": 190,
+      "bpPerWin": 43
+    },
+    {
+      "minFloor": 191,
+      "maxFloor": 194,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 195,
+      "maxFloor": 195,
+      "bpPerWin": 44
+    },
+    {
+      "minFloor": 196,
+      "maxFloor": 199,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 200,
+      "maxFloor": 200,
+      "bpPerWin": 45
+    },
+    {
+      "minFloor": 201,
+      "maxFloor": 204,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 205,
+      "maxFloor": 205,
+      "bpPerWin": 46
+    },
+    {
+      "minFloor": 206,
+      "maxFloor": 209,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 210,
+      "maxFloor": 210,
+      "bpPerWin": 47
+    },
+    {
+      "minFloor": 211,
+      "maxFloor": 214,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 215,
+      "maxFloor": 215,
+      "bpPerWin": 48
+    },
+    {
+      "minFloor": 216,
+      "maxFloor": 219,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 220,
+      "maxFloor": 220,
+      "bpPerWin": 49
+    },
+    {
+      "minFloor": 221,
+      "maxFloor": 224,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 225,
+      "maxFloor": 225,
+      "bpPerWin": 50
+    },
+    {
+      "minFloor": 226,
+      "maxFloor": 229,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 230,
+      "maxFloor": 230,
+      "bpPerWin": 51
+    },
+    {
+      "minFloor": 231,
+      "maxFloor": 234,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 235,
+      "maxFloor": 235,
+      "bpPerWin": 52
+    },
+    {
+      "minFloor": 236,
+      "maxFloor": 239,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 240,
+      "maxFloor": 240,
+      "bpPerWin": 53
+    },
+    {
+      "minFloor": 241,
+      "maxFloor": 244,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 245,
+      "maxFloor": 245,
+      "bpPerWin": 54
+    },
+    {
+      "minFloor": 246,
+      "maxFloor": 249,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 250,
+      "maxFloor": 250,
+      "bpPerWin": 55
+    },
+    {
+      "minFloor": 251,
+      "maxFloor": 254,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 255,
+      "maxFloor": 255,
+      "bpPerWin": 56
+    },
+    {
+      "minFloor": 256,
+      "maxFloor": 259,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 260,
+      "maxFloor": 260,
+      "bpPerWin": 57
+    },
+    {
+      "minFloor": 261,
+      "maxFloor": 264,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 265,
+      "maxFloor": 265,
+      "bpPerWin": 58
+    },
+    {
+      "minFloor": 266,
+      "maxFloor": 269,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 270,
+      "maxFloor": 270,
+      "bpPerWin": 59
+    },
+    {
+      "minFloor": 271,
+      "maxFloor": 274,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 275,
+      "maxFloor": 275,
+      "bpPerWin": 60
+    },
+    {
+      "minFloor": 276,
+      "maxFloor": 279,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 280,
+      "maxFloor": 280,
+      "bpPerWin": 61
+    },
+    {
+      "minFloor": 281,
+      "maxFloor": 284,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 285,
+      "maxFloor": 285,
+      "bpPerWin": 62
+    },
+    {
+      "minFloor": 286,
+      "maxFloor": 289,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 290,
+      "maxFloor": 290,
+      "bpPerWin": 63
+    },
+    {
+      "minFloor": 291,
+      "maxFloor": 294,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 295,
+      "maxFloor": 295,
+      "bpPerWin": 64
+    },
+    {
+      "minFloor": 296,
+      "maxFloor": 299,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 300,
+      "maxFloor": 300,
+      "bpPerWin": 65
+    },
+    {
+      "minFloor": 301,
+      "maxFloor": 304,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 305,
+      "maxFloor": 305,
+      "bpPerWin": 66
+    },
+    {
+      "minFloor": 306,
+      "maxFloor": 309,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 310,
+      "maxFloor": 310,
+      "bpPerWin": 67
+    },
+    {
+      "minFloor": 311,
+      "maxFloor": 314,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 315,
+      "maxFloor": 315,
+      "bpPerWin": 68
+    },
+    {
+      "minFloor": 316,
+      "maxFloor": 319,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 320,
+      "maxFloor": 320,
+      "bpPerWin": 69
+    },
+    {
+      "minFloor": 321,
+      "maxFloor": 324,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 325,
+      "maxFloor": 325,
+      "bpPerWin": 70
+    },
+    {
+      "minFloor": 326,
+      "maxFloor": 329,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 330,
+      "maxFloor": 330,
+      "bpPerWin": 71
+    },
+    {
+      "minFloor": 331,
+      "maxFloor": 334,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 335,
+      "maxFloor": 335,
+      "bpPerWin": 72
+    },
+    {
+      "minFloor": 336,
+      "maxFloor": 339,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 340,
+      "maxFloor": 340,
+      "bpPerWin": 73
+    },
+    {
+      "minFloor": 341,
+      "maxFloor": 344,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 345,
+      "maxFloor": 345,
+      "bpPerWin": 74
+    },
+    {
+      "minFloor": 346,
+      "maxFloor": 349,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 350,
+      "maxFloor": 350,
+      "bpPerWin": 75
+    },
+    {
+      "minFloor": 351,
+      "maxFloor": 354,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 355,
+      "maxFloor": 355,
+      "bpPerWin": 76
+    },
+    {
+      "minFloor": 356,
+      "maxFloor": 359,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 360,
+      "maxFloor": 360,
+      "bpPerWin": 77
+    },
+    {
+      "minFloor": 361,
+      "maxFloor": 364,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 365,
+      "maxFloor": 365,
+      "bpPerWin": 78
+    },
+    {
+      "minFloor": 366,
+      "maxFloor": 369,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 370,
+      "maxFloor": 370,
+      "bpPerWin": 79
+    },
+    {
+      "minFloor": 371,
+      "maxFloor": 374,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 375,
+      "maxFloor": 375,
+      "bpPerWin": 80
+    },
+    {
+      "minFloor": 376,
+      "maxFloor": 379,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 380,
+      "maxFloor": 380,
+      "bpPerWin": 81
+    },
+    {
+      "minFloor": 381,
+      "maxFloor": 384,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 385,
+      "maxFloor": 385,
+      "bpPerWin": 82
+    },
+    {
+      "minFloor": 386,
+      "maxFloor": 389,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 390,
+      "maxFloor": 390,
+      "bpPerWin": 83
+    },
+    {
+      "minFloor": 391,
+      "maxFloor": 394,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 395,
+      "maxFloor": 395,
+      "bpPerWin": 84
+    },
+    {
+      "minFloor": 396,
+      "maxFloor": 399,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 400,
+      "maxFloor": 400,
+      "bpPerWin": 85
+    },
+    {
+      "minFloor": 401,
+      "maxFloor": 404,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 405,
+      "maxFloor": 405,
+      "bpPerWin": 86
+    },
+    {
+      "minFloor": 406,
+      "maxFloor": 409,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 410,
+      "maxFloor": 410,
+      "bpPerWin": 87
+    },
+    {
+      "minFloor": 411,
+      "maxFloor": 414,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 415,
+      "maxFloor": 415,
+      "bpPerWin": 88
+    },
+    {
+      "minFloor": 416,
+      "maxFloor": 419,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 420,
+      "maxFloor": 420,
+      "bpPerWin": 89
+    },
+    {
+      "minFloor": 421,
+      "maxFloor": 424,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 425,
+      "maxFloor": 425,
+      "bpPerWin": 90
+    },
+    {
+      "minFloor": 426,
+      "maxFloor": 429,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 430,
+      "maxFloor": 430,
+      "bpPerWin": 91
+    },
+    {
+      "minFloor": 431,
+      "maxFloor": 434,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 435,
+      "maxFloor": 435,
+      "bpPerWin": 92
+    },
+    {
+      "minFloor": 436,
+      "maxFloor": 439,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 440,
+      "maxFloor": 440,
+      "bpPerWin": 93
+    },
+    {
+      "minFloor": 441,
+      "maxFloor": 444,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 445,
+      "maxFloor": 445,
+      "bpPerWin": 94
+    },
+    {
+      "minFloor": 446,
+      "maxFloor": 449,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 450,
+      "maxFloor": 450,
+      "bpPerWin": 95
+    },
+    {
+      "minFloor": 451,
+      "maxFloor": 454,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 455,
+      "maxFloor": 455,
+      "bpPerWin": 96
+    },
+    {
+      "minFloor": 456,
+      "maxFloor": 459,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 460,
+      "maxFloor": 460,
+      "bpPerWin": 97
+    },
+    {
+      "minFloor": 461,
+      "maxFloor": 464,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 465,
+      "maxFloor": 465,
+      "bpPerWin": 98
+    },
+    {
+      "minFloor": 466,
+      "maxFloor": 469,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 470,
+      "maxFloor": 470,
+      "bpPerWin": 99
+    },
+    {
+      "minFloor": 471,
+      "maxFloor": 474,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 475,
+      "maxFloor": 475,
+      "bpPerWin": 100
+    },
+    {
+      "minFloor": 476,
+      "maxFloor": 479,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 480,
+      "maxFloor": 480,
+      "bpPerWin": 101
+    },
+    {
+      "minFloor": 481,
+      "maxFloor": 484,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 485,
+      "maxFloor": 485,
+      "bpPerWin": 102
+    },
+    {
+      "minFloor": 486,
+      "maxFloor": 489,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 490,
+      "maxFloor": 490,
+      "bpPerWin": 103
+    },
+    {
+      "minFloor": 491,
+      "maxFloor": 494,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 495,
+      "maxFloor": 495,
+      "bpPerWin": 104
+    },
+    {
+      "minFloor": 496,
+      "maxFloor": 499,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 500,
+      "maxFloor": 500,
+      "bpPerWin": 105
+    },
+    {
+      "minFloor": 501,
+      "maxFloor": 504,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 505,
+      "maxFloor": 505,
+      "bpPerWin": 106
+    },
+    {
+      "minFloor": 506,
+      "maxFloor": 509,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 510,
+      "maxFloor": 510,
+      "bpPerWin": 107
+    },
+    {
+      "minFloor": 511,
+      "maxFloor": 514,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 515,
+      "maxFloor": 515,
+      "bpPerWin": 108
+    },
+    {
+      "minFloor": 516,
+      "maxFloor": 519,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 520,
+      "maxFloor": 520,
+      "bpPerWin": 109
+    },
+    {
+      "minFloor": 521,
+      "maxFloor": 524,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 525,
+      "maxFloor": 525,
+      "bpPerWin": 110
+    },
+    {
+      "minFloor": 526,
+      "maxFloor": 529,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 530,
+      "maxFloor": 530,
+      "bpPerWin": 111
+    },
+    {
+      "minFloor": 531,
+      "maxFloor": 534,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 535,
+      "maxFloor": 535,
+      "bpPerWin": 112
+    },
+    {
+      "minFloor": 536,
+      "maxFloor": 539,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 540,
+      "maxFloor": 540,
+      "bpPerWin": 113
+    },
+    {
+      "minFloor": 541,
+      "maxFloor": 544,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 545,
+      "maxFloor": 545,
+      "bpPerWin": 114
+    },
+    {
+      "minFloor": 546,
+      "maxFloor": 549,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 550,
+      "maxFloor": 550,
+      "bpPerWin": 115
+    },
+    {
+      "minFloor": 551,
+      "maxFloor": 554,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 555,
+      "maxFloor": 555,
+      "bpPerWin": 116
+    },
+    {
+      "minFloor": 556,
+      "maxFloor": 559,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 560,
+      "maxFloor": 560,
+      "bpPerWin": 117
+    },
+    {
+      "minFloor": 561,
+      "maxFloor": 564,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 565,
+      "maxFloor": 565,
+      "bpPerWin": 118
+    },
+    {
+      "minFloor": 566,
+      "maxFloor": 569,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 570,
+      "maxFloor": 570,
+      "bpPerWin": 119
+    },
+    {
+      "minFloor": 571,
+      "maxFloor": 574,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 575,
+      "maxFloor": 575,
+      "bpPerWin": 120
+    },
+    {
+      "minFloor": 576,
+      "maxFloor": 579,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 580,
+      "maxFloor": 580,
+      "bpPerWin": 121
+    },
+    {
+      "minFloor": 581,
+      "maxFloor": 584,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 585,
+      "maxFloor": 585,
+      "bpPerWin": 122
+    },
+    {
+      "minFloor": 586,
+      "maxFloor": 589,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 590,
+      "maxFloor": 590,
+      "bpPerWin": 123
+    },
+    {
+      "minFloor": 591,
+      "maxFloor": 594,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 595,
+      "maxFloor": 595,
+      "bpPerWin": 124
+    },
+    {
+      "minFloor": 596,
+      "maxFloor": 599,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 600,
+      "maxFloor": 600,
+      "bpPerWin": 125
+    },
+    {
+      "minFloor": 601,
+      "maxFloor": 604,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 605,
+      "maxFloor": 605,
+      "bpPerWin": 126
+    },
+    {
+      "minFloor": 606,
+      "maxFloor": 609,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 610,
+      "maxFloor": 610,
+      "bpPerWin": 127
+    },
+    {
+      "minFloor": 611,
+      "maxFloor": 614,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 615,
+      "maxFloor": 615,
+      "bpPerWin": 128
+    },
+    {
+      "minFloor": 616,
+      "maxFloor": 619,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 620,
+      "maxFloor": 620,
+      "bpPerWin": 129
+    },
+    {
+      "minFloor": 621,
+      "maxFloor": 624,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 625,
+      "maxFloor": 625,
+      "bpPerWin": 130
+    },
+    {
+      "minFloor": 626,
+      "maxFloor": 629,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 630,
+      "maxFloor": 630,
+      "bpPerWin": 131
+    },
+    {
+      "minFloor": 631,
+      "maxFloor": 634,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 635,
+      "maxFloor": 635,
+      "bpPerWin": 132
+    },
+    {
+      "minFloor": 636,
+      "maxFloor": 639,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 640,
+      "maxFloor": 640,
+      "bpPerWin": 133
+    },
+    {
+      "minFloor": 641,
+      "maxFloor": 644,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 645,
+      "maxFloor": 645,
+      "bpPerWin": 134
+    },
+    {
+      "minFloor": 646,
+      "maxFloor": 649,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 650,
+      "maxFloor": 650,
+      "bpPerWin": 135
+    },
+    {
+      "minFloor": 651,
+      "maxFloor": 654,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 655,
+      "maxFloor": 655,
+      "bpPerWin": 136
+    },
+    {
+      "minFloor": 656,
+      "maxFloor": 659,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 660,
+      "maxFloor": 660,
+      "bpPerWin": 137
+    },
+    {
+      "minFloor": 661,
+      "maxFloor": 664,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 665,
+      "maxFloor": 665,
+      "bpPerWin": 138
+    },
+    {
+      "minFloor": 666,
+      "maxFloor": 669,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 670,
+      "maxFloor": 670,
+      "bpPerWin": 139
+    },
+    {
+      "minFloor": 671,
+      "maxFloor": 674,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 675,
+      "maxFloor": 675,
+      "bpPerWin": 140
+    },
+    {
+      "minFloor": 676,
+      "maxFloor": 679,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 680,
+      "maxFloor": 680,
+      "bpPerWin": 141
+    },
+    {
+      "minFloor": 681,
+      "maxFloor": 684,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 685,
+      "maxFloor": 685,
+      "bpPerWin": 142
+    },
+    {
+      "minFloor": 686,
+      "maxFloor": 689,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 690,
+      "maxFloor": 690,
+      "bpPerWin": 143
+    },
+    {
+      "minFloor": 691,
+      "maxFloor": 694,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 695,
+      "maxFloor": 695,
+      "bpPerWin": 144
+    },
+    {
+      "minFloor": 696,
+      "maxFloor": 699,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 700,
+      "maxFloor": 700,
+      "bpPerWin": 145
+    },
+    {
+      "minFloor": 701,
+      "maxFloor": 704,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 705,
+      "maxFloor": 705,
+      "bpPerWin": 146
+    },
+    {
+      "minFloor": 706,
+      "maxFloor": 709,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 710,
+      "maxFloor": 710,
+      "bpPerWin": 147
+    },
+    {
+      "minFloor": 711,
+      "maxFloor": 714,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 715,
+      "maxFloor": 715,
+      "bpPerWin": 148
+    },
+    {
+      "minFloor": 716,
+      "maxFloor": 719,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 720,
+      "maxFloor": 720,
+      "bpPerWin": 149
+    },
+    {
+      "minFloor": 721,
+      "maxFloor": 724,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 725,
+      "maxFloor": 725,
+      "bpPerWin": 150
+    },
+    {
+      "minFloor": 726,
+      "maxFloor": 729,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 730,
+      "maxFloor": 730,
+      "bpPerWin": 151
+    },
+    {
+      "minFloor": 731,
+      "maxFloor": 734,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 735,
+      "maxFloor": 735,
+      "bpPerWin": 152
+    },
+    {
+      "minFloor": 736,
+      "maxFloor": 739,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 740,
+      "maxFloor": 740,
+      "bpPerWin": 153
+    },
+    {
+      "minFloor": 741,
+      "maxFloor": 744,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 745,
+      "maxFloor": 745,
+      "bpPerWin": 154
+    },
+    {
+      "minFloor": 746,
+      "maxFloor": 749,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 750,
+      "maxFloor": 750,
+      "bpPerWin": 155
+    },
+    {
+      "minFloor": 751,
+      "maxFloor": 754,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 755,
+      "maxFloor": 755,
+      "bpPerWin": 156
+    },
+    {
+      "minFloor": 756,
+      "maxFloor": 759,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 760,
+      "maxFloor": 760,
+      "bpPerWin": 157
+    },
+    {
+      "minFloor": 761,
+      "maxFloor": 764,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 765,
+      "maxFloor": 765,
+      "bpPerWin": 158
+    },
+    {
+      "minFloor": 766,
+      "maxFloor": 769,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 770,
+      "maxFloor": 770,
+      "bpPerWin": 159
+    },
+    {
+      "minFloor": 771,
+      "maxFloor": 774,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 775,
+      "maxFloor": 775,
+      "bpPerWin": 160
+    },
+    {
+      "minFloor": 776,
+      "maxFloor": 779,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 780,
+      "maxFloor": 780,
+      "bpPerWin": 161
+    },
+    {
+      "minFloor": 781,
+      "maxFloor": 784,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 785,
+      "maxFloor": 785,
+      "bpPerWin": 162
+    },
+    {
+      "minFloor": 786,
+      "maxFloor": 789,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 790,
+      "maxFloor": 790,
+      "bpPerWin": 163
+    },
+    {
+      "minFloor": 791,
+      "maxFloor": 794,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 795,
+      "maxFloor": 795,
+      "bpPerWin": 164
+    },
+    {
+      "minFloor": 796,
+      "maxFloor": 799,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 800,
+      "maxFloor": 800,
+      "bpPerWin": 165
+    },
+    {
+      "minFloor": 801,
+      "maxFloor": 804,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 805,
+      "maxFloor": 805,
+      "bpPerWin": 166
+    },
+    {
+      "minFloor": 806,
+      "maxFloor": 809,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 810,
+      "maxFloor": 810,
+      "bpPerWin": 167
+    },
+    {
+      "minFloor": 811,
+      "maxFloor": 814,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 815,
+      "maxFloor": 815,
+      "bpPerWin": 168
+    },
+    {
+      "minFloor": 816,
+      "maxFloor": 819,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 820,
+      "maxFloor": 820,
+      "bpPerWin": 169
+    },
+    {
+      "minFloor": 821,
+      "maxFloor": 824,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 825,
+      "maxFloor": 825,
+      "bpPerWin": 170
+    },
+    {
+      "minFloor": 826,
+      "maxFloor": 829,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 830,
+      "maxFloor": 830,
+      "bpPerWin": 171
+    },
+    {
+      "minFloor": 831,
+      "maxFloor": 834,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 835,
+      "maxFloor": 835,
+      "bpPerWin": 172
+    },
+    {
+      "minFloor": 836,
+      "maxFloor": 839,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 840,
+      "maxFloor": 840,
+      "bpPerWin": 173
+    },
+    {
+      "minFloor": 841,
+      "maxFloor": 844,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 845,
+      "maxFloor": 845,
+      "bpPerWin": 174
+    },
+    {
+      "minFloor": 846,
+      "maxFloor": 849,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 850,
+      "maxFloor": 850,
+      "bpPerWin": 175
+    },
+    {
+      "minFloor": 851,
+      "maxFloor": 854,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 855,
+      "maxFloor": 855,
+      "bpPerWin": 176
+    },
+    {
+      "minFloor": 856,
+      "maxFloor": 859,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 860,
+      "maxFloor": 860,
+      "bpPerWin": 177
+    },
+    {
+      "minFloor": 861,
+      "maxFloor": 864,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 865,
+      "maxFloor": 865,
+      "bpPerWin": 178
+    },
+    {
+      "minFloor": 866,
+      "maxFloor": 869,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 870,
+      "maxFloor": 870,
+      "bpPerWin": 179
+    },
+    {
+      "minFloor": 871,
+      "maxFloor": 874,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 875,
+      "maxFloor": 875,
+      "bpPerWin": 180
+    },
+    {
+      "minFloor": 876,
+      "maxFloor": 879,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 880,
+      "maxFloor": 880,
+      "bpPerWin": 181
+    },
+    {
+      "minFloor": 881,
+      "maxFloor": 884,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 885,
+      "maxFloor": 885,
+      "bpPerWin": 182
+    },
+    {
+      "minFloor": 886,
+      "maxFloor": 889,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 890,
+      "maxFloor": 890,
+      "bpPerWin": 183
+    },
+    {
+      "minFloor": 891,
+      "maxFloor": 894,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 895,
+      "maxFloor": 895,
+      "bpPerWin": 184
+    },
+    {
+      "minFloor": 896,
+      "maxFloor": 899,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 900,
+      "maxFloor": 900,
+      "bpPerWin": 185
+    },
+    {
+      "minFloor": 901,
+      "maxFloor": 904,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 905,
+      "maxFloor": 905,
+      "bpPerWin": 186
+    },
+    {
+      "minFloor": 906,
+      "maxFloor": 909,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 910,
+      "maxFloor": 910,
+      "bpPerWin": 187
+    },
+    {
+      "minFloor": 911,
+      "maxFloor": 914,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 915,
+      "maxFloor": 915,
+      "bpPerWin": 188
+    },
+    {
+      "minFloor": 916,
+      "maxFloor": 919,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 920,
+      "maxFloor": 920,
+      "bpPerWin": 189
+    },
+    {
+      "minFloor": 921,
+      "maxFloor": 924,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 925,
+      "maxFloor": 925,
+      "bpPerWin": 190
+    },
+    {
+      "minFloor": 926,
+      "maxFloor": 929,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 930,
+      "maxFloor": 930,
+      "bpPerWin": 191
+    },
+    {
+      "minFloor": 931,
+      "maxFloor": 934,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 935,
+      "maxFloor": 935,
+      "bpPerWin": 192
+    },
+    {
+      "minFloor": 936,
+      "maxFloor": 939,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 940,
+      "maxFloor": 940,
+      "bpPerWin": 193
+    },
+    {
+      "minFloor": 941,
+      "maxFloor": 944,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 945,
+      "maxFloor": 945,
+      "bpPerWin": 194
+    },
+    {
+      "minFloor": 946,
+      "maxFloor": 949,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 950,
+      "maxFloor": 950,
+      "bpPerWin": 195
+    },
+    {
+      "minFloor": 951,
+      "maxFloor": 954,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 955,
+      "maxFloor": 955,
+      "bpPerWin": 196
+    },
+    {
+      "minFloor": 956,
+      "maxFloor": 959,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 960,
+      "maxFloor": 960,
+      "bpPerWin": 197
+    },
+    {
+      "minFloor": 961,
+      "maxFloor": 964,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 965,
+      "maxFloor": 965,
+      "bpPerWin": 198
+    },
+    {
+      "minFloor": 966,
+      "maxFloor": 969,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 970,
+      "maxFloor": 970,
+      "bpPerWin": 199
+    },
+    {
+      "minFloor": 971,
+      "maxFloor": 974,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 975,
+      "maxFloor": 975,
+      "bpPerWin": 200
+    },
+    {
+      "minFloor": 976,
+      "maxFloor": 979,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 980,
+      "maxFloor": 980,
+      "bpPerWin": 201
+    },
+    {
+      "minFloor": 981,
+      "maxFloor": 984,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 985,
+      "maxFloor": 985,
+      "bpPerWin": 202
+    },
+    {
+      "minFloor": 986,
+      "maxFloor": 989,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 990,
+      "maxFloor": 990,
+      "bpPerWin": 203
+    },
+    {
+      "minFloor": 991,
+      "maxFloor": 994,
+      "bpPerWin": 5
+    },
+    {
+      "minFloor": 995,
+      "maxFloor": 995,
+      "bpPerWin": 204
+    },
+    {
+      "minFloor": 996,
+      "maxFloor": 999,
+      "bpPerWin": 5
+    }
+  ],
+  "legendaryBPPerFloor": 1
+}

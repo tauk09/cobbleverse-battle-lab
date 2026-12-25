@@ -1003,3 +1003,55 @@ body:not(.is-logged-out) #home-screen {
   .arena { min-height: 300px; padding: 8px 10px 12px; }
   .player-zone { margin-top: 0; }
 }
+
+
+/* ==================== BATTLE TOWER (SERVER LINKED) ==================== */
+.bt-shell { display: flex; flex-direction: column; gap: 12px; }
+.bt-hero {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  background: linear-gradient(135deg, rgba(30,24,48,0.96), rgba(45,30,68,0.94));
+  border-color: #f5c954;
+}
+.bt-hero-left { display: flex; align-items: center; gap: 12px; }
+.bt-hero-left h2 { margin: 0; font-size: 18px; letter-spacing: 0.6px; }
+.bt-term-icon { width: 48px; height: 48px; image-rendering: pixelated; border: 2px solid #f5c954; background: #141021; padding: 3px; }
+.bt-rule-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bt-chip { font-size: 10px; padding: 2px 7px; border: 1px solid #4c4268; background: #1d1830; color: #dbeafe; }
+.bt-chip.on { border-color: #4ade80; color: #86efac; }
+.bt-stats-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bt-stat { display: flex; flex-direction: column; align-items: center; min-width: 72px; padding: 5px 10px; background: #171324; border: 1px solid #3f3659; }
+.bt-stat small { font-size: 10px; color: #a79fc0; }
+.bt-stat strong { font-size: 15px; color: #f5c954; }
+.bt-notice { border-color: #f59e0b; color: #fde68a; text-align: center; font-size: 12px; }
+.bt-main-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr); gap: 12px; align-items: start; }
+@media (max-width: 980px) { .bt-main-grid { grid-template-columns: 1fr; } }
+.bt-selected-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 8px 0 10px; }
+@media (max-width: 720px) { .bt-selected-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.bt-slot-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 82px; padding: 6px 4px; background: #161224; border: 2px dashed #3d3556; font-size: 10px; text-align: center; cursor: pointer;
+}
+.bt-slot-card.filled { border-style: solid; border-color: #f5c954; background: #201936; }
+.bt-slot-card img { width: 42px; height: 42px; image-rendering: pixelated; object-fit: contain; }
+.bt-slot-card .bt-lv { font-size: 9px; color: #a79fc0; }
+.bt-start-btn { margin-bottom: 12px; padding: 10px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.bt-storage-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.bt-storage-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px;
+  max-height: 440px; overflow-y: auto; padding-right: 4px;
+}
+.bt-mon-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 4px; background: #171326; border: 2px solid #352d4b; cursor: pointer; text-align: center; font-size: 10px;
+}
+.bt-mon-tile:hover { border-color: #7dd3fc; background: #201a35; }
+.bt-mon-tile.selected { border-color: #4ade80; background: #162e23; }
+.bt-mon-tile img { width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain; }
+.bt-mon-name { font-weight: 700; color: #f1eef8; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-mon-meta { font-size: 9px; color: #9c92b8; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-side-col { display: flex; flex-direction: column; gap: 10px; }
+.bt-list { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; }
+.bt-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 7px; background: #171326; border: 1px solid #352d4b; font-size: 11px; }
+.bt-row .gold { color: #f5c954; font-weight: 700; }
+.bt-badge-ok { font-size: 9px; padding: 1px 5px; background: #14532d; color: #86efac; border: 1px solid #22c55e; }
+.bt-badge-wait { font-size: 9px; padding: 1px 5px; background: #451a03; color: #fde68a; border: 1px solid #f59e0b; }

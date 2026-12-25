@@ -137,58 +137,102 @@ def strip_ns(val):
     return str(val).split(":")[-1]
 
 
+def parse_mon_slot(slot):
+    if not slot or not isinstance(slot, dict):
+        return None
+    sp = strip_ns(slot.get("Species", ""))
+    if not sp:
+        return None
+    ab = strip_ns((slot.get("Ability") or {}).get("AbilityName", ""))
+    it = strip_ns((slot.get("HeldItem") or {}).get("id", ""))
+    if it in ("air", ""):
+        it = ""
+    tera = strip_ns(slot.get("TeraType", "normal"))
+    nat = strip_ns(slot.get("Nature", "serious"))
+    lv = int(slot.get("Level", 100))
+    evs = {v: 0 for v in STAT_MAP.values()}
+    for k, val in (slot.get("EVs") or {}).items():
+        sk = STAT_MAP.get(strip_ns(k))
+        if sk:
+            evs[sk] = max(0, min(252, int(val)))
+    ivs = {v: 31 for v in STAT_MAP.values()}
+    iv_obj = slot.get("IVs") or {}
+    for k, val in (iv_obj.get("Base") or {}).items():
+        sk = STAT_MAP.get(strip_ns(k))
+        if sk:
+            ivs[sk] = max(0, min(31, int(val)))
+    for k in (iv_obj.get("HyperTrained") or {}).keys():
+        sk = STAT_MAP.get(strip_ns(k))
+        if sk:
+            ivs[sk] = 31
+    moves = [
+        strip_ns(mv["MoveName"])
+        for mv in (slot.get("MoveSet") or [])
+        if isinstance(mv, dict) and mv.get("MoveName")
+    ]
+    while len(moves) < 4:
+        moves.append("")
+    shiny = bool(slot.get("Shiny", 0))
+    nickname = str(slot.get("Nickname") or "")
+    return {
+        "speciesId": sp,
+        "abilityId": ab,
+        "itemId": it,
+        "teraId": tera,
+        "natureId": nat,
+        "level": max(1, min(100, lv)),
+        "evs": evs,
+        "ivs": ivs,
+        "moveIds": moves[:4],
+        "shiny": shiny,
+        "nickname": nickname[:24] if nickname else "",
+    }
+
+
 def parse_party_file(dat_path):
     nbt = read_nbt(gzip.open(dat_path, "rb").read())
-    party = []
-    for i in range(6):
-        slot = nbt.get(f"Slot{i}")
-        if not slot:
-            party.append(None)
+    return [parse_mon_slot(nbt.get(f"Slot{i}")) for i in range(6)]
+
+
+def parse_pc_file(dat_path):
+    nbt = read_nbt(gzip.open(dat_path, "rb").read())
+    boxes = []
+    box_keys = [k for k in nbt.keys() if k.startswith("Box") and k[3:].isdigit()]
+    box_keys.sort(key=lambda x: int(x[3:]))
+    for bk in box_keys:
+        bidx = int(bk[3:])
+        bobj = nbt.get(bk)
+        if not isinstance(bobj, dict):
             continue
-        sp = strip_ns(slot.get("Species", ""))
-        ab = strip_ns((slot.get("Ability") or {}).get("AbilityName", ""))
-        it = strip_ns((slot.get("HeldItem") or {}).get("id", ""))
-        if it in ("air", ""):
-            it = ""
-        tera = strip_ns(slot.get("TeraType", "normal"))
-        nat = strip_ns(slot.get("Nature", "serious"))
-        lv = int(slot.get("Level", 100))
-        evs = {v: 0 for v in STAT_MAP.values()}
-        for k, val in (slot.get("EVs") or {}).items():
-            sk = STAT_MAP.get(strip_ns(k))
-            if sk:
-                evs[sk] = max(0, min(252, int(val)))
-        ivs = {v: 31 for v in STAT_MAP.values()}
-        iv_obj = slot.get("IVs") or {}
-        for k, val in (iv_obj.get("Base") or {}).items():
-            sk = STAT_MAP.get(strip_ns(k))
-            if sk:
-                ivs[sk] = max(0, min(31, int(val)))
-        for k in (iv_obj.get("HyperTrained") or {}).keys():
-            sk = STAT_MAP.get(strip_ns(k))
-            if sk:
-                ivs[sk] = 31
-        moves = [
-            strip_ns(mv["MoveName"])
-            for mv in (slot.get("MoveSet") or [])
-            if isinstance(mv, dict) and mv.get("MoveName")
-        ]
-        while len(moves) < 4:
-            moves.append("")
-        party.append(
-            {
-                "speciesId": sp,
-                "abilityId": ab,
-                "itemId": it,
-                "teraId": tera,
-                "natureId": nat,
-                "level": max(1, min(100, lv)),
-                "evs": evs,
-                "ivs": ivs,
-                "moveIds": moves[:4],
-            }
-        )
-    return party
+        mons = []
+        for sidx in range(30):
+            mon = parse_mon_slot(bobj.get(f"Slot{sidx}"))
+            if mon:
+                mon["box"] = bidx
+                mon["slot"] = sidx
+                mons.append(mon)
+        if mons:
+            boxes.append({
+                "index": bidx,
+                "name": str(bobj.get("BoxName") or f"Box {bidx + 1}")[:24],
+                "mons": mons,
+            })
+    return boxes
+
+
+def parse_bt_file(dat_path):
+    d = read_nbt(gzip.open(dat_path, "rb").read())
+    return {
+        "playerName": str(d.get("playerName") or ""),
+        "bpBalance": int(d.get("bpBalance") or 0),
+        "totalWins": int(d.get("totalWins") or 0),
+        "totalLosses": int(d.get("totalLosses") or 0),
+        "highestFloor": int(d.get("highestFloor") or 0),
+        "currentStreak": int(d.get("currentStreak") or 0),
+        "bestStreak": int(d.get("bestStreak") or 0),
+        "highestFloorByMode": d.get("highestFloorByMode") or {},
+        "bestStreakByMode": d.get("bestStreakByMode") or {},
+    }
 
 
 def push_parties(changed_map):
@@ -322,31 +366,181 @@ def sync_profiles_backup():
             print(f"[PROFILE RESTORE FAIL] {e}")
 
 
+def post_json(endpoint, payload, label):
+    if not SYNC_SECRET:
+        return False
+    url = f"{RENDER_URL}{endpoint}"
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "x-sync-secret": SYNC_SECRET,
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25, context=make_ssl_ctx()) as resp:
+            print(f"[{label}] 전송 완료 (HTTP {resp.status})")
+            return True
+    except Exception as e:
+        print(f"[{label} FAIL] {e}")
+        return False
+
+
+PENDING_REWARDS_PATH = os.environ.get(
+    "BT_PENDING_REWARDS_PATH",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "bt_pending_rewards.json"),
+)
+
+
+def read_rcon_config():
+    props_path = os.path.join(SERVER_DIR, "server.properties")
+    if not os.path.exists(props_path):
+        return None
+    cfg = {}
+    with open(props_path, "r", encoding="utf-8", errors="ignore") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            cfg[k.strip()] = v.strip()
+    if cfg.get("enable-rcon", "").lower() != "true":
+        return None
+    pw = cfg.get("rcon.password", "")
+    if not pw:
+        return None
+    return ("127.0.0.1", int(cfg.get("rcon.port") or 25575), pw)
+
+
+def rcon_exec(host, port, password, command):
+    import socket
+    def send_pkt(sock, req_id, ptype, text):
+        data = text.encode("utf-8") + b"\x00\x00"
+        pkt = struct.pack("<iii", len(data) + 8, req_id, ptype) + data
+        sock.sendall(pkt)
+    def recv_pkt(sock):
+        hdr = sock.recv(4)
+        if len(hdr) < 4:
+            return None, None, ""
+        (length,) = struct.unpack("<i", hdr)
+        buf = b""
+        while len(buf) < length:
+            chunk = sock.recv(length - len(buf))
+            if not chunk:
+                break
+            buf += chunk
+        req_id, ptype = struct.unpack("<ii", buf[:8])
+        body = buf[8:-2].decode("utf-8", "replace")
+        return req_id, ptype, body
+    with socket.create_connection((host, port), timeout=5) as s:
+        send_pkt(s, 1, 3, password)
+        rid, _, _ = recv_pkt(s)
+        if rid == -1:
+            raise RuntimeError("RCON auth failed")
+        send_pkt(s, 2, 2, command)
+        _, _, out = recv_pkt(s)
+        return out
+
+
+def process_pending_rewards():
+    if not SYNC_SECRET:
+        return
+    try:
+        req = urllib.request.Request(
+            f"{RENDER_URL}/api/admin/bt-pending-rewards",
+            method="GET",
+            headers={"x-sync-secret": SYNC_SECRET},
+        )
+        with urllib.request.urlopen(req, timeout=20, context=make_ssl_ctx()) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            rewards = data.get("rewards") or []
+    except Exception:
+        return
+
+    if not rewards:
+        return
+
+    # Save locally as backup ledger
+    try:
+        with open(PENDING_REWARDS_PATH, "w", encoding="utf-8") as f:
+            json.dump(rewards, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+    rcon = read_rcon_config()
+    if not rcon:
+        return  # Keep safely queued until RCON is enabled
+
+    host, port, pw = rcon
+    for rw in rewards:
+        rid = rw.get("id")
+        pname = str(rw.get("playerName") or "").strip()
+        amt = int(rw.get("amount") or 0)
+        if not rid or not pname or amt <= 0:
+            continue
+        if not all(c.isalnum() or c == "_" for c in pname):
+            continue
+        try:
+            cmd = f"bp give {pname} {amt}"
+            out = rcon_exec(host, port, pw, cmd)
+            print(f"[BT REWARD] {cmd} -> {out.strip()}")
+            post_json("/api/admin/bt-ack-reward", {"id": rid, "result": out.strip()[:200]}, "BT ACK")
+        except Exception as e:
+            print(f"[BT REWARD FAIL] {rid}: {e}")
+
+
 def main():
     store = os.path.join(SERVER_DIR, "world", "pokemon", "playerpartystore")
+    pc_store = os.path.join(SERVER_DIR, "world", "pokemon", "pcstore")
+    bt_store = os.path.join(SERVER_DIR, "world", "data", "battle_tower")
     wl_path = os.path.join(SERVER_DIR, "whitelist.json")
     seen_mtime = {}
-    print(f"실시간 파티·프로필 동기화 시작: {store} -> {RENDER_URL} ({INTERVAL_SEC}초 주기)")
+    seen_pc_mtime = {}
+    seen_bt_mtime = {}
+    print(f"실시간 파티·PC·배틀타워·프로필 동기화 시작: {SERVER_DIR} -> {RENDER_URL} ({INTERVAL_SEC}초 주기)")
     while True:
         try:
             wl = json.load(open(wl_path, encoding="utf-8"))
             changed = {}
+            changed_pc = {}
+            changed_bt = {}
             for u in wl:
                 uuid = u["uuid"].lower()
                 dat = os.path.join(store, uuid[:2], f"{uuid}.dat")
-                if not os.path.exists(dat):
-                    continue
-                mt = os.path.getmtime(dat)
-                if seen_mtime.get(uuid) == mt:
-                    continue
-                changed[uuid] = parse_party_file(dat)
-                seen_mtime[uuid] = mt
+                if os.path.exists(dat):
+                    mt = os.path.getmtime(dat)
+                    if seen_mtime.get(uuid) != mt:
+                        changed[uuid] = parse_party_file(dat)
+                        seen_mtime[uuid] = mt
+                pcdat = os.path.join(pc_store, uuid[:2], f"{uuid}.dat")
+                if os.path.exists(pcdat):
+                    pmt = os.path.getmtime(pcdat)
+                    if seen_pc_mtime.get(uuid) != pmt:
+                        changed_pc[uuid] = parse_pc_file(pcdat)
+                        seen_pc_mtime[uuid] = pmt
+                btdat = os.path.join(bt_store, f"{uuid}.dat")
+                if os.path.exists(btdat):
+                    bmt = os.path.getmtime(btdat)
+                    if seen_bt_mtime.get(uuid) != bmt:
+                        changed_bt[uuid] = parse_bt_file(btdat)
+                        seen_bt_mtime[uuid] = bmt
             if changed:
                 if not push_parties(changed):
-                    # retry on next loop
                     for k in changed:
                         seen_mtime.pop(k, None)
+            if changed_pc:
+                if not post_json("/api/admin/sync-pc", {"pcs": changed_pc}, "PC SYNC"):
+                    for k in changed_pc:
+                        seen_pc_mtime.pop(k, None)
+            if changed_bt:
+                if not post_json("/api/admin/sync-battle-tower", {"stats": changed_bt}, "BT SYNC"):
+                    for k in changed_bt:
+                        seen_bt_mtime.pop(k, None)
             sync_profiles_backup()
+            process_pending_rewards()
         except Exception as e:
             print(f"[LOOP ERR] {e}")
         time.sleep(INTERVAL_SEC)
