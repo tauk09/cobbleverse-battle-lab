@@ -733,18 +733,77 @@ function createRealBattle(p1Members, p2Members, seed, p1Name = '트레이너(나
   return battle;
 }
 
+function maybeAttachAiGimmick(entry, req, res) {
+  if (!res || !res.choice || !res.choice.startsWith('move ')) return res;
+  const { battle } = entry;
+  const p2Side = battle.sides[1];
+  const p2Active = p2Side?.active?.[0];
+  const activeReq = req?.active?.[0];
+  if (!p2Active || !activeReq) return res;
+
+  // Never stack multiple gimmicks on the same turn
+  const hasTera = res.choice.includes(' terastallize');
+  const hasMega = res.choice.includes(' mega');
+  const hasMax = res.choice.includes(' dynamax');
+  if (hasMega || hasMax) return res;
+
+  const slotNum = Number(res.choice.split(/\s+/)[1] || '0');
+  const reqMove = activeReq.moves?.[slotNum - 1];
+  const moveDef = reqMove ? Dex.moves.get(reqMove.id) : null;
+  if (!moveDef || reqMove.disabled || (reqMove.pp !== undefined && reqMove.pp <= 0)) return res;
+
+  // 1) Mega Evolution: strictly a free upgrade when holding a Mega Stone / Rayquaza Dragon Ascent
+  const megaTarget = getMegaTarget(p2Side, p2Active);
+  if (megaTarget && !hasTera && !p2Active.volatiles?.dynamax && !p2Side.cvMegaUsed) {
+    return {
+      ...res,
+      choice: `${res.choice} mega`,
+      reason: `${res.reason} + 메가진화`
+    };
+  }
+
+  // 2) Dynamax / Gigantamax: use tactically on offensive moves (never waste on Status / Choice lock)
+  const canMax = Boolean(
+    activeReq.canDynamax &&
+    !p2Active.volatiles?.dynamax &&
+    !p2Active.species?.isMega &&
+    !p2Side.cvMegaUsed &&
+    !hasTera
+  );
+  if (canMax && moveDef.category !== 'Status' && !moveDef.ohko) {
+    const aliveMy = p2Side.pokemon.filter(p => !p.fainted).length;
+    const hpPct = p2Active.hp / Math.max(1, p2Active.maxhp);
+    const hasChoice = ['choiceband', 'choicespecs', 'choicescarf'].includes(p2Active.item || '');
+    const isGmax = Boolean(p2Active.canGigantamax);
+    const shouldMax =
+      (isGmax && hpPct >= 0.35 && !hasChoice) ||
+      (aliveMy <= 3 && hpPct >= 0.35 && (!hasChoice || aliveMy <= 2)) ||
+      (battle.turn >= 2 && hpPct >= 0.55 && !hasChoice);
+    if (shouldMax) {
+      return {
+        ...res,
+        choice: `${res.choice} dynamax`,
+        reason: `${res.reason} + ${isGmax ? '거다이맥스' : '다이맥스'}`
+      };
+    }
+  }
+
+  return res;
+}
+
 function pickAIAction(entry, req, difficulty) {
   const { battle } = entry;
+  let res;
   if (entry.aiProfile === 'pro_omni') {
-    return chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '전천후 AI' });
+    res = chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '전천후 AI' });
+  } else if (entry.aiProfile === 'pro_ohko') {
+    res = chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '프로 AI' });
+  } else if (difficulty === 'hard') {
+    res = chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '마스터 AI' });
+  } else {
+    res = chooseAIAction(Dex, battle, 'p2', req, difficulty, KO_DICT);
   }
-  if (entry.aiProfile === 'pro_ohko') {
-    return chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '프로 AI' });
-  }
-  if (difficulty === 'hard') {
-    return chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '마스터 AI' });
-  }
-  return chooseAIAction(Dex, battle, 'p2', req, difficulty, KO_DICT);
+  return maybeAttachAiGimmick(entry, req, res);
 }
 
 function resolveAutoChoices(entry, difficulty) {
@@ -1487,7 +1546,8 @@ const server = http.createServer(async (req, res) => {
       if (!battle.ended && p2Req && !p2Req.wait) {
         const ai = pickAIAction(entry, p2Req, entry.difficulty);
         entry.aiReason = ai.reason;
-        if (!battle.choose('p2', ai.choice)) {
+        const processedAiChoice = applyMegaChoice(battle, 'p2', String(ai.choice || ''));
+        if (!battle.choose('p2', processedAiChoice)) {
           battle.choose('p2', 'default');
         }
       }
