@@ -1112,6 +1112,8 @@ const ENEMY_PRESETS = [
 const { EXTRA_ENEMY_PRESETS } = require('./extra_presets');
 const { CUSTOM_FREE_ABILITY_PRESETS } = require('./custom_presets');
 const { OP_100_PRESETS } = require('./op_presets');
+const { boostEnemyPresets } = require('./boost_presets');
 ENEMY_PRESETS.push(...EXTRA_ENEMY_PRESETS, ...CUSTOM_FREE_ABILITY_PRESETS, ...OP_100_PRESETS);
+boostEnemyPresets(ENEMY_PRESETS);
 
 module.exports = { USER_CELEBI_TEAM, ENEMY_PRESETS, EXCLUSIVE_PRO_OHKO_TEAM, EXCLUSIVE_PRO_OMNI_TEAM, EXCLUSIVE_PRO_TEAMS };
