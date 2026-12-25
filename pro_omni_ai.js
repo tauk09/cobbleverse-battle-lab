@@ -204,7 +204,11 @@ function bestDirectDamage(dex, battle, atk, def, simAtkTera = null, simDefTera =
 function shouldReserveTeraForDragonite(side, me) {
   if (me.species?.id === 'dragonite') return false;
   return side.pokemon.some(p =>
-    !p.fainted && p.species?.id === 'dragonite' && (p.hp / Math.max(1, p.maxhp)) > 0.25
+    !p.fainted &&
+    p.species?.id === 'dragonite' &&
+    (p.ability === 'hugepower' || p.ability === 'purepower') &&
+    p.teraType === 'Normal' &&
+    (p.hp / Math.max(1, p.maxhp)) > 0.25
   );
 }
 
@@ -543,7 +547,8 @@ function evalCell(dex, battle, me, opp, myAct, oppAct, mySide, oppSide) {
 // =====================================================================
 // MAIN ENTRY POINT
 // =====================================================================
-function chooseProOmniAction(dex, battle, sideKey, req, koDict, BattleCtor = null) {
+function chooseProOmniAction(dex, battle, sideKey, req, koDict, options = {}) {
+  const tag = (options && options.tag) ? options.tag : '전천후 AI';
   const sideIdx = sideKey === 'p2' ? 1 : 0;
   const side = battle.sides[sideIdx];
   const oppSide = battle.sides[1 - sideIdx];
@@ -569,7 +574,7 @@ function chooseProOmniAction(dex, battle, sideKey, req, koDict, BattleCtor = nul
       if (!bestSw || s > bestSw.score) bestSw = { choice: `switch ${i + 1}`, score: s, mon: p };
     }
     if (bestSw) {
-      return { choice: bestSw.choice, reason: `[전천후 AI] 후속 투입 → ${bestSw.mon.species.name}` };
+      return { choice: bestSw.choice, reason: `[${tag}] 후속 투입 → ${bestSw.mon.species.name}` };
     }
     return chooseAIAction(dex, battle, sideKey, req, 'hard', koDict);
   }
@@ -647,12 +652,12 @@ function chooseProOmniAction(dex, battle, sideKey, req, koDict, BattleCtor = nul
         const turnsKill = noTera < oppHpPct && withTera >= oppHpPct;
         if (noTera >= oppHpPct) {
           total -= 125; // Already guaranteed KO without Tera
-        } else if (spId === 'dragonite' && teraType === 'Normal' && (turnsKill || (aliveOpp <= 2 && m.id === 'extremespeed'))) {
-          total += 125; // #1 Priority: Dragonite Tera Normal Extreme Speed!
+        } else if (spId === 'dragonite' && (me.ability === 'hugepower' || me.ability === 'purepower') && teraType === 'Normal' && (turnsKill || (aliveOpp <= 2 && m.id === 'extremespeed'))) {
+          total += 125; // #1 Priority: Huge Power Dragonite Tera Normal Extreme Speed!
         } else if (!turnsKill && !reserveTera && aliveMy > 2) {
           total -= 65;
         } else if (reserveTera && aliveMy > 2) {
-          total -= 130; // Preserve Tera for Dragonite!
+          total -= 130; // Preserve Tera for Huge Power Dragonite!
         }
       }
     }
@@ -667,13 +672,10 @@ function chooseProOmniAction(dex, battle, sideKey, req, koDict, BattleCtor = nul
   });
 
   scored.sort((a, b) => b.score - a.score);
-  const topMy = scored.slice(0, 5);
-  const topOpp = oppPreds.slice(0, 4);
-  const searchRes = refineWithEngineSearch(dex, BattleCtor, battle, sideKey, topMy, topOpp, 320);
-  const best = searchRes.best || scored[0];
+  const best = scored[0];
   return {
     choice: best.choice,
-    reason: `[전천후 AI] ${best.label}`
+    reason: `[${tag}] ${best.label}`
   };
 }
 

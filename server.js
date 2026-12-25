@@ -733,6 +733,20 @@ function createRealBattle(p1Members, p2Members, seed, p1Name = '트레이너(나
   return battle;
 }
 
+function pickAIAction(entry, req, difficulty) {
+  const { battle } = entry;
+  if (entry.aiProfile === 'pro_omni') {
+    return chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '전천후 AI' });
+  }
+  if (entry.aiProfile === 'pro_ohko') {
+    return chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '프로 AI' });
+  }
+  if (difficulty === 'hard') {
+    return chooseProOmniAction(Dex, battle, 'p2', req, KO_DICT, { tag: '마스터 AI' });
+  }
+  return chooseAIAction(Dex, battle, 'p2', req, difficulty, KO_DICT);
+}
+
 function resolveAutoChoices(entry, difficulty) {
   const { battle } = entry;
   let guard = 0;
@@ -741,11 +755,7 @@ function resolveAutoChoices(entry, difficulty) {
     const p2Req = battle.sides[1].activeRequest;
     if (p1Req && !p1Req.wait && p2Req && !p2Req.wait) break;
     if (p2Req && !p2Req.wait && p2Req.forceSwitch) {
-      const ai = entry.aiProfile === 'pro_omni'
-        ? chooseProOmniAction(Dex, battle, 'p2', p2Req, KO_DICT)
-        : (entry.aiProfile === 'pro_ohko'
-          ? chooseProOhkoAction(Dex, battle, 'p2', p2Req, KO_DICT)
-          : chooseAIAction(Dex, battle, 'p2', p2Req, difficulty, KO_DICT));
+      const ai = pickAIAction(entry, p2Req, difficulty);
       entry.aiReason = ai.reason;
       battle.choose('p2', ai.choice);
     } else if (p1Req && !p1Req.wait) {
@@ -1475,11 +1485,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
       if (!battle.ended && p2Req && !p2Req.wait) {
-        const ai = entry.aiProfile === 'pro_omni'
-          ? chooseProOmniAction(Dex, battle, 'p2', p2Req, KO_DICT)
-          : (entry.aiProfile === 'pro_ohko'
-            ? chooseProOhkoAction(Dex, battle, 'p2', p2Req, KO_DICT)
-            : chooseAIAction(Dex, battle, 'p2', p2Req, entry.difficulty, KO_DICT));
+        const ai = pickAIAction(entry, p2Req, entry.difficulty);
         entry.aiReason = ai.reason;
         if (!battle.choose('p2', ai.choice)) {
           battle.choose('p2', 'default');
