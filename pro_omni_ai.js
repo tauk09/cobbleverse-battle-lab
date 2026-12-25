@@ -569,7 +569,7 @@ function chooseProOmniAction(dex, battle, sideKey, req, koDict, BattleCtor = nul
       if (!bestSw || s > bestSw.score) bestSw = { choice: `switch ${i + 1}`, score: s, mon: p };
     }
     if (bestSw) {
-      return { choice: bestSw.choice, reason: `[전천후 예측 AI] 후속 투입 → ${bestSw.mon.species.name} (${Math.round(bestSw.score)}점)` };
+      return { choice: bestSw.choice, reason: `[전천후 AI] 후속 투입 → ${bestSw.mon.species.name}` };
     }
     return chooseAIAction(dex, battle, sideKey, req, 'hard', koDict);
   }
@@ -671,10 +671,9 @@ function chooseProOmniAction(dex, battle, sideKey, req, koDict, BattleCtor = nul
   const topOpp = oppPreds.slice(0, 4);
   const searchRes = refineWithEngineSearch(dex, BattleCtor, battle, sideKey, topMy, topOpp, 320);
   const best = searchRes.best || scored[0];
-  const simTag = searchRes.usedEngine ? ` · 실엔진 시뮬 ${searchRes.simsRun}회` : '';
   return {
     choice: best.choice,
-    reason: `[전천후 예측 AI] ${best.label} (${Math.round(best.score)}점${simTag}) · 예상: ${predSummary}`
+    reason: `[전천후 AI] ${best.label}`
   };
 }
 
