@@ -13,6 +13,7 @@ const { Dex, Battle, Teams, toID } = Sim;
 const { USER_CELEBI_TEAM, ENEMY_PRESETS, EXCLUSIVE_PRO_TEAMS } = require('./presets');
 const { chooseAIAction, getTypeEffectiveness } = require('./ai');
 const { chooseProOhkoAction } = require('./pro_ohko_ai');
+const { chooseProOmniAction } = require('./pro_omni_ai');
 
 const EXCLUSIVE_OWNER_UUID = 'eb3b61df-d7ed-41ac-b74a-1fd0544fa915'; // HAHAHA_HAHAHA
 
@@ -1419,7 +1420,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 403, { error: '이 상대는 HAHAHA_HAHAHA 프로필 전용입니다.' });
         }
         preset = exclusivePreset;
-        aiProfile = 'pro_ohko';
+        aiProfile = exclusivePreset.id === 'hahaha-pro-omni' ? 'pro_omni' : 'pro_ohko';
       } else {
         preset = body.enemyPresetId === 'random'
           ? ENEMY_PRESETS[Math.floor(Math.random() * ENEMY_PRESETS.length)]
@@ -1437,9 +1438,11 @@ const server = http.createServer(async (req, res) => {
         difficulty,
         aiProfile,
         enemyTeamName: enemyName,
-        aiReason: aiProfile === 'pro_ohko'
-          ? `[프로 AI] ${enemyName} 전용 플레이북 가동!`
-          : `상대 [${enemyName}] 분석 완료!`
+        aiReason: aiProfile === 'pro_omni'
+          ? '[전천후 AI] omni_team_playbook + 강화 미니맥스 엔진 가동!'
+          : (aiProfile === 'pro_ohko'
+            ? `[프로 AI] ${enemyName} 전용 플레이북 가동!`
+            : `상대 [${enemyName}] 분석 완료!`)
       };
       battles.set(id, entry);
       if (battles.size > 30) {
@@ -1470,9 +1473,11 @@ const server = http.createServer(async (req, res) => {
         }
       }
       if (!battle.ended && p2Req && !p2Req.wait) {
-        const ai = entry.aiProfile === 'pro_ohko'
-          ? chooseProOhkoAction(Dex, battle, 'p2', p2Req, KO_DICT)
-          : chooseAIAction(Dex, battle, 'p2', p2Req, entry.difficulty, KO_DICT);
+        const ai = entry.aiProfile === 'pro_omni'
+          ? chooseProOmniAction(Dex, battle, 'p2', p2Req, KO_DICT)
+          : (entry.aiProfile === 'pro_ohko'
+            ? chooseProOhkoAction(Dex, battle, 'p2', p2Req, KO_DICT)
+            : chooseAIAction(Dex, battle, 'p2', p2Req, entry.difficulty, KO_DICT));
         entry.aiReason = ai.reason;
         if (!battle.choose('p2', ai.choice)) {
           battle.choose('p2', 'default');
