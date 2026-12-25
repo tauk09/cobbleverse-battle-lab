@@ -5,6 +5,7 @@
 // Dragonite Huge Power Tera Normal #1 priority, No Guard OHKO tree, Recovery, Fire-stacking defense).
 
 const { getTypeEffectiveness, estimateDamage, chooseAIAction } = require('./ai');
+const { refineWithEngineSearch } = require('./foulplay_search');
 
 const MOLD_BREAKERS = new Set(['moldbreaker', 'teravolt', 'turboblaze']);
 const STATUS_BOUNCEABLE = new Set([
@@ -221,7 +222,8 @@ function predictOpponentActions(dex, battle, opp, me, oppSide, mySide, koDict) {
 
   // 1. Opponent's moves (skip if Choice-locked to a single move)
   const lockedMoveId = opp.volatiles?.choicelock?.move || null;
-  for (const ms of opp.moveSlots || []) {
+  for (let mIdx = 0; mIdx < (opp.moveSlots || []).length; mIdx++) {
+    const ms = opp.moveSlots[mIdx];
     if (ms.pp <= 0) continue;
     if (lockedMoveId && ms.id !== lockedMoveId) continue;
     const m = dex.moves.get(ms.id);
@@ -264,7 +266,7 @@ function predictOpponentActions(dex, battle, opp, me, oppSide, mySide, koDict) {
     }
 
     if (s > -120) {
-      actions.push({ kind: 'move', move: m, score: s, label: mvKo });
+      actions.push({ kind: 'move', move: m, oppMoveSlot: mIdx + 1, score: s, label: mvKo });
     }
   }
 
@@ -541,7 +543,7 @@ function evalCell(dex, battle, me, opp, myAct, oppAct, mySide, oppSide) {
 // =====================================================================
 // MAIN ENTRY POINT
 // =====================================================================
-function chooseProOmniAction(dex, battle, sideKey, req, koDict) {
+function chooseProOmniAction(dex, battle, sideKey, req, koDict, BattleCtor = null) {
   const sideIdx = sideKey === 'p2' ? 1 : 0;
   const side = battle.sides[sideIdx];
   const oppSide = battle.sides[1 - sideIdx];
@@ -665,10 +667,14 @@ function chooseProOmniAction(dex, battle, sideKey, req, koDict) {
   });
 
   scored.sort((a, b) => b.score - a.score);
-  const best = scored[0];
+  const topMy = scored.slice(0, 5);
+  const topOpp = oppPreds.slice(0, 4);
+  const searchRes = refineWithEngineSearch(dex, BattleCtor, battle, sideKey, topMy, topOpp, 320);
+  const best = searchRes.best || scored[0];
+  const simTag = searchRes.usedEngine ? ` · 실엔진 시뮬 ${searchRes.simsRun}회` : '';
   return {
     choice: best.choice,
-    reason: `[전천후 예측 AI] ${best.label} (${Math.round(best.score)}점) · 예상: ${predSummary}`
+    reason: `[전천후 예측 AI] ${best.label} (${Math.round(best.score)}점${simTag}) · 예상: ${predSummary}`
   };
 }
 

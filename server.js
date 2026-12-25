@@ -1474,7 +1474,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (!battle.ended && p2Req && !p2Req.wait) {
         const ai = entry.aiProfile === 'pro_omni'
-          ? chooseProOmniAction(Dex, battle, 'p2', p2Req, KO_DICT)
+          ? chooseProOmniAction(Dex, battle, 'p2', p2Req, KO_DICT, Battle)
           : (entry.aiProfile === 'pro_ohko'
             ? chooseProOhkoAction(Dex, battle, 'p2', p2Req, KO_DICT)
             : chooseAIAction(Dex, battle, 'p2', p2Req, entry.difficulty, KO_DICT));
