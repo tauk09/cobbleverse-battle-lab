@@ -3034,7 +3034,7 @@ async function loadBtMeta() {
 
 async function loadBtProfileData() {
   const notice = $('bt-login-notice');
-  const user = state.currentUser;
+  const user = state.activeProfile;
   if (!user || !user.uuid) {
     if (notice) notice.classList.remove('hidden');
     btState.party = [];
@@ -3199,7 +3199,7 @@ async function loadBtAll() {
 }
 
 async function startBtBattle() {
-  const user = state.currentUser;
+  const user = state.activeProfile;
   if (!user || !user.uuid) {
     alert('배틀 타워에 도전하려면 먼저 내 마인크래프트 프로필로 로그인해 주세요!');
     return;
