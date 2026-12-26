@@ -320,22 +320,44 @@ def sync_profiles_backup():
 
         # CRITICAL: Never let a remote profile WITHOUT passwordHash overwrite a local profile WITH passwordHash
         # unless the user explicitly removed it (passwordRemovedAt > l_ts).
-        if l_pw and not r_pw and not (r_removed > l_ts):
-            if r_obj and r_ts > l_ts:
-                keep = dict(r_obj)
-                keep["passwordHash"] = l_obj["passwordHash"]
-                keep["passwordSalt"] = l_obj.get("passwordSalt")
+        l_samples = (l_obj or {}).get("samples") or []
+        r_samples = (r_obj or {}).get("samples") or []
+        l_enemies = (l_obj or {}).get("customEnemies") or []
+        r_enemies = (r_obj or {}).get("customEnemies") or []
+        r_allow_empty = bool((r_obj or {}).get("allowEmpty"))
+
+        def protect_fields(target):
+            changed = False
+            if l_pw and not target.get("passwordHash") and not (r_removed > l_ts):
+                target["passwordHash"] = l_obj["passwordHash"]
+                target["passwordSalt"] = l_obj.get("passwordSalt")
+                changed = True
+                print(f"[PW PROTECT] {uuid[:8]} 원격 비밀번호 누락 감지 → 로컬 해시 보존 & 복원")
+            if l_samples and not r_samples and not r_allow_empty:
+                target["samples"] = l_samples
+                changed = True
+                print(f"[SAMPLE PROTECT] {uuid[:8]} 원격 샘플 비어있음 감지 → 로컬 {len(l_samples)}개 보존 & 복원")
+            if l_enemies and not r_enemies and not r_allow_empty:
+                target["customEnemies"] = l_enemies
+                changed = True
+                print(f"[ENEMY PROTECT] {uuid[:8]} 원격 커스텀 상대 비어있음 감지 → 로컬 {len(l_enemies)}개 보존 & 복원")
+            return changed
+
+        if r_obj and r_ts > l_ts:
+            keep = dict(r_obj)
+            protected = protect_fields(keep)
+            merged[uuid] = keep
+            changed_local = True
+            if protected:
+                to_restore[uuid] = keep
+        elif l_obj and (not r_obj or l_ts > r_ts):
+            to_restore[uuid] = l_obj
+        elif l_obj and r_obj:
+            keep = dict(r_obj)
+            if protect_fields(keep):
                 merged[uuid] = keep
                 to_restore[uuid] = keep
                 changed_local = True
-                print(f"[PW PROTECT] {uuid[:8]} 원격 비밀번호 누락 감지 → 로컬 해시 보존 & 복원")
-            else:
-                to_restore[uuid] = l_obj
-        elif r_obj and r_ts > l_ts:
-            merged[uuid] = r_obj
-            changed_local = True
-        elif l_obj and (not r_obj or l_ts > r_ts):
-            to_restore[uuid] = l_obj
 
     if changed_local:
         if os.path.exists(BACKUP_PATH):
@@ -345,6 +367,23 @@ def sync_profiles_backup():
                     dst.write(src.read())
             except Exception:
                 pass
+        # Rolling hourly archive (keeps last 48 snapshots so data can always be recovered!)
+        try:
+            arch_dir = os.path.join(os.path.dirname(BACKUP_PATH), "profiles_backup_archive")
+            os.makedirs(arch_dir, exist_ok=True)
+            stamp = time.strftime("%Y%m%d_%H")
+            arch_path = os.path.join(arch_dir, f"profiles_{stamp}.json")
+            if not os.path.exists(arch_path) and os.path.exists(BACKUP_PATH):
+                with open(BACKUP_PATH, "rb") as src, open(arch_path, "wb") as dst:
+                    dst.write(src.read())
+                files = sorted(os.listdir(arch_dir))
+                for old in files[:-48]:
+                    try:
+                        os.remove(os.path.join(arch_dir, old))
+                    except Exception:
+                        pass
+        except Exception:
+            pass
         tmp = BACKUP_PATH + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(merged, f, ensure_ascii=False, indent=2)

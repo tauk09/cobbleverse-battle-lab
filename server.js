@@ -1604,8 +1604,16 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 401, { error: '비밀번호 로그인이 필요합니다.', hasPassword: true });
         }
         const body = await readJsonBody(req);
-        pd.samples = Array.isArray(body.samples) ? body.samples : [];
-        pd.customEnemies = Array.isArray(body.customEnemies) ? body.customEnemies : [];
+        const incSamples = Array.isArray(body.samples) ? body.samples : [];
+        const incEnemies = Array.isArray(body.customEnemies) ? body.customEnemies : [];
+        const allowEmpty = Boolean(body.allowEmpty);
+        // Protect existing saved samples/enemies from accidental empty auto-save after redeploy
+        if (incSamples.length > 0 || allowEmpty || !(pd.samples || []).length) {
+          pd.samples = incSamples;
+        }
+        if (incEnemies.length > 0 || allowEmpty || !(pd.customEnemies || []).length) {
+          pd.customEnemies = incEnemies;
+        }
         pd.draft = body.draft || null;
         pd.updatedAt = Date.now();
         writeProfileFile(uuid, pd);
