@@ -514,6 +514,16 @@ def process_pending_rewards():
         return  # Keep safely queued until RCON is enabled
 
     host, port, pw = rcon
+    # Check online players first because Battle Tower's /bp command requires a non-null Entity source
+    # (execute as <player> run bp <amount> <player> only executes when <player> is online).
+    online_raw = ""
+    try:
+        online_raw = rcon_exec(host, port, pw, "list") or ""
+    except Exception as e:
+        print(f"[BT REWARD LIST FAIL] {e}")
+        return
+    online_low = online_raw.lower()
+
     for rw in rewards:
         rid = rw.get("id")
         pname = str(rw.get("playerName") or "").strip()
@@ -522,11 +532,20 @@ def process_pending_rewards():
             continue
         if not all(c.isalnum() or c == "_" for c in pname):
             continue
+        if pname.lower() not in online_low:
+            # Keep safely queued until player logs in!
+            continue
         try:
-            cmd = f"bp give {pname} {amt}"
+            cmd = f"execute as {pname} run bp {amt} {pname}"
             out = rcon_exec(host, port, pw, cmd)
-            print(f"[BT REWARD] {cmd} -> {out.strip()}")
-            post_json("/api/admin/bt-ack-reward", {"id": rid, "result": out.strip()[:200]}, "BT ACK")
+            clean_out = (out or "").strip()
+            print(f"[BT REWARD] {cmd} -> {clean_out or 'OK'}")
+            low = clean_out.lower()
+            is_err = any(w in low for w in ("expected", "unknown", "error", "invalid", "failed", "syntax", "incorrect", "only"))
+            if is_err:
+                print(f"[BT REWARD SKIP ACK] 명령 오류 응답으로 재시도 대기: {clean_out}")
+            else:
+                post_json("/api/admin/bt-ack-reward", {"id": rid, "result": (clean_out or "OK")[:200]}, "BT ACK")
         except Exception as e:
             print(f"[BT REWARD FAIL] {rid}: {e}")
 
