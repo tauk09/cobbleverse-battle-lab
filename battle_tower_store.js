@@ -117,8 +117,11 @@ function getBtConfigs() {
   return { config, bpPerFloor, shop };
 }
 
-function getBpForFloor(floor) {
+function getBpForFloor(floor, hasLegendary = false) {
   const { bpPerFloor } = getBtConfigs();
+  if (hasLegendary) {
+    return Math.max(1, Number(bpPerFloor.legendaryBPPerFloor ?? 1));
+  }
   const tiers = Array.isArray(bpPerFloor.bpTiers) ? bpPerFloor.bpTiers : [];
   for (const t of tiers) {
     if (floor >= Number(t.minFloor || 0) && floor <= Number(t.maxFloor || 999999)) {

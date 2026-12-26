@@ -1324,9 +1324,19 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url.pathname === '/api/battle-tower/meta') {
       const { config, bpPerFloor, shop } = btStore.getBtConfigs();
+      const legendaryIds = [];
+      for (const s of DEX_CACHE.species || []) {
+        const sp = Dex.species.get(s.name || s.id);
+        const tags = (sp && Array.isArray(sp.tags)) ? sp.tags : [];
+        if (tags.includes('Restricted Legendary') || tags.includes('Sub-Legendary') || tags.includes('Mythical')) {
+          legendaryIds.push(sp.id);
+        }
+      }
       return sendJson(res, 200, {
         config,
         bpTiers: bpPerFloor.bpTiers || [],
+        legendaryBPPerFloor: Number(bpPerFloor.legendaryBPPerFloor ?? 1),
+        legendaryIds,
         shopItems: (shop.items || []).slice(0, 30),
         leaderboard: btStore.getLeaderboard()
       });
@@ -1397,8 +1407,14 @@ const server = http.createServer(async (req, res) => {
           ? Math.floor(Math.random() * Math.min(100, ENEMY_PRESETS.length))
           : Math.floor(Math.random() * ENEMY_PRESETS.length));
       const preset = ENEMY_PRESETS[poolIdx] || ENEMY_PRESETS[0];
+      const isLegendaryMon = (spName) => {
+        const sp = Dex.species.get(spName);
+        const tags = (sp && Array.isArray(sp.tags)) ? sp.tags : [];
+        return tags.includes('Restricted Legendary') || tags.includes('Sub-Legendary') || tags.includes('Mythical');
+      };
+      const hasLegendary = team.some(m => isLegendaryMon(m.species));
       const difficulty = floor <= 3 ? 'normal' : 'hard';
-      const bpReward = btStore.getBpForFloor(floor);
+      const bpReward = btStore.getBpForFloor(floor, hasLegendary);
 
       const id = crypto.randomUUID();
       const battle = createRealBattle(team, preset.members);
@@ -1408,8 +1424,8 @@ const server = http.createServer(async (req, res) => {
         difficulty,
         aiProfile: null,
         enemyTeamName: `[배틀타워 ${floor}층] ${preset.name}`,
-        btMeta: { uuid, playerName: userObj.name, floor, bpReward, settled: false },
-        aiReason: `[배틀타워 ${floor}층 · 승리 시 +${bpReward} BP]`
+        btMeta: { uuid, playerName: userObj.name, floor, bpReward, hasLegendary, settled: false },
+        aiReason: `[배틀타워 ${floor}층 · ${hasLegendary ? '전설 포함' : '전설 미포함'} · 승리 시 +${bpReward} BP]`
       };
       battles.set(id, entry);
       if (battles.size > 30) battles.delete(battles.keys().next().value);

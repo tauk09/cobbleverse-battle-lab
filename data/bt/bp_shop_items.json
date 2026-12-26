@@ -29,7 +29,7 @@
     {
       "id": "pure_capsule",
       "display_name": "✦ 순수한 특성캡슐 ✦",
-      "bp_cost": 25,
+      "bp_cost": 15,
       "item_id": "cobbleverse_items:pure_capsule",
       "quantity": 1
     },

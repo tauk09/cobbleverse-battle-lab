@@ -2990,6 +2990,34 @@ const btState = {
   selected: [],
 };
 
+function btIsLegendary(speciesName) {
+  const id = String(speciesName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const list = btState.meta?.legendaryIds || [];
+  return list.includes(id);
+}
+
+function btPreviewBp(floor, hasLeg) {
+  if (hasLeg) return Number(btState.meta?.legendaryBPPerFloor ?? 1);
+  const tiers = btState.meta?.bpTiers || [];
+  for (const t of tiers) {
+    if (floor >= Number(t.minFloor || 0) && floor <= Number(t.maxFloor || 999999)) {
+      return Number(t.bpPerWin || 1);
+    }
+  }
+  return 1;
+}
+
+function updateBtStartLabel() {
+  const el = $('bt-start-label');
+  if (!el) return;
+  const floor = Number(btState.webProgress?.currentFloor || 1);
+  const hasLeg = btState.selected.some(m => btIsLegendary(m.species));
+  const bp = btPreviewBp(floor, hasLeg);
+  el.textContent = hasLeg
+    ? `배틀 타워 ${floor}층 도전 시작! (전설 포함 · +${bp} BP)`
+    : `배틀 타워 ${floor}층 도전 시작! (전설 미포함 · +${bp} BP)`;
+}
+
 function btItemIconUrl(itemName) {
   if (!itemName) return '';
   const slug = String(itemName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -3103,7 +3131,7 @@ async function loadBtProfileData() {
     if ($('bt-stat-floor')) $('bt-stat-floor').textContent = `${wp.currentFloor || 1}층`;
     if ($('bt-stat-streak')) $('bt-stat-streak').textContent = `${wp.streak || 0}`;
     if ($('bt-stat-high')) $('bt-stat-high').textContent = ss.highestFloor != null ? `${ss.highestFloor}층` : '-';
-    if ($('bt-start-label')) $('bt-start-label').textContent = `배틀 타워 ${wp.currentFloor || 1}층 도전 시작!`;
+    updateBtStartLabel();
 
     // Box dropdown
     const sel = $('bt-box-select');
@@ -3158,6 +3186,7 @@ function findBtMonByRef(ref) {
 function renderBtSelected() {
   const wrap = $('bt-selected-slots');
   if ($('bt-selected-count')) $('bt-selected-count').textContent = String(btState.selected.length);
+  updateBtStartLabel();
   if (!wrap) return;
   const html = [];
   for (let i = 0; i < 6; i++) {
@@ -3168,7 +3197,7 @@ function renderBtSelected() {
         ${isLead ? '<span class="bt-slot-badge">선봉</span>' : ''}
         <button type="button" class="bt-slot-x" data-rm="${i}" title="파티에서 제외">×</button>
         <img class="bt-sp-img" src="${btSpriteUrl(m.species, m.shiny)}" onerror="this.src='/assets/bt/poke_ball.png'" alt="" />
-        <div class="bt-mon-name">${m.shiny ? '★ ' : ''}${m.speciesKo || m.species}</div>
+        <div class="bt-mon-name">${m.shiny ? '★ ' : ''}${btIsLegendary(m.species) ? '<span style="color:#c084fc;">[전설]</span> ' : ''}${m.speciesKo || m.species}</div>
         <div class="bt-lv">Lv.${m.level}</div>
         ${!isLead ? `<div class="bt-slot-actions"><button type="button" class="bt-slot-mini" data-lead="${i}">선봉으로</button></div>` : ''}
       </div>`);
@@ -3245,7 +3274,7 @@ function renderBtStorage() {
       <img class="bt-card-sp" src="${btSpriteUrl(m.species, m.shiny)}" onerror="this.src='/assets/bt/poke_ball.png'" alt="" />
       <div class="bt-card-body">
         <div class="bt-card-top">
-          <span class="bt-mon-name">${m.shiny ? '★ ' : ''}${m.speciesKo || m.species} <span class="bt-lv">Lv.${m.level}</span></span>
+          <span class="bt-mon-name">${m.shiny ? '★ ' : ''}${btIsLegendary(m.species) ? '<span style="color:#c084fc;">[전설]</span> ' : ''}${m.speciesKo || m.species} <span class="bt-lv">Lv.${m.level}</span></span>
           <span class="bt-src-tag ${m.source === 'party' ? 'party' : ''}">${srcLabel}</span>
         </div>
         <div class="bt-card-sub">${m.abilityKo || m.ability} · ${itemIco}${m.itemKo || m.item || '도구 없음'}</div>
