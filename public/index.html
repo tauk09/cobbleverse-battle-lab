@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>COBBLEVERSE Battle Lab — 스쿼드 빌더 & 실전 AI 대전</title>
-  <link rel="stylesheet" href="/style.css?v=20261226d" />
+  <link rel="stylesheet" href="/style.css?v=20261226f" />
 </head>
 <body class="is-logged-out">
   <div class="app-shell">
@@ -424,6 +424,25 @@
             </div>
             <div id="bt-selected-slots" class="bt-selected-slots"></div>
             <div id="bt-detail-bar" class="bt-detail-bar muted">포켓몬 카드에 마우스를 올리면 기술·성격·도구·개체 정보가 표시됩니다.</div>
+            <div class="bt-settings-bar">
+              <div class="bt-set-group">
+                <span class="bt-set-label">레벨:</span>
+                <button class="mc-btn xs active" id="bt-lvl-50" type="button">Lv50</button>
+                <button class="mc-btn xs" id="bt-lvl-100" type="button">Lv100</button>
+              </div>
+              <div class="bt-set-group">
+                <span class="bt-set-label">전설:</span>
+                <button class="mc-btn xs active" id="bt-leg-off" type="button">꺼짐</button>
+                <button class="mc-btn xs" id="bt-leg-on" type="button">켜짐 (BP: 1/승리)</button>
+              </div>
+              <div class="bt-set-group">
+                <span class="bt-set-label">모드:</span>
+                <button class="mc-btn xs active" id="bt-mode-normal" type="button">일반</button>
+                <button class="mc-btn xs" id="bt-mode-random" type="button">랜덤</button>
+              </div>
+              <button class="mc-btn xs danger hidden" id="btn-bt-forfeit" type="button">포기 (1층 리셋)</button>
+            </div>
+            <div id="bt-rule-warn" class="bt-rule-warn hidden"></div>
             <button class="mc-btn primary full bt-start-btn" id="btn-bt-start" type="button">
               <img src="/assets/bt/master_ball.png" class="px-ico" style="image-rendering:pixelated;" alt="" />
               <span id="bt-start-label">배틀 타워 1층 도전 시작!</span>
@@ -552,6 +571,6 @@
     </div>
   </div>
 
-  <script src="/app.js?v=20261226e"></script>
+  <script src="/app.js?v=20261226f"></script>
 </body>
 </html>

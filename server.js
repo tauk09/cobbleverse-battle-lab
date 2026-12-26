@@ -1369,83 +1369,136 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 401, { error: '프로필 로그인이 필요합니다.' });
       }
 
-      const refs = Array.isArray(body.refs) ? body.refs.slice(0, 6) : [];
-      if (!refs.length) return sendJson(res, 400, { error: '마크 파티/PC에서 최소 1마리를 선택해 주세요!' });
+      const teamMode = String(body.teamMode || 'NORMAL').toUpperCase() === 'RANDOM' ? 'RANDOM' : 'NORMAL';
+      const levelMode = String(body.levelMode || 'LEVEL_50').toUpperCase() === 'LEVEL_100' ? 'LEVEL_100' : 'LEVEL_50';
+      const targetLevel = levelMode === 'LEVEL_50' ? 50 : 100;
+      const allowLegendaries = Boolean(body.allowLegendaries);
 
-      const rawParty = loadServerParties()[uuid] || [];
-      const rawBoxes = btStore.loadPcs()[uuid] || [];
-      const usedKeys = new Set();
-      const team = [];
-      for (const ref of refs) {
-        if (!ref || typeof ref !== 'object') continue;
-        let rawMon = null;
-        let key = '';
-        if (ref.source === 'party') {
-          const s = Number(ref.slot);
-          if (Number.isInteger(s) && s >= 0 && s < 6 && rawParty[s]) {
-            rawMon = rawParty[s];
-            key = `party:${s}`;
-          }
-        } else if (ref.source === 'pc') {
-          const bx = Number(ref.box);
-          const sl = Number(ref.slot);
-          const boxObj = rawBoxes.find(b => b.index === bx);
-          if (boxObj && Array.isArray(boxObj.mons)) {
-            const found = boxObj.mons.find(m => m.slot === sl);
-            if (found) {
-              rawMon = found;
-              key = `pc:${bx}:${sl}`;
+      const isLegendaryMon = (spName) => {
+        const sp = Dex.species.get(spName);
+        const tags = (sp && Array.isArray(sp.tags)) ? sp.tags : [];
+        return tags.includes('Restricted Legendary') || tags.includes('Sub-Legendary') || tags.includes('Mythical');
+      };
+
+      let team = [];
+      let usedRefs = [];
+
+      if (teamMode === 'RANDOM') {
+        const rPick = ENEMY_PRESETS[Math.floor(Math.random() * ENEMY_PRESETS.length)] || ENEMY_PRESETS[0];
+        team = (rPick.members || []).slice(0, 6).map(m => ({ ...m, level: targetLevel }));
+      } else {
+        const refs = Array.isArray(body.refs) ? body.refs.slice(0, 6) : [];
+        if (!refs.length) return sendJson(res, 400, { error: '마크 파티/PC에서 최소 1마리를 선택해 주세요!' });
+
+        const rawParty = loadServerParties()[uuid] || [];
+        const rawBoxes = btStore.loadPcs()[uuid] || [];
+        const usedKeys = new Set();
+        const seenSpecies = new Set();
+        const seenItems = new Set();
+        for (const ref of refs) {
+          if (!ref || typeof ref !== 'object') continue;
+          let rawMon = null;
+          let key = '';
+          if (ref.source === 'party') {
+            const s = Number(ref.slot);
+            if (Number.isInteger(s) && s >= 0 && s < 6 && rawParty[s]) {
+              rawMon = rawParty[s];
+              key = `party:${s}`;
+            }
+          } else if (ref.source === 'pc') {
+            const bx = Number(ref.box);
+            const sl = Number(ref.slot);
+            const boxObj = rawBoxes.find(b => b.index === bx);
+            if (boxObj && Array.isArray(boxObj.mons)) {
+              const found = boxObj.mons.find(m => m.slot === sl);
+              if (found) {
+                rawMon = found;
+                key = `pc:${bx}:${sl}`;
+              }
             }
           }
+          if (!rawMon || usedKeys.has(key)) continue;
+          const conv = convertSingleServerMon(rawMon);
+          if (conv) {
+            const spId = toID(conv.species);
+            if (seenSpecies.has(spId)) {
+              return sendJson(res, 400, { error: `팀에 중복된 종이 있습니다! (${conv.speciesKo || conv.species})` });
+            }
+            const itemId = conv.item ? toID(conv.item) : '';
+            if (itemId && seenItems.has(itemId)) {
+              return sendJson(res, 400, { error: `팀에 중복된 지닌 물건이 있습니다! (${conv.itemKo || conv.item})` });
+            }
+            seenSpecies.add(spId);
+            if (itemId) seenItems.add(itemId);
+            usedKeys.add(key);
+            usedRefs.push(ref);
+            team.push({ ...conv, level: targetLevel });
+          }
         }
-        if (!rawMon || usedKeys.has(key)) continue;
-        const conv = convertSingleServerMon(rawMon);
-        if (conv) {
-          usedKeys.add(key);
-          team.push(conv);
+        if (!team.length) {
+          return sendJson(res, 400, { error: '유효한 마크 파티/PC 포켓몬이 없습니다. 동기화 상태를 확인해 주세요!' });
         }
-      }
-      if (!team.length) {
-        return sendJson(res, 400, { error: '유효한 마크 파티/PC 포켓몬이 없습니다. 동기화 상태를 확인해 주세요!' });
+        if (!allowLegendaries) {
+          const badLeg = team.find(m => isLegendaryMon(m.species));
+          if (badLeg) {
+            return sendJson(res, 400, { error: `제한 포켓몬(${badLeg.speciesKo || badLeg.species})이 포함되어 있습니다! '전설: 켜짐'으로 바꾸거나 제외해 주세요. (전설 켜짐 시 BP: 1/승리)` });
+          }
+        }
       }
 
       const prog = btStore.getUserBtProgress(uuid);
       const floor = Math.max(1, Number(prog.currentFloor || 1));
-      prog.selectedRefs = refs.slice(0, 6);
+      if (teamMode === 'NORMAL') prog.selectedRefs = usedRefs.slice(0, 6);
+      prog.levelMode = levelMode;
+      prog.teamMode = teamMode;
+      prog.allowLegendaries = allowLegendaries;
       btStore.saveUserBtProgress(uuid, prog);
 
-      // Pick opponent scaled to Battle Tower floor (early = normal/extra, higher = custom/OP)
+      // Pick opponent scaled to Battle Tower floor AND targetLevel (Lv50 / Lv100)
       const poolIdx = floor <= 5
         ? Math.floor(Math.random() * Math.min(40, ENEMY_PRESETS.length))
         : (floor <= 15
           ? Math.floor(Math.random() * Math.min(100, ENEMY_PRESETS.length))
           : Math.floor(Math.random() * ENEMY_PRESETS.length));
       const preset = ENEMY_PRESETS[poolIdx] || ENEMY_PRESETS[0];
-      const isLegendaryMon = (spName) => {
-        const sp = Dex.species.get(spName);
-        const tags = (sp && Array.isArray(sp.tags)) ? sp.tags : [];
-        return tags.includes('Restricted Legendary') || tags.includes('Sub-Legendary') || tags.includes('Mythical');
-      };
-      const hasLegendary = team.some(m => isLegendaryMon(m.species));
+      const oppMembers = (preset.members || []).map(m => ({ ...m, level: targetLevel }));
+      const hasLegendary = allowLegendaries || team.some(m => isLegendaryMon(m.species));
       const difficulty = floor <= 3 ? 'normal' : 'hard';
       const bpReward = btStore.getBpForFloor(floor, hasLegendary);
 
       const id = crypto.randomUUID();
-      const battle = createRealBattle(team, preset.members);
+      const battle = createRealBattle(team, oppMembers);
       const entry = {
         id,
         battle,
         difficulty,
         aiProfile: null,
-        enemyTeamName: `[배틀타워 ${floor}층] ${preset.name}`,
-        btMeta: { uuid, playerName: userObj.name, floor, bpReward, hasLegendary, settled: false },
-        aiReason: `[배틀타워 ${floor}층 · ${hasLegendary ? '전설 포함' : '전설 미포함'} · 승리 시 +${bpReward} BP]`
+        enemyTeamName: `[배틀타워 ${floor}층 · ${levelMode === 'LEVEL_50' ? 'Lv50' : 'Lv100'}] ${preset.name}`,
+        btMeta: { uuid, playerName: userObj.name, floor, bpReward, hasLegendary, levelMode, teamMode, settled: false },
+        aiReason: `[배틀타워 ${floor}층 · ${levelMode === 'LEVEL_50' ? 'Lv50' : 'Lv100'} · ${hasLegendary ? '전설 켜짐' : '전설 꺼짐'} · 승리 시 +${bpReward} BP]`
       };
       battles.set(id, entry);
       if (battles.size > 30) battles.delete(battles.keys().next().value);
       const resp = buildStateResponse(entry, battle.log.slice());
       resp.btMeta = entry.btMeta;
       return sendJson(res, 200, resp);
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/battle-tower/forfeit') {
+      const body = await readJsonBody(req);
+      const uuid = String(body.uuid || '').toLowerCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(uuid)) {
+        return sendJson(res, 400, { error: 'Invalid UUID' });
+      }
+      const pd = readProfileFile(uuid);
+      if (pd.passwordHash && !isValidProfileToken(req, uuid)) {
+        return sendJson(res, 401, { error: '프로필 로그인이 필요합니다.' });
+      }
+      const prog = btStore.getUserBtProgress(uuid);
+      prog.currentFloor = 1;
+      prog.streak = 0;
+      btStore.saveUserBtProgress(uuid, prog);
+      return sendJson(res, 200, { ok: true, webProgress: prog });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/admin/profiles-backup') {

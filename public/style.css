@@ -1095,3 +1095,15 @@ body:not(.is-logged-out) #home-screen {
 .bt-row .gold { color: #f5c954; font-weight: 700; white-space: nowrap; }
 .bt-badge-ok { font-size: 9px; padding: 1px 5px; background: #14532d; color: #86efac; border: 1px solid #22c55e; }
 .bt-badge-wait { font-size: 9px; padding: 1px 5px; background: #451a03; color: #fde68a; border: 1px solid #f59e0b; }
+
+.bt-settings-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 8px 10px; margin-bottom: 8px;
+  background: #161124; border: 1px solid #493e6b;
+}
+.bt-set-group { display: flex; align-items: center; gap: 5px; }
+.bt-set-label { font-size: 11px; color: #f5c954; font-weight: 700; }
+.bt-rule-warn {
+  padding: 6px 10px; margin-bottom: 8px; font-size: 11px;
+  background: rgba(127, 29, 29, 0.45); border: 1px solid #ef4444; color: #fecaca;
+}

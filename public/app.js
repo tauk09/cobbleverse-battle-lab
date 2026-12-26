@@ -2981,6 +2981,9 @@ const btState = {
   shinyOnly: false,
   selectedBox: 0,
   search: '',
+  levelMode: 'LEVEL_50',
+  allowLegendaries: false,
+  teamMode: 'NORMAL',
   party: [],
   boxes: [],
   serverStats: null,
@@ -3009,13 +3012,53 @@ function btPreviewBp(floor, hasLeg) {
 
 function updateBtStartLabel() {
   const el = $('bt-start-label');
-  if (!el) return;
+  const warn = $('bt-rule-warn');
+  const forfeit = $('btn-bt-forfeit');
   const floor = Number(btState.webProgress?.currentFloor || 1);
-  const hasLeg = btState.selected.some(m => btIsLegendary(m.species));
+  if (forfeit) forfeit.classList.toggle('hidden', floor <= 1);
+
+  // Sync settings button active states
+  $('bt-lvl-50')?.classList.toggle('active', btState.levelMode === 'LEVEL_50');
+  $('bt-lvl-100')?.classList.toggle('active', btState.levelMode === 'LEVEL_100');
+  $('bt-leg-off')?.classList.toggle('active', !btState.allowLegendaries);
+  $('bt-leg-on')?.classList.toggle('active', btState.allowLegendaries);
+  $('bt-mode-normal')?.classList.toggle('active', btState.teamMode === 'NORMAL');
+  $('bt-mode-random')?.classList.toggle('active', btState.teamMode === 'RANDOM');
+
+  // Check duplicate species / duplicate items / legendary rule in Normal mode
+  const warnings = [];
+  if (btState.teamMode === 'NORMAL') {
+    const spSeen = new Set();
+    const itSeen = new Set();
+    const dupSp = [];
+    const dupIt = [];
+    let foundLeg = false;
+    for (const m of btState.selected) {
+      const spId = String(m.species || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (spSeen.has(spId)) dupSp.push(m.speciesKo || m.species);
+      spSeen.add(spId);
+      if (m.item) {
+        const itId = String(m.item || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (itSeen.has(itId)) dupIt.push(m.itemKo || m.item);
+        itSeen.add(itId);
+      }
+      if (btIsLegendary(m.species)) foundLeg = true;
+    }
+    if (dupSp.length) warnings.push(`중복 종 금지: ${dupSp.join(', ')}`);
+    if (dupIt.length) warnings.push(`중복 도구 금지: ${dupIt.join(', ')}`);
+    if (foundLeg && !btState.allowLegendaries) warnings.push('제한(전설) 포켓몬 포함됨 → 전설: 켜짐(BP: 1/승리)으로 변경하거나 제외하세요.');
+  }
+  if (warn) {
+    warn.textContent = warnings.join(' · ');
+    warn.classList.toggle('hidden', warnings.length === 0);
+  }
+
+  if (!el) return;
+  const lvlText = btState.levelMode === 'LEVEL_50' ? 'Lv50' : 'Lv100';
+  const modeText = btState.teamMode === 'RANDOM' ? '랜덤' : '일반';
+  const hasLeg = btState.allowLegendaries || (btState.teamMode === 'NORMAL' && btState.selected.some(m => btIsLegendary(m.species)));
   const bp = btPreviewBp(floor, hasLeg);
-  el.textContent = hasLeg
-    ? `배틀 타워 ${floor}층 도전 시작! (전설 포함 · +${bp} BP)`
-    : `배틀 타워 ${floor}층 도전 시작! (전설 미포함 · +${bp} BP)`;
+  el.textContent = `배틀 타워 ${floor}층 도전! [${lvlText} · ${modeText} · ${hasLeg ? '전설 켜짐' : '전설 꺼짐'} · 승리 시 +${bp} BP]`;
 }
 
 function btItemIconUrl(itemName) {
@@ -3315,18 +3358,24 @@ async function startBtBattle() {
     alert('배틀 타워에 도전하려면 먼저 내 마인크래프트 프로필로 로그인해 주세요!');
     return;
   }
-  if (!btState.selected.length) {
-    alert('마크 파티/PC에서 최소 1마리를 선택해 주세요!');
-    return;
-  }
   const refs = btState.selected.map(m => m.source === 'party'
     ? { source: 'party', slot: m.slot }
     : { source: 'pc', box: m.box, slot: m.slot });
+  if (btState.teamMode === 'NORMAL' && !refs.length) {
+    alert('마크 파티/PC에서 최소 1마리를 선택해 주세요!');
+    return;
+  }
   try {
     const res = await fetch('/api/battle-tower/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...profileHeaders() },
-      body: JSON.stringify({ uuid: user.uuid, refs })
+      body: JSON.stringify({
+        uuid: user.uuid,
+        refs,
+        levelMode: btState.levelMode,
+        allowLegendaries: btState.allowLegendaries,
+        teamMode: btState.teamMode
+      })
     });
     const data = await res.json();
     if (!res.ok || data.error) {
@@ -3385,6 +3434,24 @@ function bindBtEvents() {
   $('bt-pc-search')?.addEventListener('input', (e) => {
     btState.search = e.target.value || '';
     renderBtStorage();
+  });
+  $('bt-lvl-50')?.addEventListener('click', () => { btState.levelMode = 'LEVEL_50'; updateBtStartLabel(); });
+  $('bt-lvl-100')?.addEventListener('click', () => { btState.levelMode = 'LEVEL_100'; updateBtStartLabel(); });
+  $('bt-leg-off')?.addEventListener('click', () => { btState.allowLegendaries = false; updateBtStartLabel(); });
+  $('bt-leg-on')?.addEventListener('click', () => { btState.allowLegendaries = true; updateBtStartLabel(); });
+  $('bt-mode-normal')?.addEventListener('click', () => { btState.teamMode = 'NORMAL'; updateBtStartLabel(); });
+  $('bt-mode-random')?.addEventListener('click', () => { btState.teamMode = 'RANDOM'; updateBtStartLabel(); });
+  $('btn-bt-forfeit')?.addEventListener('click', async () => {
+    const user = state.activeProfile;
+    if (!user || !user.uuid) return;
+    if (!confirm('현재 배틀 타워 도전을 포기하고 1층으로 리셋할까요?')) return;
+    await fetch('/api/battle-tower/forfeit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...profileHeaders() },
+      body: JSON.stringify({ uuid: user.uuid })
+    });
+    showSaveToast('배틀 타워 도전을 포기했습니다. (1층 리셋)');
+    loadBtAll();
   });
   document.querySelectorAll('[data-bt-side]').forEach(btn => {
     btn.addEventListener('click', () => {
