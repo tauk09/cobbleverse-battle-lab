@@ -3462,6 +3462,12 @@ function bindBtEvents() {
       });
     });
   });
+  $('btn-mobile-log')?.addEventListener('click', () => {
+    $('battle-log-panel')?.classList.toggle('mobile-open');
+  });
+  $('btn-mobile-log-close')?.addEventListener('click', () => {
+    $('battle-log-panel')?.classList.remove('mobile-open');
+  });
 }
 
 drawPixelArena();

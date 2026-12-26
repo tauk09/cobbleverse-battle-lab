@@ -1107,3 +1107,130 @@ body:not(.is-logged-out) #home-screen {
   padding: 6px 10px; margin-bottom: 8px; font-size: 11px;
   background: rgba(127, 29, 29, 0.45); border: 1px solid #ef4444; color: #fecaca;
 }
+
+
+/* ==================== MOBILE SINGLE-SCREEN BATTLE (NO SCROLL) ==================== */
+.mobile-log-btn, .mobile-log-close { display: none; }
+
+@media (max-width: 720px) {
+  .app-shell { padding: 4px 4px max(6px, env(safe-area-inset-bottom)); }
+  .mc-header {
+    padding: 5px 6px; gap: 6px; margin-bottom: 5px;
+    flex-wrap: wrap; align-items: center;
+  }
+  .brand { gap: 6px; }
+  .brand-icon { width: 24px; height: 24px; }
+  .brand h1 { font-size: 13px; line-height: 1.1; }
+  .brand .subtitle { display: none; }
+  .header-tools { gap: 4px; margin-left: auto; }
+  .header-tools .vol-control { display: none; }
+  .profile-btn { padding: 3px 6px; font-size: 10px; }
+  .pw-header-btn { padding: 3px 5px; font-size: 9px; }
+
+  .mc-tabs {
+    width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+  }
+  .mc-tabs .tab-btn {
+    padding: 5px 2px; font-size: 10px; justify-content: center; gap: 3px; white-space: nowrap;
+  }
+  .mc-tabs .px-ico { width: 13px; height: 13px; }
+
+  /* Single-screen locked layout during battle */
+  #tab-battle.active {
+    display: flex; flex-direction: column; gap: 5px;
+    height: calc(100dvh - 88px); min-height: 520px; overflow: hidden;
+  }
+  #tab-battle .battle-topbar {
+    padding: 4px 6px; gap: 4px; margin: 0;
+    flex-wrap: nowrap; overflow-x: auto; align-items: center; flex-shrink: 0;
+  }
+  #tab-battle .battle-topbar .inline-field { font-size: 10px; gap: 3px; white-space: nowrap; }
+  #tab-battle .battle-topbar .mc-btn,
+  #tab-battle .battle-topbar .mc-input { padding: 3px 6px; font-size: 10px; }
+  #tab-battle .toggle-chip { font-size: 10px; padding: 2px 5px; white-space: nowrap; }
+
+  #tab-battle .battle-layout {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; position: relative;
+  }
+  #tab-battle .battle-main {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px;
+  }
+
+  /* Compact Stadium taking top ~46% */
+  #tab-battle .arena {
+    flex: 1 1 46%; min-height: 210px; max-height: 48dvh;
+    padding: 6px 8px 8px; margin: 0;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  #tab-battle .arena-top-bar { top: 4px; left: 6px; right: 6px; gap: 4px; }
+  #tab-battle .turn-pill, #tab-battle .speed-pill, #tab-battle .env-pill {
+    font-size: 9px; padding: 1px 5px;
+  }
+  #tab-battle .hud-card {
+    padding: 4px 6px; min-width: 0; max-width: 52%;
+    font-size: 10px;
+  }
+  #tab-battle .hud-row strong { font-size: 11px; }
+  #tab-battle .hud-sub { font-size: 9px; gap: 3px; }
+  #tab-battle .hp-bar-wrap { height: 7px; margin: 2px 0; }
+  #tab-battle .status-pill { font-size: 8px; padding: 1px 4px; }
+  #tab-battle .hud-boosts, #tab-battle .hud-hazards { gap: 2px; font-size: 8px; }
+  #tab-battle .pokeballs-row img { width: 9px; height: 9px; }
+
+  #tab-battle .enemy-zone { align-items: flex-start; margin-top: 14px; }
+  #tab-battle .player-zone { align-items: flex-end; margin-top: -10px; }
+  #tab-battle .sprite-stage { width: 108px; height: 92px; }
+  #tab-battle .mon-img { max-width: 96px; max-height: 92px; }
+  #tab-battle .voxel-pad { width: 94px; height: 22px; }
+
+  /* Compact Action Panel taking bottom ~54% */
+  #tab-battle .action-panel {
+    flex: 0 0 auto; padding: 6px; margin: 0;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  #tab-battle .action-header {
+    gap: 4px; margin: 0; font-size: 10px;
+    flex-wrap: nowrap; align-items: center; justify-content: space-between;
+  }
+  #tab-battle #action-prompt {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
+    font-size: 10px;
+  }
+  #tab-battle .gimmick-btns { gap: 3px; flex-shrink: 0; }
+  #tab-battle .gimmick-btn { padding: 3px 6px; font-size: 9px; gap: 3px; }
+  #tab-battle .gimmick-btn img { width: 14px; height: 14px; }
+
+  /* 2x2 Move Grid (cuts height in half!) */
+  #tab-battle .move-buttons {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  }
+  #tab-battle .move-btn {
+    padding: 7px 6px; font-size: 11px; min-height: 46px;
+  }
+  #tab-battle .move-btn .mv-top { font-size: 11px; gap: 3px; }
+  #tab-battle .move-btn .mv-sub { font-size: 9px; }
+
+  /* 3x2 Compact Party Switch Grid */
+  #tab-battle .section-label.sm-gap { display: none; }
+  #tab-battle .switch-buttons {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  }
+  #tab-battle .switch-btn {
+    padding: 4px; gap: 3px; font-size: 9px; min-height: 36px;
+  }
+  #tab-battle .switch-btn img { width: 24px; height: 24px; }
+  #tab-battle .sw-hp { height: 4px; margin-top: 2px; }
+
+  /* Battle Log as Bottom-Sheet Drawer on Mobile */
+  .mobile-log-btn { display: inline-flex; align-items: center; padding: 3px 7px; font-size: 9px; background: #2d234d; border-color: #7c6ca8; }
+  .mobile-log-close { display: inline-flex; padding: 2px 7px; font-size: 10px; }
+
+  #tab-battle .log-panel {
+    display: none;
+    position: fixed; left: 6px; right: 6px; bottom: max(8px, env(safe-area-inset-bottom));
+    height: 55dvh; z-index: 60; margin: 0;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.75);
+    border: 2px solid #f5c954;
+  }
+  #tab-battle .log-panel.mobile-open { display: flex; }
+}
