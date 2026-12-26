@@ -22,6 +22,7 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const KO_DICT = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'data', 'ko_dict.json'), 'utf8'));
 
 const PORT = Number(process.env.PORT || 3456);
+const SERVER_BOOT_ID = crypto.randomUUID();
 const battles = new Map();
 
 function formatSpeciesKo(s) {
@@ -1269,6 +1270,19 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url.pathname === '/api/dex') {
       return sendJson(res, 200, DEX_CACHE);
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/admin/sync-status') {
+      const expected = process.env.SYNC_SECRET || '';
+      const provided = String(req.headers['x-sync-secret'] || '');
+      if (!expected || provided !== expected) return sendJson(res, 403, { error: 'Invalid sync secret' });
+      return sendJson(res, 200, {
+        ok: true,
+        bootId: SERVER_BOOT_ID,
+        partiesCount: Object.keys(loadServerParties()).length,
+        pcsCount: Object.keys(btStore.loadPcs()).length,
+        btStatsCount: Object.keys(btStore.loadBtStats()).length
+      });
     }
 
     if (req.method === 'POST' && url.pathname === '/api/admin/sync-parties') {

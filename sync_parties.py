@@ -531,6 +531,34 @@ def process_pending_rewards():
             print(f"[BT REWARD FAIL] {rid}: {e}")
 
 
+def check_remote_needs_full_resync(last_boot_id):
+    if not SYNC_SECRET:
+        return last_boot_id, False
+    try:
+        req = urllib.request.Request(
+            f"{RENDER_URL}/api/admin/sync-status",
+            method="GET",
+            headers={"x-sync-secret": SYNC_SECRET},
+        )
+        with urllib.request.urlopen(req, timeout=15, context=make_ssl_ctx()) as resp:
+            st = json.loads(resp.read().decode("utf-8"))
+            boot_id = st.get("bootId") or ""
+            empty = (st.get("partiesCount", 0) == 0) or (st.get("pcsCount", 0) == 0) or (st.get("btStatsCount", 0) == 0)
+            if (boot_id and boot_id != last_boot_id) or empty:
+                return boot_id, True
+            return boot_id, False
+    except Exception:
+        # Fallback if /api/admin/sync-status isn't deployed yet: check leaderboard count
+        try:
+            with urllib.request.urlopen(f"{RENDER_URL}/api/battle-tower/meta", timeout=15, context=make_ssl_ctx()) as resp:
+                meta = json.loads(resp.read().decode("utf-8"))
+                if not (meta.get("leaderboard") or []):
+                    return last_boot_id, True
+        except Exception:
+            pass
+    return last_boot_id, False
+
+
 def main():
     store = os.path.join(SERVER_DIR, "world", "pokemon", "playerpartystore")
     pc_store = os.path.join(SERVER_DIR, "world", "pokemon", "pcstore")
@@ -539,9 +567,18 @@ def main():
     seen_mtime = {}
     seen_pc_mtime = {}
     seen_bt_mtime = {}
+    last_boot_id = ""
     print(f"실시간 파티·PC·배틀타워·프로필 동기화 시작: {SERVER_DIR} -> {RENDER_URL} ({INTERVAL_SEC}초 주기)")
     while True:
         try:
+            new_boot_id, needs_full = check_remote_needs_full_resync(last_boot_id)
+            if needs_full:
+                if last_boot_id:
+                    print("[AUTO-RESYNC] Render 재배포/초기화 감지 → 전체 파티·PC·배틀타워 즉시 재전송!")
+                seen_mtime.clear()
+                seen_pc_mtime.clear()
+                seen_bt_mtime.clear()
+            last_boot_id = new_boot_id
             wl = json.load(open(wl_path, encoding="utf-8"))
             changed = {}
             changed_pc = {}
